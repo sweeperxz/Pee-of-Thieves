@@ -1,6 +1,58 @@
 import * as THREE from 'three';
 import { clamp } from '../core/utils.js';
 
+function updateCapstan(game, dt, p, ship) {
+  const audio = game.audio, fx = game.effects;
+  if (game._ePressed) {
+    game._ePressed = false;
+    p.exitHelm();
+    return null;
+  }
+  const keys = game.keys;
+  const wDown = keys.has('KeyW') || keys.has('ArrowUp');
+  const sDown = keys.has('KeyS') || keys.has('ArrowDown');
+  // Latch a direction per key press so holding W does not bounce around anchorT = 0.5.
+  if (wDown && !p._capW) ship._anchorDir = ship.anchorT < 0.5 ? 1 : -1;
+  else if (sDown && !p._capS) ship._anchorDir = ship.anchorT < 0.5 ? -1 : 1;
+  p._capW = wDown; p._capS = sDown;
+  let moving = false;
+  if ((wDown || sDown) && ship._anchorDir) {
+    const prev = ship.anchorT;
+    const dir = ship._anchorDir;
+    const next = clamp(prev + dir * dt / 3.4, 0, 1);
+    ship.anchorT = next;
+    moving = next !== prev;
+    if (moving) {
+      const downCross = prev < 0.45 && next >= 0.45;
+      const upCross = prev >= 0.45 && next < 0.45;
+      if (downCross || upCross) {
+        const a = ship.model.anchor;
+        if (a) {
+          const wp = ship.localToWorldXZ(a.x, a.z);
+          const wy = ship.waterYAt(wp.x, wp.z);
+          const power = downCross ? 1.25 : 0.7;
+          fx?.splash(wp.x, wy, wp.z, downCross ? 16 : 8, power);
+          fx?.foamBurst(wp.x, wy, wp.z, downCross ? 8 : 4, 1.6, [0.95, 0.98, 1], 1.2);
+          audio?.play('splash', { power });
+        }
+      }
+      p._capFxT -= dt;
+      if (p._capFxT <= 0) { p._capFxT = 0.55; audio?.play('creak'); }
+      if ((dir > 0 && next >= 1) || (dir < 0 && next <= 0)) ship._anchorDir = 0;
+    }
+  }
+  ship.anchorMoving = moving;
+  if (!wDown && !sDown) ship._anchorDir = 0;
+  const up = moving ? ship._anchorDir > 0 : ship.anchorT < 0.5;
+  return {
+    text: `${up ? 'Опустить якорь' : 'Поднять якорь'} · E — отпустить`,
+    key: 'W',
+    hold: moving,
+    progress: ship.anchorT,
+    steer: true,
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Hold-E helper: returns a hold hint while charging, or null when done.
 // ---------------------------------------------------------------------------
@@ -60,8 +112,9 @@ function run(game, dt) {
   const p = game.player, ship = game.ship, ui = game.ui, world = game.world;
   const story = game.story, contracts = game.contracts;
 
-  // ---- 1. At the helm: E releases the wheel ----
+  // ---- 1. At the helm / capstan ----
   if (p.mode === 'helm') {
+    if (p.helmStation === 'capstan') return updateCapstan(game, dt, p, ship);
     if (game._ePressed) {
       game._ePressed = false;
       p.exitHelm();
@@ -72,11 +125,24 @@ function run(game, dt) {
     return { text: 'Отпустить штурвал', key: 'E', steer: true };
   }
 
-  // ---- 2. On deck: wheel or disembark ----
+  // ---- 2. On deck: wheel, capstan or disembark (nearest station wins in overlap) ----
   if (p.mode === 'ship') {
     const wc = ship.model.wheelCenter;
     const dw = Math.hypot(p.lx - (wc ? wc.x : 0), p.lz - (wc ? wc.z : 5.72));
-    if (dw < 1.45) {
+    const cp = ship.model.capstan;
+    const dc = cp ? Math.hypot(p.lx - cp.x, p.lz - cp.z) : Infinity;
+    const nearWheel = dw < 1.45;
+    const nearCapstan = dc < 1.6;
+    if (nearCapstan && (!nearWheel || dc < dw)) {
+      if (game._ePressed) {
+        game._ePressed = false;
+        p.enterCapstan();
+        ship.steerInput = 0;
+        return null;
+      }
+      return { text: 'Взять кабестан', key: 'E' };
+    }
+    if (nearWheel) {
       if (game._ePressed) {
         game._ePressed = false;
         p.enterHelm();
@@ -104,9 +170,37 @@ function run(game, dt) {
   const px = p.pos.x, pz = p.pos.z;
   const isl = p.currentIsland || world.islandForPoint(px, pz, 1.45);
 
-  // 3a. Board ship from the pier when she is anchored at a dock
+  // 3a. Boarding: dock pier keeps the classic prompt; from water / low shore anywhere
+  // along the hull the player climbs aboard at their projected deck position.
   const docked = ship.dockedIsland();
-  if (docked && Math.hypot(px - docked.dockEnd.x, pz - docked.dockEnd.z) < 7.0) {
+  const nearDockEnd = !!(docked && Math.hypot(px - docked.dockEnd.x, pz - docked.dockEnd.z) < 7.0);
+  const atDockPier = nearDockEnd && !p.swimming && p.wading <= 0.08 && p.surface === 'wood';
+  if (!atDockPier) {
+    const loc = ship.worldToLocalXZ(px, pz);
+    const shipY = ship.object.position.y;
+    const nearHull = Math.abs(loc.x) <= 4.2 && loc.z >= -12 && loc.z <= 11.5;
+    const inWaterOrLow = p.swimming || p.wading > 0.08 || p.pos.y < shipY + 3.3;
+    if (nearHull && inWaterOrLow) {
+      const jumping = p.jumpPressed || (!p.onGround && p.vy > 3.2 && p.airTime < 0.22);
+      const lowEnoughToLeap = p.swimming || p.wading > 0.08 || p.pos.y < shipY + 1.45;
+      if (jumping && lowEnoughToLeap) {
+        p.jumpReq = false;
+        p.jumpPressed = false;
+        p.boardShipAt(loc.x, loc.z);
+        game.audio?.play('jump');
+        return null;
+      }
+      if (game._ePressed) {
+        game._ePressed = false;
+        p.jumpPressed = false;
+        p.boardShipAt(loc.x, loc.z);
+        game.audio?.play('jump');
+        return null;
+      }
+      return { text: 'Взобраться на борт', key: 'E' };
+    }
+  }
+  if (docked && nearDockEnd) {
     if (game._ePressed) {
       game._ePressed = false;
       p.boardShip();

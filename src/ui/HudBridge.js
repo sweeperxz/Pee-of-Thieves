@@ -146,6 +146,7 @@ export function updateGameHud(game, dt) {
     underwater,
     weapon: game.weaponSystem.getHudState(),
     mode: p.mode,
+    helmStation: p.helmStation || 'wheel',
     enemiesNear,
     hint: game._hint || null,
     ship: {
@@ -156,6 +157,9 @@ export function updateGameHud(game, dt) {
       speedKnots: Math.abs(ship.speed) * 1.944,
       sailEff: ship.sailEff,
       rudderAngle: ship.rudderAngle,
+      anchorT: ship.anchorT || 0,
+      anchorDown: !!ship.anchorDown,
+      anchorMoving: !!ship.anchorMoving,
     },
   };
 

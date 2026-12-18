@@ -142,10 +142,23 @@ export class Effects {
       this.floats.push({ el, active: false, pos: new THREE.Vector3(), life: 0, maxLife: 1, vy: 1.2, xDrift: 0 });
     }
     this._v = new THREE.Vector3();
+    this.density = 1; // particle count multiplier set by quality preset (Effects.setQuality)
+  }
+
+  setQuality(level) {
+    const table = [0.35, 0.65, 1.0, 1.35];
+    const i = clamp(Math.round(Number(level) || 0), 0, table.length - 1);
+    this.density = table[i];
+  }
+
+  _count(n) {
+    if (!(n > 0)) return 0;
+    return Math.max(1, Math.round(n * this.density));
   }
 
   // ---- Water & foam ----
   splash(x, y, z, count = 10, power = 1, dirX = 0, dirZ = 0) {
+    count = this._count(count);
     for (let i = 0; i < count; i++) {
       const a = Math.random() * TAU, sp = (0.8 + Math.random() * 1.8) * power;
       const up = (1.6 + Math.random() * 3.0) * power;
@@ -159,6 +172,7 @@ export class Effects {
     }
   }
   foamBurst(x, y, z, count = 8, spread = 1.2, color = [1, 1, 1], up = 1.2) {
+    count = this._count(count);
     for (let i = 0; i < count; i++) {
       const a = Math.random() * TAU, sp = Math.random() * spread;
       this.soft.spawn({
@@ -171,7 +185,8 @@ export class Effects {
     }
   }
   footstepSplash(x, y, z, power = 0.6) {
-    for (let i = 0; i < 4; i++) {
+    const count = this._count(4);
+    for (let i = 0; i < count; i++) {
       const a = Math.random() * TAU;
       this.soft.spawn({
         x: x + Math.cos(a) * 0.2, y: y + 0.08, z: z + Math.sin(a) * 0.2,
@@ -184,6 +199,7 @@ export class Effects {
 
   // ---- Smoke & dust ----
   smoke(x, y, z, count = 6, { color = [0.62, 0.62, 0.64], size = 0.8, rise = 1.4, life = 2.0, spread = 0.35, alpha = 0.5 } = {}) {
+    count = this._count(count);
     for (let i = 0; i < count; i++) {
       this.smokePool.spawn({
         x: x + (Math.random() - 0.5) * 0.3, y: y + (Math.random() - 0.5) * 0.2, z: z + (Math.random() - 0.5) * 0.3,
@@ -195,7 +211,8 @@ export class Effects {
     }
   }
   muzzleSmoke(x, y, z, dx, dz) {
-    for (let i = 0; i < 5; i++) {
+    const count = this._count(5);
+    for (let i = 0; i < count; i++) {
       this.smokePool.spawn({
         x, y, z, vx: dx * (2.5 + Math.random() * 2) + (Math.random() - 0.5), vy: 0.5 + Math.random() * 0.8, vz: dz * (2.5 + Math.random() * 2) + (Math.random() - 0.5),
         gravity: -0.3, drag: 2.0, life: 0.9 + Math.random() * 0.7,
@@ -210,6 +227,7 @@ export class Effects {
 
   // ---- Sparks / bones ----
   sparks(x, y, z, count = 10, color = [1.0, 0.72, 0.32], speed = 4) {
+    count = this._count(count);
     for (let i = 0; i < count; i++) {
       const a = Math.random() * TAU, b = Math.random() * Math.PI - Math.PI / 2;
       const sp = (0.4 + Math.random()) * speed;
@@ -221,6 +239,7 @@ export class Effects {
     }
   }
   boneBurst(x, y, z, count = 8, color = [0.88, 0.84, 0.72]) {
+    count = this._count(count);
     for (let i = 0; i < count; i++) {
       const a = Math.random() * TAU, sp = 1 + Math.random() * 3.2;
       this.soft.spawn({
@@ -232,6 +251,7 @@ export class Effects {
     }
   }
   soulBurst(x, y, z, count = 14, color = [0.4, 1.8, 1.5]) {
+    count = this._count(count);
     for (let i = 0; i < count; i++) {
       const a = Math.random() * TAU, sp = 0.5 + Math.random() * 1.8;
       this.spark.spawn({
@@ -242,7 +262,8 @@ export class Effects {
     }
   }
   healBurst(x, y, z) {
-    for (let i = 0; i < 10; i++) {
+    const count = this._count(10);
+    for (let i = 0; i < count; i++) {
       const a = Math.random() * TAU, r = Math.random() * 0.6;
       this.spark.spawn({
         x: x + Math.cos(a) * r, y: y + Math.random() * 0.3, z: z + Math.sin(a) * r,
@@ -252,6 +273,7 @@ export class Effects {
     }
   }
   goldSparkle(x, y, z, count = 14) {
+    count = this._count(count);
     for (let i = 0; i < count; i++) {
       const a = Math.random() * TAU, sp = 0.4 + Math.random() * 1.8;
       this.spark.spawn({

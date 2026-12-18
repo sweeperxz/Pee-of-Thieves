@@ -128,7 +128,7 @@
 - Расходы: улучшения корабля, ремонт, скины оружия.
 - Сохранение (`src/gameplay/Save.js`): `SAVE_KEY = 'cursed_seas_save_v1'`, `SETTINGS_KEY = 'cursed_seas_settings_v1'` в `localStorage`. Автосохранение каждые 20 с в игре, при смертях/покупках/контрактах/финале и т.д. `defaultState()` v1: `gold`, `ship{upgrades, hp, x, z, yaw}`, `player{hp, rum}`, `skins`, `ownedSkins`, `story{stage, keys, bossesDefeated, billMet, introSeen, endingSeen}`, `contracts{offers, offersBoardId, active, completed}`, `discovered`, `stats{skeletonsKilled, chestsDug, contractsDone, goldEarned, bossesDefeated, deaths, distanceSailed}`, `playTime`, `wasOnShip`, `lastOutpostId`.
 - «Продолжить» в меню показывает сводку (глава, золото, ключи, контракты, время); позиция игрока восстанавливается на корабле или у пирса, `player.rum`/`hp` восстанавливаются из сейва после `boardShip()`.
-- Настройки (`defaultSettings`): `master 0.85`, `music 0.55`, `sfx 0.9`, `sensitivity 1.0`, `inversion false`, `muteMusic false`, `fov 74` (55–105), `quality 'high'` (`high|medium|low`).
+- Настройки (`defaultSettings`): звук `master 0.85`, `music 0.55`, `sfx 0.9`, `muteMusic false`; управление `sensitivity 1.0`, `inversion false`, `fov 74` (55–105); графика — пресет `quality 'high'` (`low|medium|high|ultra`) и опции: `resolutionScale 1.0` (0.5–1.0), `adaptiveResolution true`, `shadowQuality/waterQuality/reflectionQuality/textureQuality/particleQuality 'high'` (`low|medium|high|ultra`), `antiAliasing 'smaa'` (`off|fxaa|smaa|msaa`), `ambientOcclusion true`, `bloom true`, `vignette true`, `vsync true`, `frameLimit 0` (0/30/60/120). Подробности — `Docs/GRAPHICS_QA_REPORT.md`.
 
 ## 8. Управление
 
@@ -143,13 +143,16 @@
 | Журнал / карта / пауза | `J` / `M` / `Esc` |
 | Корабль: сесть/сойти, штурвал | `E` |
 | На штурвале: паруса / руль / отпустить | `W`/`S`, `A`/`D`, `E` |
+| Кабестан: взять / отпустить | `E` |
+| Кабестан: опустить или поднять якорь (S — обратно) | `W` (удерживать) |
+| Взобраться на борт с воды/низкого берега | `E` у борта или `Пробел` |
 
 ## 9. Интерфейс
 
 - Экраны (`UI.setScreen`): `loading`, `menu`, `prologue`, `game`, `dead`, `ending`.
 - Панели (`UI.openPanel`): `board` (контракты), `journal` (журнал/статистика), `shipwright` (верфь), `armory` (оружейная, вкладки оружия), `map` (карта на canvas), `pause`, `settings`, `controls`, `about`, `confirm`.
-- HUD (`HudBridge.updateGameHud`): цель сюжета, активные контракты, компас с метками севера и маркерами, чип ветра, золото, часы/время суток, ключи, здоровье/ром, прочность корабля, оружие/патроны/перезарядка, слоты, штурвал-панель (`#steer-hud`: паруса, ход в узлах, ветер, руль), босс-бар (`#boss-bar`), подсказка `E` с прогрессом удержания (`#hint`), баннеры, тосты, плавающий текст, диалоги.
-- Стили: тёмное «стекло» с золотом и бирюзой (`src/styles/base.css`, `hud.css`, `panels.css`); шрифты Philosopher (заголовки) и Manrope (текст). Панели должны быть выше экрана меню (`#panel` z-index 80 > `#screen-menu` 60).
+- HUD (`HudBridge.updateGameHud`): цель сюжета, активные контракты, компас с метками севера и маркерами, чип ветра, золото (слева сверху, с монетой-черепом), часы/время суток, ключи, здоровье/ром, прочность корабля, оружие/патроны/перезарядка, слоты, штурвал-панель (`#steer-hud`: паруса, ход в узлах, ветер, руль; скрыта на кабестане), чип якоря (`#anchor-status`), босс-бар (`#boss-bar`), подсказка `E`/`W` с прогрессом удержания (`#hint`), баннеры, тосты, плавающий текст, диалоги (с `#dlg-next`).
+- UI в стиле Sea of Thieves: тёмное бирюзовое стекло + папирус/золото, рваные мазковые края (CSS clip-path/SVG-шум), шрифты Philosopher/Manrope; панели `board/journal/shipwright/armory` — пергаментные панели, `map` — пергаментная карта, `pause` — Game Options, `settings` — две колонки (категории «Управление и мышь», «Звук», «Графика», «Управление (клавиши)», вкладка «Графика» — пресет, слайдеры/селекты, автоопределение, сброс). Все 21 `[data-setting]` присутствуют в DOM; из меню открывается вкладка «Графика», из паузы — «Управление и мышь». Панели выше экрана меню (`#panel` z-index 80 > `#screen-menu` 60).
 
 ## 10. Звук
 

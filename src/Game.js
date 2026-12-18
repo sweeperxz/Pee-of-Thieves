@@ -17,6 +17,27 @@ export class Game extends GameBase {
   }
 
   // =========================================================================
+  // Engine hooks overridden for gameplay additions (anchorT persistence)
+  // =========================================================================
+  _bindState(state) {
+    super._bindState(state);
+    if (this.player && this.ship) {
+      this.player.mode = 'foot';
+      this.player.helmStation = 'wheel';
+      this.ship.capstanHold = false;
+      this.ship.anchorMoving = false;
+      this.ship.setAnchorT(this.state?.ship?.anchorT ?? 0, true);
+    }
+  }
+
+  syncState() {
+    super.syncState();
+    if (this.state && this.state.ship && this.ship) {
+      this.state.ship.anchorT = clamp(this.ship.anchorT, 0, 1);
+    }
+  }
+
+  // =========================================================================
   // Queries used by UI
   // =========================================================================
   get isPaused() {
@@ -76,6 +97,8 @@ export class Game extends GameBase {
         p.disembark(isl);
       }
     }
+    // setPosition resets the anchor; restore the persisted anchor state after placement.
+    ship.setAnchorT(loaded.ship?.anchorT ?? 0, true);
 
     // restore persistent vitals after placement (boardShip refills rum)
     p.alive = true;
@@ -271,6 +294,7 @@ export class Game extends GameBase {
     ship.setPosition(isl.anchor.x, isl.anchor.z, isl.anchor.yaw);
     ship.repairFull();
     ship.sailTarget = 0; ship.sailTarget = 0; ship.sailAmount = 0; ship.steerInput = 0; ship.rudderAngle = 0;
+    ship.setAnchorT(0, true);
     // cargo that was being delivered is returned to the pickup stage
     for (const c of this.contracts.active) {
       if (c.type === 'delivery' && c.stage === 1) c.stage = 0;

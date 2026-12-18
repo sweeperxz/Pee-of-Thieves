@@ -31,6 +31,7 @@ export class Player {
     this.bobPhase = 0; this.bobAmp = 0;
     this.camRoll = 0; this.camDip = 0;
     this.jumpReq = false;
+    this.jumpPressed = false;
     this.airTime = 0;
     this.lastGroundY = 0;
 
@@ -38,6 +39,11 @@ export class Player {
     this.lx = 0; this.ly = 3.05; this.lz = 6.9;
     this.lvx = 0; this.lvz = 0;
     this.lYawVel = 0;
+
+    // helm / capstan station (mode 'helm' with helmStation 'capstan' hides the weapon and frames the capstan)
+    this.helmStation = 'wheel'; // 'wheel' | 'capstan'
+    this._capstanSail = 0;
+    this._capW = false; this._capS = false; this._capFxT = 0;
 
     // look deltas for weapon sway
     this.lookDX = 0; this.lookDY = 0;
@@ -105,10 +111,52 @@ export class Player {
   boardShip() {
     const h = this.ship.model.helm;
     this.mode = 'ship';
+    this.helmStation = 'wheel';
+    this.ship.capstanHold = false;
     this.lx = 0; this.lz = h ? h.boardLz : 6.95; this.ly = h ? h.deckY : 3.05;
     this.lvx = 0; this.lvz = 0;
     this.yaw = 0; this.pitch = -0.04;
     this.jumpReq = false;
+    this.jumpPressed = false;
+    this.refillRum();
+  }
+
+  // Climb/jump aboard at a projected hull position (used near any hull side, not only at the pier).
+  boardShipAt(lx, lz) {
+    const ship = this.ship;
+    const h = ship.model.helm;
+    const dp = ship.model.deckProfile;
+    this.mode = 'ship';
+    this.helmStation = 'wheel';
+    if (dp) {
+      let z = clamp(lz ?? (h ? h.boardLz : 5.15), dp.minZ + 0.3, dp.maxZ - 0.3);
+      let x = clamp(lx ?? 0, -(dp.halfWidth(z) - 0.45), dp.halfWidth(z) - 0.45);
+      // Resolve ship colliders so climbing aboard never puts the player inside one.
+      const cols = ship.model.colliders || [];
+      for (let iter = 0; iter < 3; iter++) {
+        for (const c of cols) {
+          const dx = x - c.x, dz = z - c.z, minD = c.r + 0.45;
+          const d2 = dx * dx + dz * dz;
+          if (d2 < minD * minD) {
+            const d = Math.sqrt(d2);
+            x = c.x + (d2 > 1e-6 ? dx / d : 1) * minD;
+            z = c.z + (d2 > 1e-6 ? dz / d : 0) * minD;
+            x = clamp(x, -(dp.halfWidth(z) - 0.35), dp.halfWidth(z) - 0.35);
+            z = clamp(z, dp.minZ + 0.3, dp.maxZ - 0.3);
+          }
+        }
+      }
+      const info = ship.deckInfo(x, z);
+      if (info) { this.lx = x; this.lz = z; this.ly = info.y; }
+      else { this.lx = 0; this.lz = h ? h.boardLz : 5.15; this.ly = h ? h.deckY : dp.deckY; }
+    } else {
+      this.lx = 0; this.lz = h ? h.boardLz : 6.95; this.ly = h ? h.deckY : 3.05;
+    }
+    this.lvx = 0; this.lvz = 0;
+    this.yaw = 0; this.pitch = -0.04;
+    this.jumpReq = false;
+    this.jumpPressed = false;
+    ship.capstanHold = false;
     this.refillRum();
   }
 
@@ -117,14 +165,66 @@ export class Player {
   }
 
   enterHelm() {
+    const ship = this.ship;
     this.mode = 'helm';
+    this.helmStation = 'wheel';
+    ship.capstanHold = false;
+    ship.anchorMoving = false;
     this.yaw = 0; this.pitch = -0.24;
     this.game.audio?.play('creak');
   }
 
-  exitHelm() {
-    const h = this.ship.model.helm;
+  // Grab the anchor capstan: W lowers the anchor when raised and raises it when lowered.
+  enterCapstan() {
+    const ship = this.ship;
+    const cp = ship.model.capstan;
+    if (!cp) return false;
+    this.mode = 'helm';
+    this.helmStation = 'capstan';
+    this._capstanSail = ship.sailTarget;
+    ship._capstanSailTarget = ship.sailTarget;
+    ship.capstanHold = true;
+    ship.steerInput = 0;
+    ship._anchorDir = 0;
+    ship.anchorMoving = false;
+    this._capW = false; this._capS = false; this._capFxT = 0;
+    this.yaw = 0.05; this.pitch = -0.46;
+    this.game.audio?.play('creak');
+    return true;
+  }
+
+  exitCapstan() {
+    const ship = this.ship;
+    const cp = ship.model.capstan || { x: 0, z: -2.85 };
+    const h = ship.model.helm;
     this.mode = 'ship';
+    this.helmStation = 'wheel';
+    this.lx = cp.exitX ?? (cp.x ?? 0) + 0.8;
+    this.lz = cp.exitZ ?? (cp.z ?? 0) + 1.2;
+    this.ly = h ? h.deckY : (cp.y ?? 3.05);
+    const info = ship.deckInfo(this.lx, this.lz);
+    if (info) this.ly = info.y;
+    this.lvx = 0; this.lvz = 0;
+    this.yaw = 0; this.pitch = -0.05;
+    ship.capstanHold = false;
+    ship.sailTarget = this._capstanSail ?? ship.sailTarget;
+    ship.steerInput = 0;
+    ship.anchorMoving = false;
+    ship._anchorDir = 0;
+    this._capW = false; this._capS = false;
+    this.game?.audio?.play('creak');
+  }
+
+  exitHelm() {
+    const ship = this.ship;
+    if (this.helmStation === 'capstan') {
+      this.exitCapstan();
+      return;
+    }
+    const h = ship.model.helm;
+    this.mode = 'ship';
+    this.helmStation = 'wheel';
+    ship.capstanHold = false;
     this.lx = 0; this.lz = h ? h.exitLz : 7.05; this.ly = h ? h.deckY : 3.05;
     this.yaw = 0; this.pitch = -0.05;
   }
@@ -270,6 +370,8 @@ export class Player {
   updateFoot(dt, input) {
     const world = this.world;
     const fx = this.game.effects, audio = this.game.audio;
+    this.jumpPressed = this.jumpReq;
+    this.jumpReq = false;
     const fwdIn = input.fwd, rightIn = input.right;
     // wish direction
     const fxD = -Math.sin(this.yaw), fzD = -Math.cos(this.yaw);
@@ -369,11 +471,11 @@ export class Player {
       }
     } else {
       // land / wading physics
-      if (this.jumpReq && this.onGround) {
+      if (this.jumpPressed && this.onGround) {
         this.vy = 6.1; this.onGround = false; this.airTime = 0;
         audio?.play('jump');
       }
-      this.jumpReq = false;
+      this.jumpPressed = false;
       this.vy -= 17.5 * dt;
       this.py += this.vy * dt;
       this.wading = clamp((waterY - this.py) / 1.1, 0, 1) * (depthHere > 0.05 ? 1 : 0);
@@ -550,8 +652,32 @@ export class Player {
   // -------------------------------------------------------------------------
   updateHelm(dt, input) {
     const ship = this.ship;
-    const h = ship.model.helm;
     ship.object.updateMatrixWorld();
+    const sh = this.shake * this.shake;
+    const shP = (Math.random() - 0.5) * sh * 0.04, shY = (Math.random() - 0.5) * sh * 0.04;
+
+    // Capstan station: fixed camera at the windlass, look driven by the mouse.
+    if (this.helmStation === 'capstan' && ship.model.capstan) {
+      const cp = ship.model.capstan;
+      const localPos = this._v.set(
+        cp.camX ?? cp.x ?? 0,
+        cp.camY ?? (cp.y ?? 1.95) + 1.76,
+        cp.camZ ?? (cp.z ?? 0) + 1.1,
+      );
+      ship.object.localToWorld(localPos);
+      this.camera.position.copy(localPos);
+      this.eyePos.copy(localPos);
+      this._q.setFromEuler(this._e.set(clamp(this.pitch + shP, -1.2, 0.65), this.yaw + shY, 0, 'YXZ'));
+      this.camera.quaternion.copy(ship.object.quaternion).multiply(this._q);
+      this._v2.set(cp.x ?? 0, cp.y ?? 1.95, cp.z ?? 0);
+      ship.object.localToWorld(this._v2);
+      this.pos.copy(this._v2);
+      this.bobAmp = damp(this.bobAmp, 0, 8, dt);
+      this.movingFast = false;
+      return;
+    }
+
+    const h = ship.model.helm;
     // camera fixed behind the wheel (positions come from the active ship visual layout)
     const moving = Math.abs(ship.yawRate) > 0.05 || Math.abs(ship.speed) > 0.5;
     const sway = Math.sin(performance.now() * 0.0012) * 0.012 + (moving ? Math.sin(performance.now() * 0.004) * 0.008 : 0);
@@ -564,8 +690,6 @@ export class Player {
     ship.object.localToWorld(localPos);
     this.camera.position.copy(localPos);
     this.eyePos.copy(localPos);
-    const sh = this.shake * this.shake;
-    const shP = (Math.random() - 0.5) * sh * 0.04, shY = (Math.random() - 0.5) * sh * 0.04;
     this._q.setFromEuler(this._e.set(clamp(this.pitch + shP, -0.8, 0.65), this.yaw + shY, 0, 'YXZ'));
     this.camera.quaternion.copy(ship.object.quaternion).multiply(this._q);
     // position for enemy target: at the helm

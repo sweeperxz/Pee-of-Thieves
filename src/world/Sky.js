@@ -1,6 +1,17 @@
 import * as THREE from 'three';
 import { clamp, lerp, smoothstep, TAU } from '../core/utils.js';
 
+// Reflection quality (0=low, 1=medium, 2=high, 3=ultra): env cube size and refresh interval.
+const ENV_SIZES = [128, 256, 256, 512];
+const ENV_INTERVALS = [12, 9, 7, 5];
+
+function clampQuality(v, fallback) {
+  if (v == null) return fallback;
+  const n = Number(v);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(3, Math.max(0, Math.round(n)));
+}
+
 const SKY_VERT = /* glsl */`
 varying vec3 vDir;
 void main() {
@@ -187,6 +198,7 @@ export class Sky {
     this.envInterval = 7;
     this.envDirty = true;
     this.envMap = null;
+    this.reflectionQuality = 2;
 
     this.uniforms = {
       uSunDir: { value: this.sunDir },
@@ -255,10 +267,37 @@ export class Sky {
     this.envDirty = false;
     this.cubeCamera.update(this.renderer, this.skyScene);
     const old = this.envRT;
-    this.envRT = this.pmrem.fromScene(this.skyScene, 0, 1, 3000);
+    const pmremSize = Math.max(256, ENV_SIZES[this.reflectionQuality] || 256);
+    this.envRT = this.pmrem.fromScene(this.skyScene, 0, 1, 3000, { size: pmremSize });
     this.envMap = this.envRT.texture;
     this.scene.environment = this.envMap;
     if (old) old.dispose();
+  }
+
+  setQuality(reflection) {
+    const q = clampQuality(reflection, this.reflectionQuality);
+    if (q === this.reflectionQuality) return;
+    this.reflectionQuality = q;
+    this.envInterval = ENV_INTERVALS[q];
+    const size = ENV_SIZES[q];
+    if (this.cubeRT.width !== size) {
+      const oldRT = this.cubeRT;
+      this.skyScene.remove(this.cubeCamera);
+      this.cubeRT = new THREE.WebGLCubeRenderTarget(size, {
+        type: THREE.HalfFloatType,
+        generateMipmaps: true,
+        minFilter: THREE.LinearMipmapLinearFilter,
+        magFilter: THREE.LinearFilter,
+      });
+      this.cubeCamera = new THREE.CubeCamera(0.5, 4000, this.cubeRT);
+      this.cubeCamera.position.set(0, 3, 0);
+      this.skyScene.add(this.cubeCamera);
+      this.cubeTexture = this.cubeRT.texture;
+      oldRT.dispose();
+    }
+    this.envDirty = true;
+    this.envTimer = 0;
+    if (this.renderer) this.updateEnvironment(true);
   }
 
   getFogUniforms() {

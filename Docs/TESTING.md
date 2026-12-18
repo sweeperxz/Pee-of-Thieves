@@ -19,7 +19,7 @@
 
 | Уровень | Инструмент | Где | Назначение |
 |---|---|---|---|
-| **E2E smoke** | `@playwright/test` 1.66.0 (Playwright Test) | `playwright.config.js`, `tests/e2e/smoke.spec.js` | Загрузка приложения, отсутствие JS-ошибок и ошибок ресурсов, меню/пролог/HUD/панели, базовое взаимодействие с клавиатурой, скриншоты |
+| **E2E smoke + графика** | `@playwright/test` 1.66.0 (Playwright Test) | `playwright.config.js`, `tests/e2e/smoke.spec.js`, `tests/e2e/graphics.spec.js` | Загрузка приложения, отсутствие JS-ошибок и ошибок ресурсов, меню/пролог/HUD/панели, базовое взаимодействие с клавиатурой, скриншоты; 4 пресета графики, живые опции, авто-детект, сброс, сохранение настроек после перезагрузки |
 | **Сценарная регрессия** | `playwright-core` + собственный `tools/harness.mjs` | `tools/test-*.mjs`, `tools/run-regression.mjs` | Глубокие игровые сценарии через `window.__game`: штурвал и паруса, бой, боссы и финал, контракты, сохранение/продолжение, настройки, пауза, визуал океана |
 
 Интерактивное исследование в браузере — **Playwright MCP** (`opencode.jsonc` → `mcp.servers.playwright`, 25 инструментов `browser_*`): только для ручного/агентного изучения игры, не для CI. Автотесты — только Playwright Test и `tools/run-regression.mjs`.
@@ -32,8 +32,11 @@
   1. **«меню загружается без JS-ошибок и битых ресурсов»** — `pageerror`, `console.error`, `requestfailed`, HTTP ≥ 400 → пустой список; заголовок, видимость `#screen-menu`, скрытие `#screen-loading`/`#hud`, WebGL 2, ненулевой canvas; скриншот `01-menu.png`.
   2. **«новая игра: пролог → HUD, штурвал (W) и панель настроек»** — клики `#btn-new`, `#btn-prologue-skip`; проверка `ui.currentScreen === 'game'`, `player.alive/mode`; `boardShip()+enterHelm()` → реальное нажатие `W` (`page.keyboard.down('KeyW')`) поднимает `ship.sailTarget`, подсказка «Отпустить штурвал»; `pauseGame()` → клик «Настройки» → слайдер FOV → «Назад» → «Продолжить»; скриншоты `02-prologue.png` … `05-settings.png`.
   3. **«панели “Управление”, “Об игре”, “Настройки” открываются поверх меню»** — регрессия z-index (`#panel` 80 > `#screen-menu` 60), наличие контента, закрытие по `[data-action="back"]`; скриншот `06-menu-about.png`.
+- `tests/e2e/graphics.spec.js`:
+  1. **«графика: 4 пресета, живые опции, авто-детект и сброс»** — через `#panel[data-panel="settings"]` → вкладка `graphics` последовательно включает Low/Medium/High/Ultra и сверяет `g.graphics.applied` (тени, вода, отражения, текстуры, AA/samples, AO, Bloom, виньетка, `pixelRatio`, проходы композера по ссылкам `post.*`, `ocean`/`sky` quality, `uWaveDetail`), меняет опции на лету (resolutionScale 0.5 → canvas 640, шум/тени и т.д.), авто-детект (`data-action="auto-graphics"` → в SwiftShader `low`), `reset-graphics` сохраняет мастер-громкость.
+  2. **«графика: настройки сохраняются в localStorage и переживают перезагрузку»** — выставляет пресет и опции, reload, проверяет восстановление.
 - Запуск: `npm run test:e2e` (сервер на 5173 поднимется сам или переиспользуется). Для preview-сборки: `GAME_URL=http://127.0.0.1:4173/ npm run test:e2e` при запущенном `npm run preview`.
-- **Проверено при настройке:** `3 passed (1.4m)` на dev-сервере; см. `Docs/AI_ENVIRONMENT_REPORT.md` для preview-прогона.
+- **Проверено:** `5 passed (2.7m)` на dev-сервере (smoke 3 + graphics 2), `2 passed (1.4m)` для `graphics.spec.js` на preview-сборке; см. `Docs/AI_ENVIRONMENT_REPORT.md` и `Docs/GRAPHICS_QA_REPORT.md`.
 
 ### Как добавить e2e-тест
 
@@ -56,6 +59,7 @@
 | `test-boss.mjs` | 3 Владыки → ключи → могила (удержание `E`) → финальный босс (фаза II) → финальный экран → «Свободные моря» | `40`–`49` |
 | `test-flow2.mjs` | клад (удержание `E`), доставка ящика, охота, сохранение → перезагрузка → «Продолжить», заморозка паузы, настройки/FOV/сброс, потеря pointer lock → пауза, выход в меню, панели меню, подтверждения, новая игра | `50`–`65` |
 | `test-ocean.mjs` | визуал моря с пирса и со штурвала: день / закат / ночь | `ocean-*.png` |
+| `graphics-qa.mjs` | прогон пресетов Low/Medium/High/Ultra: меню + море/штурвал, `quality-report.json` (применённые опции, проходы, canvas, ocean/sky, GPU/рекомендация) | `quality-<preset>-menu.png`, `quality-<preset>-helm.png` |
 | `test-build.mjs` | smoke продакшен-сборки на `vite preview` (`GAME_URL` обязателен) | `build-menu.png`, `build-game.png` |
 
 - Одиночный запуск: `node tools/test-combat.mjs` (нужен запущенный dev-сервер или `GAME_URL`).
@@ -71,7 +75,7 @@ GAME_URL=http://127.0.0.1:4173/ node tools/test-build.mjs       # меню, ст
 GAME_URL=http://127.0.0.1:4173/ npm run test:e2e                 # e2e smoke по собранной версии
 ```
 
-Ожидаемо: сборка Vite ~1.3 с, бандл JS ~900 КБ (gzip ~252 КБ) + CSS ~98 КБ (gzip ~32 КБ) + шрифты; предупреждение о размере чанка > 500 КБ — известно, не ошибка.
+Ожидаемо: сборка Vite ~1.4 с, бандл JS ~1.09 МБ (gzip ~328 КБ) + отдельный чанк GLTFLoader + CSS ~116 КБ (gzip ~36 КБ) + шрифты; предупреждение о размере чанка > 500 КБ — известно, не ошибка.
 
 ## 6. Playwright MCP (интерактивно)
 

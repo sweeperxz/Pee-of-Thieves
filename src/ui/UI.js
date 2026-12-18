@@ -22,7 +22,15 @@ const TIPS = [
   'На доске контрактов всегда есть три предложения: охота, клад и доставка.',
   'Ключи Мертвецов выпадают только с трёх Владык Костей. Без них Могила на Острове Черепа не откроется.',
 ];
-const QUALITY_LABELS = { low: 'Низкое', medium: 'Среднее', high: 'Высокое' };
+const QUALITY_LABELS = { low: 'Низкое', medium: 'Среднее', high: 'Высокое', ultra: 'Ультра' };
+const AA_LABELS = { off: 'Выкл', fxaa: 'FXAA', smaa: 'SMAA', msaa: 'MSAA 4×' };
+const FRAME_LIMIT_LABELS = { 0: 'Без ограничения', 30: '30 FPS', 60: '60 FPS', 120: '120 FPS' };
+const SETTINGS_TABS = [
+  { id: 'controls', glyph: '◎', label: 'Управление и мышь' },
+  { id: 'sound', glyph: '♪', label: 'Звук' },
+  { id: 'graphics', glyph: '❖', label: 'Графика' },
+  { id: 'keys', glyph: '⌨', label: 'Управление (клавиши)' },
+];
 
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -42,6 +50,7 @@ export class UI {
     this.currentPanel = null;
     this.panelData = {};
     this.armoryTab = 0;
+    this.settingsTab = 'graphics';
 
     // dom refs
     this.hud = this.$('hud');
@@ -156,6 +165,28 @@ export class UI {
       }); break;
       case 'back': this._goBack(); break;
       case 'reset-settings': g.resetSettings(); this.renderPanel(); break;
+      case 'settings-tab':
+        this.settingsTab = ds.id || 'controls';
+        this.renderPanel();
+        break;
+      case 'auto-graphics': {
+        const hasMethod = typeof g.autoDetectGraphics === 'function';
+        const res = g.autoDetectGraphics?.();
+        this.renderPanel();
+        if (!hasMethod) {
+          const info = { ...(g.getGraphicsInfo?.() || {}), ...(res && typeof res === 'object' ? res : {}) };
+          const recRaw = typeof res === 'string' ? res : (info.recommended || info.preset || g.settings.quality);
+          const recKey = typeof recRaw === 'string' ? recRaw : g.settings.quality;
+          const recLabel = QUALITY_LABELS[recKey] || recKey;
+          const gpu = info.gpu ? ` · GPU: ${esc(info.gpu)}` : '';
+          this.toast('Автоподбор графики', `Рекомендовано: <b>${esc(recLabel)}</b>${gpu}`, { icon: '⚙', type: 'teal' });
+        }
+        break;
+      }
+      case 'reset-graphics':
+        g.resetGraphicsSettings?.();
+        this.renderPanel();
+        break;
       default: break;
     }
   }
@@ -192,15 +223,22 @@ export class UI {
     const key = el.dataset.setting;
     let val;
     if (el.type === 'checkbox') val = el.checked;
-    else if (el.type === 'range') val = parseFloat(el.value);
+    else if (el.type === 'range' || el.type === 'number') val = parseFloat(el.value);
+    else if (key === 'frameLimit') val = parseInt(el.value, 10) || 0;
     else val = el.value;
     g.settings[key] = val;
     if (el.type === 'range') {
-      el.style.setProperty('--fill', `${((val - parseFloat(el.min || 0)) / (parseFloat(el.max || 1) - parseFloat(el.min || 0))) * 100}%`);
+      const min = parseFloat(el.min || 0), max = parseFloat(el.max || 1);
+      const pct = clamp((val - min) / Math.max(1e-6, max - min), 0, 1) * 100;
+      el.style.setProperty('--fill', `${pct}%`);
       const valEl = el.closest('.set-control')?.querySelector('.set-val');
-      if (valEl) valEl.textContent = el.dataset.fmt === 'pct' ? `${Math.round(val * 100)}%` : (el.dataset.fmt === 'x' ? `${val.toFixed(2)}×` : `${Math.round(val)}°`);
+      if (valEl) {
+        const fmt = el.dataset.fmt;
+        valEl.textContent = fmt === 'pct' ? `${Math.round(val * 100)}%` : (fmt === 'x' ? `${Number(val).toFixed(2)}×` : `${Math.round(val)}°`);
+      }
     }
     g.applySettings(true);
+    if (key === 'quality') this.renderPanel();
   }
 
   // =========================================================================
@@ -325,6 +363,9 @@ export class UI {
     this.panelData = data;
     this.currentPanel = name;
     this.panel.dataset.panel = name;
+    if (name === 'settings') {
+      this.settingsTab = data.from === 'pause' ? 'controls' : 'graphics';
+    }
     this.renderPanel();
     this.panel.classList.remove('hidden');
     this.hud.classList.add('dimmed');
@@ -721,63 +762,121 @@ export class UI {
     const g = this.game;
     const W = 860, H = 604;
     const T = getTextures();
-    // parchment
-    try { if (T.parchment?.image) ctx.drawImage(T.parchment.image, 0, 0, W, H); else throw 0; }
-    catch (e) {
-      const grd = ctx.createRadialGradient(W / 2, H / 2, 60, W / 2, H / 2, W * 0.7);
-      grd.addColorStop(0, '#e5cf9d'); grd.addColorStop(0.75, '#cdb078'); grd.addColorStop(1, '#8a683a');
+    const rnd = mulberry32(1337);
+
+    // ----- aged parchment base -----
+    try {
+      if (T.parchment?.image) {
+        ctx.drawImage(T.parchment.image, 0, 0, W, H);
+        ctx.fillStyle = 'rgba(236, 212, 160, 0.38)';
+        ctx.fillRect(0, 0, W, H);
+      } else throw 0;
+    } catch (e) {
+      const grd = ctx.createRadialGradient(W * 0.48, H * 0.44, 40, W * 0.5, H * 0.5, W * 0.72);
+      grd.addColorStop(0, '#efd9a8'); grd.addColorStop(0.6, '#dfc38c'); grd.addColorStop(1, '#ad8750');
       ctx.fillStyle = grd; ctx.fillRect(0, 0, W, H);
     }
+    for (let i = 0; i < 46; i++) {
+      const x = rnd() * W, y = rnd() * H, r = 16 + rnd() * 95;
+      const stain = ctx.createRadialGradient(x, y, 0, x, y, r);
+      const dark = rnd() > 0.38;
+      stain.addColorStop(0, dark ? `rgba(92, 60, 26, ${(0.03 + rnd() * 0.055).toFixed(3)})` : `rgba(255, 242, 205, ${(0.04 + rnd() * 0.07).toFixed(3)})`);
+      stain.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = stain; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+    }
+    ctx.save();
+    ctx.strokeStyle = 'rgba(72, 48, 22, 0.055)'; ctx.lineWidth = 1;
+    for (let i = 0; i < 110; i++) {
+      const x = rnd() * W, y = rnd() * H, l = 5 + rnd() * 24, a = rnd() * TAU;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); ctx.stroke();
+    }
+    ctx.restore();
+
     const s = 0.245;
     const tx = (x) => 430 + x * s;
     const ty = (z) => 302 + (z + 210) * s;
 
-    // sea tint & wave lines
+    // sea wash
     ctx.save();
-    ctx.globalAlpha = 0.16; ctx.fillStyle = '#2a6a7c'; ctx.fillRect(0, 0, W, H);
-    ctx.restore();
-    ctx.save();
-    ctx.strokeStyle = 'rgba(72, 48, 22, 0.12)'; ctx.lineWidth = 1;
-    for (let x = 0; x <= W; x += 43) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
-    for (let y = 0; y <= H; y += 43) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    ctx.fillStyle = 'rgba(84, 122, 112, 0.13)'; ctx.fillRect(0, 0, W, H);
     ctx.restore();
 
-    // decorative waves
+    // rhumb lines & faint grid
+    const roseX = 770, roseY = 98;
     ctx.save();
-    ctx.strokeStyle = 'rgba(40, 70, 82, 0.2)'; ctx.lineWidth = 1.3;
+    ctx.strokeStyle = 'rgba(70, 46, 20, 0.09)'; ctx.lineWidth = 1;
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * TAU;
+      ctx.beginPath(); ctx.moveTo(roseX, roseY); ctx.lineTo(roseX + Math.cos(a) * 900, roseY + Math.sin(a) * 900); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(70, 46, 20, 0.065)';
+    for (let x = 0; x <= W; x += 86) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y <= H; y += 86) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    ctx.restore();
+
+    // ink waves
+    ctx.save();
+    ctx.strokeStyle = 'rgba(38, 58, 62, 0.34)'; ctx.lineWidth = 1.25; ctx.lineCap = 'round';
     const rw = mulberry32(77);
-    for (let i = 0; i < 46; i++) {
+    for (let i = 0; i < 68; i++) {
       const x = rw() * W, y = rw() * H;
-      if (g.world.islands.some(isl => Math.hypot((x - tx(isl.cx)) / 1, (y - ty(isl.cz)) / 1) < isl.R * s + 22)) continue;
-      ctx.beginPath(); ctx.moveTo(x - 12, y);
-      ctx.quadraticCurveTo(x - 6, y - 5, x, y); ctx.quadraticCurveTo(x + 6, y + 5, x + 12, y);
+      if (g.world.islands.some(isl => Math.hypot(x - tx(isl.cx), y - ty(isl.cz)) < isl.R * s + 22)) continue;
+      ctx.beginPath(); ctx.moveTo(x - 13, y);
+      ctx.quadraticCurveTo(x - 6.5, y - 5, x, y); ctx.quadraticCurveTo(x + 6.5, y + 5, x + 13, y);
       ctx.stroke();
     }
     ctx.restore();
 
-    // border & inner frame
+    // ornate border + corner flourishes
     ctx.save();
-    ctx.strokeStyle = 'rgba(70, 44, 18, 0.75)'; ctx.lineWidth = 3; ctx.strokeRect(10, 10, W - 20, H - 20);
-    ctx.strokeStyle = 'rgba(70, 44, 18, 0.35)'; ctx.lineWidth = 1; ctx.strokeRect(17, 17, W - 34, H - 34);
+    ctx.strokeStyle = 'rgba(62, 40, 18, 0.82)'; ctx.lineWidth = 3; ctx.strokeRect(10, 10, W - 20, H - 20);
+    ctx.strokeStyle = 'rgba(62, 40, 18, 0.42)'; ctx.lineWidth = 1.2; ctx.strokeRect(18, 18, W - 36, H - 36);
+    const corner = (cx, cy, sx, sy) => {
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(sx, sy);
+      ctx.strokeStyle = 'rgba(62, 40, 18, 0.72)'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(0, 26); ctx.quadraticCurveTo(0, 0, 26, 0); ctx.stroke();
+      ctx.beginPath(); ctx.arc(15, 15, 5.2, 0, TAU); ctx.stroke();
+      ctx.fillStyle = 'rgba(62, 40, 18, 0.72)'; ctx.beginPath(); ctx.arc(15, 15, 2, 0, TAU); ctx.fill();
+      ctx.restore();
+    };
+    corner(32, 32, 1, 1); corner(W - 32, 32, -1, 1); corner(32, H - 32, 1, -1); corner(W - 32, H - 32, -1, -1);
     ctx.restore();
 
     // title cartouche
     ctx.save();
-    ctx.fillStyle = 'rgba(236, 218, 178, 0.82)'; ctx.strokeStyle = 'rgba(70, 44, 18, 0.7)'; ctx.lineWidth = 1.5;
-    this._roundRect(ctx, 30, 26, 262, 64, 10); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#3a2814'; ctx.textAlign = 'center';
-    ctx.font = "700 23px Philosopher, Georgia, serif";
-    ctx.fillText('ПРОКЛЯТЫЕ МОРЯ', 161, 56);
-    ctx.font = "italic 400 13px Philosopher, Georgia, serif"; ctx.fillStyle = '#5d4424';
-    ctx.fillText('карта капитана «Морской Швабры»', 161, 76);
+    ctx.fillStyle = 'rgba(244, 230, 196, 0.92)'; ctx.strokeStyle = 'rgba(62, 40, 18, 0.8)'; ctx.lineWidth = 1.8;
+    this._roundRect(ctx, 34, 30, 310, 74, 4); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = 'rgba(62, 40, 18, 0.4)'; ctx.lineWidth = 1;
+    this._roundRect(ctx, 40, 36, 298, 62, 3); ctx.stroke();
+    ctx.fillStyle = '#31200e'; ctx.textAlign = 'center';
+    ctx.font = '700 25px Philosopher, Georgia, serif';
+    ctx.fillText('ПРОКЛЯТЫЕ МОРЯ', 189, 64);
+    ctx.font = 'italic 400 13.5px Philosopher, Georgia, serif'; ctx.fillStyle = '#5c4222';
+    ctx.fillText('Карта капитана «Морской Швабры»', 189, 84);
     ctx.restore();
 
     // compass rose (top right)
-    this._drawCompassRose(ctx, 782, 84, 44);
+    this._drawCompassRose(ctx, roseX, roseY, 46);
 
     const level = g.state.story.stage;
     const entries = g.contracts.entries();
     const objective = g.story.objective({ x: g.player.pos.x, z: g.player.pos.z });
+    const ship = g.ship;
+    const sx = tx(ship.x), sy = ty(ship.z);
+
+    // ink routes: ship -> objectives / contracts
+    const drawRoute = (pos, color, dash) => {
+      if (!pos) return;
+      const ex = tx(pos.x), ey = ty(pos.z);
+      const mx = (sx + ex) / 2 + (ey - sy) * 0.16;
+      const my = (sy + ey) / 2 - (ex - sx) * 0.16;
+      ctx.save();
+      ctx.strokeStyle = color; ctx.lineWidth = 1.8; ctx.setLineDash(dash); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(mx, my, ex, ey); ctx.stroke();
+      ctx.restore();
+    };
+    for (const e of entries) drawRoute(e.pos, 'rgba(96, 46, 26, 0.62)', [7, 7]);
+    if (objective?.pos && level !== 'free') drawRoute(objective.pos, 'rgba(122, 40, 20, 0.86)', [10, 6]);
 
     // islands
     for (const isl of g.world.islands) {
@@ -804,62 +903,72 @@ export class UI {
         ctx.closePath();
       };
       const colors = {
-        black_sand: ['#8d7f68', '#6d7a4a'], lush: ['#dcc68f', '#6f9a4e'], swamp: ['#97926f', '#5c6c43'],
-        volcanic: ['#4a423c', '#5c463a'], cursed: ['#a79a75', '#4d7a6c'], skull: ['#7d766d', '#5a564f'],
-        rocky: ['#cbb68b', '#7c8c5c'], frost: ['#d6dfe2', '#a8bcbc'],
-      }[isl.biome] || ['#cdb680', '#7a9a55'];
-      // sea shelf halo
+        black_sand: ['#c9b183', '#8d8a5a'], lush: ['#cdbb84', '#7f9a5d'], swamp: ['#b3ad84', '#6f7d50'],
+        volcanic: ['#9a8a74', '#6e5c4c'], cursed: ['#c2b58e', '#6d8f80'], skull: ['#c4bca4', '#7d786c'],
+        rocky: ['#d0bd92', '#8c9868'], frost: ['#e2e2d2', '#b0c2c0'],
+      }[isl.biome] || ['#cdb680', '#81965a'];
+      // sea wash + shelf ring
       ctx.save();
-      ctx.globalAlpha = 0.28; ctx.fillStyle = '#e8d7ab'; ctx.beginPath(); ctx.arc(cx, cy, R * 1.26, 0, TAU); ctx.fill();
+      ctx.globalAlpha = 0.2; ctx.fillStyle = '#6f978c'; ctx.beginPath(); ctx.arc(cx, cy, R * 1.22, 0, TAU); ctx.fill();
+      ctx.restore();
+      ctx.save();
+      ctx.strokeStyle = 'rgba(62, 40, 18, 0.24)'; ctx.lineWidth = 1; ctx.setLineDash([3, 5]);
+      ctx.beginPath(); ctx.arc(cx, cy, R * 1.32 + 4, 0, TAU); ctx.stroke();
       ctx.restore();
       // island fill
       ctx.save();
-      ctx.shadowColor = 'rgba(40, 24, 8, 0.45)'; ctx.shadowBlur = 8; ctx.shadowOffsetX = 2; ctx.shadowOffsetY = 3;
+      ctx.shadowColor = 'rgba(52, 32, 12, 0.42)'; ctx.shadowBlur = 7; ctx.shadowOffsetX = 2; ctx.shadowOffsetY = 3;
       blobPath(); ctx.fillStyle = colors[0]; ctx.fill();
       ctx.restore();
-      blobPath(); ctx.strokeStyle = '#4d3418'; ctx.lineWidth = 2; ctx.stroke();
-      // interior highlands
+      blobPath(); ctx.strokeStyle = '#38250f'; ctx.lineWidth = 2.1; ctx.stroke();
+      // interior highlands + hachures
       ctx.save();
-      ctx.translate(cx, cy); ctx.scale(0.62, 0.62); ctx.translate(-cx, -cy);
-      const oldPts = pts.slice();
-      void oldPts;
-      ctx.beginPath(); ctx.ellipse(cx, cy, R * 0.62, R * 0.55, isl.seed, 0, TAU);
-      ctx.fillStyle = colors[1]; ctx.globalAlpha = 0.85; ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx, cy, R * 0.62, R * 0.54, isl.seed, 0, TAU);
+      ctx.fillStyle = colors[1]; ctx.globalAlpha = 0.82; ctx.fill();
+      ctx.globalAlpha = 0.5; ctx.strokeStyle = '#38250f'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.globalAlpha = 0.3;
+      for (let h = -2; h <= 2; h++) {
+        const hw = R * 0.38 * Math.sqrt(Math.max(0.1, 1 - (h / 2.6) ** 2));
+        ctx.beginPath(); ctx.moveTo(cx - hw, cy + h * R * 0.16);
+        ctx.quadraticCurveTo(cx, cy + h * R * 0.16 - 3, cx + hw, cy + h * R * 0.16); ctx.stroke();
+      }
       ctx.restore();
 
       // arena ring for boss islands
       if (isl.arena) {
         ctx.save();
-        ctx.strokeStyle = isl.final ? 'rgba(160, 30, 24, 0.8)' : 'rgba(120, 40, 22, 0.65)';
+        ctx.strokeStyle = isl.final ? 'rgba(130, 26, 20, 0.85)' : 'rgba(112, 42, 22, 0.7)';
         ctx.lineWidth = 1.6; ctx.setLineDash([4, 4]);
         ctx.beginPath(); ctx.arc(tx(isl.arena.x), ty(isl.arena.z), 5.5, 0, TAU); ctx.stroke();
         ctx.restore();
         ctx.save();
-        ctx.fillStyle = isl.final ? '#8f1f18' : '#7a2c16';
-        ctx.font = '700 13px Manrope, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('☠', tx(isl.arena.x), ty(isl.arena.z) + 4.5);
+        ctx.fillStyle = isl.final ? '#7e1c14' : '#6d2a15';
+        ctx.font = '700 13px Manrope, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('☠', tx(isl.arena.x), ty(isl.arena.z) + 0.5);
         ctx.restore();
       }
 
       // outpost anchor
       if (isl.outpost) {
         ctx.save();
-        ctx.fillStyle = '#c9963a'; ctx.strokeStyle = '#4d3418'; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.arc(tx(isl.dockEnd.x), ty(isl.dockEnd.z), 4, 0, TAU); ctx.fill(); ctx.stroke();
+        const ax = tx(isl.dockEnd.x), ay = ty(isl.dockEnd.z);
+        ctx.fillStyle = '#e6c27a'; ctx.strokeStyle = '#38250f'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(ax, ay, 5.2, 0, TAU); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#38250f'; ctx.beginPath(); ctx.arc(ax, ay, 1.8, 0, TAU); ctx.fill();
         ctx.restore();
       }
 
       // label
-      const lx = cx, ly = cy + R + 15;
+      const lx = cx, ly = cy + R + 16;
       ctx.save();
-      ctx.textAlign = 'center';
-      ctx.font = "700 12.5px Manrope, sans-serif";
-      ctx.lineWidth = 3.4; ctx.strokeStyle = 'rgba(238, 224, 190, 0.9)'; ctx.lineJoin = 'round';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.font = '700 13.5px Philosopher, Georgia, serif';
+      ctx.lineWidth = 3.6; ctx.strokeStyle = 'rgba(242, 227, 192, 0.9)'; ctx.lineJoin = 'round';
       ctx.strokeText(isl.name, lx, ly);
-      ctx.fillStyle = '#36250f'; ctx.fillText(isl.name, lx, ly);
+      ctx.fillStyle = '#31200e'; ctx.fillText(isl.name, lx, ly);
       if (isl.boss) {
-        ctx.font = "600 10px Manrope, sans-serif"; ctx.fillStyle = isl.final ? '#8f1f18' : '#6b3a16';
-        ctx.strokeText(isl.boss.name, lx, ly + 12.5); ctx.fillText(isl.boss.name, lx, ly + 12.5);
+        ctx.font = 'italic 400 11px Philosopher, Georgia, serif'; ctx.fillStyle = isl.final ? '#7e1c14' : '#69401f';
+        ctx.strokeText(isl.boss.name, lx, ly + 13); ctx.fillText(isl.boss.name, lx, ly + 13);
       }
       ctx.restore();
     }
@@ -872,8 +981,10 @@ export class UI {
       if (!ds) continue;
       const x = tx(ds.x), y = ty(ds.z);
       ctx.save();
-      ctx.strokeStyle = '#a5241a'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      ctx.strokeStyle = '#8f2219'; ctx.lineWidth = 3; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(x - 6, y - 6); ctx.lineTo(x + 6, y + 6); ctx.moveTo(x + 6, y - 6); ctx.lineTo(x - 6, y + 6); ctx.stroke();
+      ctx.strokeStyle = 'rgba(242, 227, 192, 0.55)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(x, y, 10, 0, TAU); ctx.stroke();
       ctx.restore();
     }
 
@@ -883,9 +994,10 @@ export class UI {
       const x = tx(pos.x), y = ty(pos.z), r = small ? 5 : 7;
       ctx.save();
       ctx.translate(x, y); ctx.rotate(Math.PI / 4);
-      ctx.shadowColor = color; ctx.shadowBlur = 10;
+      ctx.shadowColor = color; ctx.shadowBlur = 8;
       ctx.fillStyle = color; ctx.fillRect(-r, -r, r * 2, r * 2);
-      ctx.strokeStyle = '#fff6df'; ctx.lineWidth = 1.6; ctx.strokeRect(-r, -r, r * 2, r * 2);
+      ctx.strokeStyle = '#2c1c0c'; ctx.lineWidth = 1.8; ctx.strokeRect(-r, -r, r * 2, r * 2);
+      ctx.strokeStyle = '#f6ead0'; ctx.lineWidth = 0.9; ctx.strokeRect(-r + 2, -r + 2, r * 2 - 4, r * 2 - 4);
       ctx.restore();
     };
     for (const e of entries) {
@@ -895,35 +1007,53 @@ export class UI {
     if (objective?.pos && level !== 'free') drawMark(objective.pos, objective.color || '#e9bd58', false);
 
     // ship & player
-    const ship = g.ship;
-    const sx = tx(ship.x), sy = ty(ship.z);
-    const sb = ship.forwardBearing;
     ctx.save();
-    ctx.translate(sx, sy); ctx.rotate(sb); // north up: rotate so local -y points along bearing
-    ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 6;
-    ctx.fillStyle = '#1e8f88'; ctx.strokeStyle = '#fff5d6'; ctx.lineWidth = 1.8;
+    ctx.translate(sx, sy); ctx.rotate(ship.forwardBearing);
+    ctx.shadowColor = 'rgba(40, 24, 8, 0.5)'; ctx.shadowBlur = 5; ctx.shadowOffsetX = 1; ctx.shadowOffsetY = 2;
+    ctx.fillStyle = '#1d6c68'; ctx.strokeStyle = '#f2e3c0'; ctx.lineWidth = 1.8;
     ctx.beginPath();
     ctx.moveTo(0, -13); ctx.lineTo(7, -4); ctx.lineTo(5.5, 10); ctx.lineTo(-5.5, 10); ctx.lineTo(-7, -4); ctx.closePath();
     ctx.fill(); ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = 'rgba(246, 234, 208, 0.92)';
     ctx.beginPath(); ctx.moveTo(0, -9); ctx.lineTo(4.2, -1); ctx.lineTo(-4.2, -1); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(44, 28, 12, 0.8)'; ctx.lineWidth = 1; ctx.stroke();
     ctx.restore();
 
     const p = g.player;
     let ppx, ppz;
     if (p.mode === 'foot') { ppx = p.px; ppz = p.pz; } else { const lw = ship.localToWorldXZ(p.lx, p.lz); ppx = lw.x; ppz = lw.z; }
     ctx.save();
-    ctx.fillStyle = '#fff5d6'; ctx.strokeStyle = '#3a2814'; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.arc(tx(ppx), ty(ppz), 5, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#f6ead0'; ctx.strokeStyle = '#31200e'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.arc(tx(ppx), ty(ppz), 4.6, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = 'rgba(49, 32, 14, 0.5)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(tx(ppx), ty(ppz), 8, 0, TAU); ctx.stroke();
+    ctx.restore();
+
+    // folds + aged edges
+    ctx.save();
+    ctx.strokeStyle = 'rgba(70, 46, 20, 0.14)'; ctx.lineWidth = 1.2;
+    for (const fx of [W / 3, (2 * W) / 3]) {
+      ctx.beginPath(); ctx.moveTo(fx, 12); ctx.lineTo(fx, H - 12); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255, 240, 205, 0.2)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(fx + 2, 12); ctx.lineTo(fx + 2, H - 12); ctx.stroke();
+      ctx.strokeStyle = 'rgba(70, 46, 20, 0.14)'; ctx.lineWidth = 1.2;
+    }
+    ctx.beginPath(); ctx.moveTo(12, H / 2); ctx.lineTo(W - 12, H / 2); ctx.stroke();
+    const vg = ctx.createRadialGradient(W / 2, H / 2, W * 0.28, W / 2, H / 2, W * 0.72);
+    vg.addColorStop(0, 'rgba(0, 0, 0, 0)'); vg.addColorStop(1, 'rgba(50, 30, 10, 0.34)');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
     ctx.restore();
 
     // scale bar
     ctx.save();
-    ctx.strokeStyle = '#3a2814'; ctx.fillStyle = '#3a2814'; ctx.lineWidth = 2;
-    const bx = 52, by = H - 38, bl = 1000 * s;
-    ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + bl, by); ctx.moveTo(bx, by - 5); ctx.lineTo(bx, by + 5); ctx.moveTo(bx + bl, by - 5); ctx.lineTo(bx + bl, by + 5); ctx.stroke();
-    ctx.font = '700 11px Manrope, sans-serif'; ctx.textAlign = 'left';
-    ctx.fillText('1000 саженей', bx, by - 9);
+    ctx.strokeStyle = '#31200e'; ctx.fillStyle = '#31200e'; ctx.lineWidth = 2;
+    const bx = 52, by = H - 36, bl = 1000 * s;
+    ctx.strokeRect(bx, by - 3, bl, 6);
+    ctx.fillRect(bx, by - 3, bl / 2, 6);
+    ctx.beginPath(); ctx.moveTo(bx, by - 8); ctx.lineTo(bx, by + 8); ctx.moveTo(bx + bl, by - 8); ctx.lineTo(bx + bl, by + 8); ctx.stroke();
+    ctx.font = '700 11px Philosopher, Georgia, serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText('1000 саженей', bx, by - 12);
     ctx.restore();
   }
 
@@ -938,25 +1068,35 @@ export class UI {
   _drawCompassRose(ctx, cx, cy, r) {
     ctx.save();
     ctx.translate(cx, cy);
-    ctx.strokeStyle = 'rgba(58, 40, 20, 0.7)'; ctx.fillStyle = 'rgba(58, 40, 20, 0.7)'; ctx.lineWidth = 1.4;
+    const ink = 'rgba(50, 33, 15, 0.86)';
+    ctx.strokeStyle = ink; ctx.lineWidth = 1.6;
     ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.stroke();
-    ctx.beginPath(); ctx.arc(0, 0, r * 0.74, 0, TAU); ctx.stroke();
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * TAU;
-      const len = i % 2 === 0 ? r * 0.92 : r * 0.58;
-      const w = i % 2 === 0 ? 6 : 4;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.8, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.24, 0, TAU); ctx.stroke();
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * TAU;
+      const major = i % 4 === 0;
+      const mid = i % 2 === 0;
+      const len = major ? r * 0.92 : mid ? r * 0.66 : r * 0.42;
+      const w = major ? 7 : mid ? 4.5 : 3;
       ctx.save(); ctx.rotate(a);
       ctx.beginPath(); ctx.moveTo(0, -len); ctx.lineTo(w, 0); ctx.lineTo(0, 0); ctx.closePath();
-      ctx.fillStyle = i % 2 === 0 ? 'rgba(58,40,20,0.82)' : 'rgba(120,86,42,0.7)'; ctx.fill();
+      ctx.fillStyle = major ? ink : 'rgba(96, 62, 28, 0.74)'; ctx.fill();
       ctx.beginPath(); ctx.moveTo(0, -len); ctx.lineTo(-w, 0); ctx.lineTo(0, 0); ctx.closePath();
-      ctx.fillStyle = 'rgba(232, 214, 172, 0.8)'; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = major ? 'rgba(242, 227, 192, 0.92)' : 'rgba(232, 214, 174, 0.8)'; ctx.fill();
+      ctx.strokeStyle = ink; ctx.lineWidth = 0.9; ctx.stroke();
       ctx.restore();
     }
-    ctx.font = '700 12px Philosopher, Georgia, serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#3a2814';
-    ctx.fillText('С', 0, -r - 6);
+    ctx.fillStyle = 'rgba(242, 227, 192, 0.95)'; ctx.strokeStyle = ink; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.16, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(0, 0, r * 0.055, 0, TAU); ctx.fill();
+    ctx.font = '700 14px Philosopher, Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#31200e';
+    ctx.fillText('С', 0, -r - 10);
+    ctx.fillText('Ю', 0, r + 11);
+    ctx.fillText('В', r + 11, 0);
+    ctx.fillText('З', -r - 11, 0);
     ctx.restore();
-
-    // wind direction indicator (top-left under cartouche)
   }
 
   // ---------------- Pause ----------------
@@ -966,65 +1106,144 @@ export class UI {
     const obj = g.currentObjective;
     const tip = TIPS[Math.floor(Math.random() * TIPS.length)];
     const body = `
-      <div class="pause-hero">
-        <div class="ph-ico">⚓</div>
-        <div class="ph-title">${esc(STAGE_TITLES[st.story.stage] || 'Проклятые моря')}</div>
-        <div class="ph-text">${esc(obj ? obj.text : 'Исследуйте Проклятые моря')}</div>
-      </div>
-      <div class="pause-list">
-        <button class="btn btn-primary btn-lg" data-action="pause-resume"><span class="btn-glyph">▶</span><span>Продолжить</span></button>
-        <button class="btn" data-action="pause-journal"><span class="btn-glyph">📖</span><span>Судовой журнал</span><kbd style="margin-left:auto">J</kbd></button>
-        <button class="btn" data-action="pause-map"><span class="btn-glyph">🧭</span><span>Карта</span><kbd style="margin-left:auto">M</kbd></button>
-        <button class="btn" data-action="pause-settings"><span class="btn-glyph">⚙</span><span>Настройки</span></button>
-        <button class="btn" data-action="pause-controls"><span class="btn-glyph">⌨</span><span>Управление</span></button>
-        <button class="btn btn-danger" data-action="pause-menu"><span class="btn-glyph">⚓</span><span>Выйти в главное меню</span></button>
-      </div>
-      <div class="pause-tip"><b>Совет капитана:</b> ${esc(tip)}</div>`;
-    return { head: { icon: '⏸', kicker: 'Игра приостановлена', title: 'Пауза' }, body, foot: '' };
+      <div class="pause-layout">
+        <nav class="pause-nav" aria-label="Пауза">
+          <button class="pause-item primary" data-action="pause-resume"><span class="pi-glyph">▶</span><span class="pi-label">Продолжить</span><kbd>Esc</kbd></button>
+          <button class="pause-item" data-action="pause-journal"><span class="pi-glyph">📖</span><span class="pi-label">Судовой журнал</span><kbd>J</kbd></button>
+          <button class="pause-item" data-action="pause-map"><span class="pi-glyph">🧭</span><span class="pi-label">Карта</span><kbd>M</kbd></button>
+          <button class="pause-item" data-action="pause-settings"><span class="pi-glyph">⚙</span><span class="pi-label">Настройки</span></button>
+          <button class="pause-item" data-action="pause-controls"><span class="pi-glyph">⌨</span><span class="pi-label">Управление</span></button>
+          <button class="pause-item danger" data-action="pause-menu"><span class="pi-glyph">⚓</span><span class="pi-label">Выйти в меню</span></button>
+        </nav>
+        <aside class="pause-side">
+          <div class="pause-hero">
+            <div class="ph-ico">⚓</div>
+            <div class="ph-title">${esc(STAGE_TITLES[st.story.stage] || 'Проклятые моря')}</div>
+            <div class="ph-text">${esc(obj ? obj.text : 'Исследуйте Проклятые моря')}</div>
+          </div>
+          <div class="pause-tip"><b>Совет капитана</b>${esc(tip)}</div>
+          <div class="pause-keys"><span><kbd>Esc</kbd> продолжить</span><span><kbd>↵</kbd> выбрать</span></div>
+        </aside>
+      </div>`;
+    return { head: { icon: '⏸', kicker: 'Game Options · Игра приостановлена', title: 'Пауза' }, body, foot: '' };
   }
 
   // ---------------- Settings ----------------
   _renderSettings() {
-    const s = this.game.settings;
-    const slider = (key, label, desc, min, max, step, fmt, unitText) => {
-      const val = s[key];
-      const fill = ((val - min) / (max - min)) * 100;
+    const g = this.game;
+    const s = g.settings;
+    const tab = this.settingsTab || 'controls';
+    const paneClass = (id) => `settings-pane ${tab === id ? 'active' : ''}${tab === id ? '' : ' hidden'}`;
+    const navHtml = SETTINGS_TABS.map((t) => `<button class="settings-tab ${tab === t.id ? 'active' : ''}" data-action="settings-tab" data-id="${t.id}"><span class="st-glyph">${t.glyph}</span><span>${t.label}</span></button>`).join('');
+
+    const slider = (key, label, desc, min, max, step, fmt) => {
+      const val = Number(s[key] ?? min);
+      const fill = clamp(((val - min) / (max - min)) * 100, 0, 100);
       const valText = fmt === 'pct' ? `${Math.round(val * 100)}%` : (fmt === 'x' ? `${Number(val).toFixed(2)}×` : `${Math.round(val)}°`);
       return `<div class="set-row">
         <div><div class="set-label">${label}</div><div class="set-desc">${desc}</div></div>
         <div class="set-control">
-          <input class="range" type="range" min="${min}" max="${max}" step="${step}" value="${val}" data-setting="${key}" data-fmt="${fmt}" style="--fill:${fill}%" />
+          <input class="range" type="range" min="${min}" max="${max}" step="${step}" value="${val}" data-setting="${key}" data-fmt="${fmt}" style="--fill:${fill}%" aria-label="${label}" />
           <span class="set-val">${valText}</span>
         </div>
       </div>`;
     };
     const toggle = (key, label, desc) => `<div class="set-row">
         <div><div class="set-label">${label}</div><div class="set-desc">${desc}</div></div>
-        <div class="set-control"><label class="switch"><input type="checkbox" data-setting="${key}" ${s[key] ? 'checked' : ''} /><span></span></label></div>
+        <div class="set-control"><label class="switch"><input type="checkbox" data-setting="${key}" ${s[key] ? 'checked' : ''} aria-label="${label}" /><span></span></label></div>
       </div>`;
+    const select = (key, label, desc, opts) => `<div class="set-row">
+        <div><div class="set-label">${label}</div><div class="set-desc">${desc}</div></div>
+        <div class="set-control">
+          <select class="select" data-setting="${key}" aria-label="${label}">
+            ${opts.map(([v, l]) => `<option value="${v}" ${String(s[key]) === String(v) ? 'selected' : ''}>${l}</option>`).join('')}
+          </select>
+        </div>
+      </div>`;
+    const gfxSelect = (key, label, desc) => select(key, label, desc, Object.entries(QUALITY_LABELS));
+
+    let gfxInfoHtml = '';
+    try {
+      const info = typeof g.getGraphicsInfo === 'function' ? g.getGraphicsInfo() : null;
+      if (info && (info.gpu || info.recommended || info.preset)) {
+        const recKey = typeof info.recommended === 'string' ? info.recommended : (typeof info.preset === 'string' ? info.preset : '');
+        const recLabel = QUALITY_LABELS[recKey] || recKey;
+        const parts = [];
+        if (info.gpu) parts.push(`<span><b>GPU:</b> ${esc(info.gpu)}</span>`);
+        if (recLabel) parts.push(`<span><b>Рекомендация:</b> ${esc(recLabel)}</span>`);
+        gfxInfoHtml = `<div class="gfx-info">${parts.join('')}</div>`;
+      }
+    } catch (e) { gfxInfoHtml = ''; }
+
     const body = `
-      <div class="section-title">Звук</div>
-      <div class="set-list">
-        ${slider('master', 'Общая громкость', 'Громкость всех звуков игры', 0, 1, 0.01, 'pct')}
-        ${slider('music', 'Музыка', 'Громкость генеративных тем: море, штиль, босс', 0, 1, 0.01, 'pct')}
-        ${slider('sfx', 'Эффекты', 'Выстрелы, удары, шаги, море и ветер', 0, 1, 0.01, 'pct')}
-        ${toggle('muteMusic', 'Без музыки', 'Оставить только шум моря, ветер и эффекты')}
-      </div>
-      <div class="section-title" style="margin-top:16px">Управление и камера</div>
-      <div class="set-list">
-        ${slider('sensitivity', 'Чувствительность мыши', 'Скорость поворота камеры', 0.3, 2.5, 0.05, 'x')}
-        ${toggle('inversion', 'Инверсия мыши', 'Инвертировать вертикальный обзор')}
-        ${slider('fov', 'Угол обзора', 'Ширина поля зрения камеры', 60, 95, 1, 'deg')}
-      </div>
-      <div class="section-title" style="margin-top:16px">Графика</div>
-      <div class="set-list">
-        <div class="set-row">
-          <div><div class="set-label">Качество графики</div><div class="set-desc">Влияет на разрешение рендера и тени</div></div>
-          <div class="set-control">
-            <select class="select" data-setting="quality">
-              ${Object.entries(QUALITY_LABELS).map(([k, v]) => `<option value="${k}" ${s.quality === k ? 'selected' : ''}>${v}</option>`).join('')}
-            </select>
-          </div>
+      <div class="settings-shell">
+        <nav class="settings-nav" aria-label="Категории настроек">${navHtml}</nav>
+        <div class="settings-content">
+          <section class="${paneClass('controls')}" data-pane="controls">
+            <div class="set-section">
+              <div class="set-section-title">Управление и камера</div>
+              <div class="set-list">
+                ${slider('sensitivity', 'Чувствительность мыши', 'Скорость поворота камеры', 0.3, 2.5, 0.05, 'x')}
+                ${toggle('inversion', 'Инверсия мыши', 'Инвертировать вертикальный обзор')}
+                ${slider('fov', 'Угол обзора', 'Ширина поля зрения камеры', 60, 95, 1, 'deg')}
+              </div>
+            </div>
+          </section>
+          <section class="${paneClass('sound')}" data-pane="sound">
+            <div class="set-section">
+              <div class="set-section-title">Звук</div>
+              <div class="set-list">
+                ${slider('master', 'Общая громкость', 'Громкость всех звуков игры', 0, 1, 0.01, 'pct')}
+                ${slider('music', 'Музыка', 'Громкость генеративных тем: море, штиль, босс', 0, 1, 0.01, 'pct')}
+                ${slider('sfx', 'Эффекты', 'Выстрелы, удары, шаги, море и ветер', 0, 1, 0.01, 'pct')}
+                ${toggle('muteMusic', 'Без музыки', 'Оставить только шум моря, ветер и эффекты')}
+              </div>
+            </div>
+          </section>
+          <section class="${paneClass('graphics')}" data-pane="graphics">
+            <div class="set-section">
+              <div class="set-section-title">Качество графики</div>
+              <div class="set-list">
+                ${select('quality', 'Пресет графики', 'Общий профиль: синхронизирует тени, воду, отражения и эффекты', Object.entries(QUALITY_LABELS))}
+              </div>
+              <div class="gfx-actions">
+                <button class="btn btn-teal btn-sm" data-action="auto-graphics"><span class="btn-glyph">✦</span>Определить автоматически</button>
+                <button class="btn btn-ghost btn-sm" data-action="reset-graphics">Сбросить графику</button>
+              </div>
+              ${gfxInfoHtml}
+            </div>
+            <div class="set-section">
+              <div class="set-section-title">Разрешение и кадры</div>
+              <div class="set-list">
+                ${slider('resolutionScale', 'Масштаб разрешения', 'Множитель внутреннего разрешения рендера', 0.5, 1, 0.05, 'pct')}
+                ${toggle('adaptiveResolution', 'Адаптивное разрешение', 'Автоматически снижать разрешение при просадке FPS')}
+                ${toggle('vsync', 'Вертикальная синхронизация', 'Убирает разрывы кадров; ограничивает частоту экрана')}
+                ${select('frameLimit', 'Ограничение FPS', 'Работает при выключенной вертикальной синхронизации', Object.entries(FRAME_LIMIT_LABELS))}
+              </div>
+            </div>
+            <div class="set-section">
+              <div class="set-section-title">Детализация мира</div>
+              <div class="set-list">
+                ${gfxSelect('shadowQuality', 'Качество теней', 'Детализация теней от солнца и объектов')}
+                ${gfxSelect('waterQuality', 'Качество воды', 'Детализация волн, пены и шейдера океана')}
+                ${gfxSelect('reflectionQuality', 'Качество отражений', 'Отражения неба и света на воде')}
+                ${gfxSelect('textureQuality', 'Качество текстур', 'Анизотропная фильтрация и чёткость поверхностей')}
+                ${gfxSelect('particleQuality', 'Качество частиц', 'Брызги, дым, искры и прочие эффекты')}
+              </div>
+            </div>
+            <div class="set-section">
+              <div class="set-section-title">Сглаживание и эффекты</div>
+              <div class="set-list">
+                ${select('antiAliasing', 'Сглаживание', 'Метод устранения «лесенок» на краях', Object.entries(AA_LABELS))}
+                ${toggle('ambientOcclusion', 'Затенение окружения (GTAO)', 'Контактные тени и глубина в закоулках')}
+                ${toggle('bloom', 'Свечение (Bloom)', 'Мягкое свечение ярких источников света')}
+                ${toggle('vignette', 'Виньетка', 'Затемнение краёв экрана для атмосферы')}
+              </div>
+            </div>
+          </section>
+          <section class="${paneClass('keys')}" data-pane="keys">
+            <div class="controls-grid">${this._controlsRows()}</div>
+          </section>
         </div>
       </div>`;
     const foot = `<div class="foot-note">Настройки сохраняются автоматически</div>
@@ -1032,15 +1251,14 @@ export class UI {
         <button class="btn btn-ghost btn-sm" data-action="reset-settings">Сбросить</button>
         <button class="btn btn-primary btn-sm" data-action="back">${this.panelData.from === 'pause' ? 'Назад к паузе' : 'Готово'}</button>
       </div>`;
-    return { head: { icon: '⚙', kicker: 'Настройки', title: 'Параметры плавания' }, body, foot };
+    return { head: { icon: '⚙', kicker: 'SETTINGS', title: 'Настройки' }, body, foot };
   }
 
   // ---------------- Controls ----------------
-  _renderControls() {
+  _controlsRows() {
     const keys = (...ks) => ks.map(k => `<kbd>${k}</kbd>`).join('');
     const row = (name, keysHtml) => `<div class="ctrl-row"><span class="cr-name">${name}</span><span class="ctrl-keys">${keysHtml}</span></div>`;
-    const body = `
-      <div class="controls-grid">
+    return `
         <div class="section-title ctrl-group-title">На суше</div>
         ${row('Движение', keys('W', 'A', 'S', 'D'))}
         ${row('Бег', keys('Shift'))}
@@ -1060,8 +1278,11 @@ export class UI {
         <div class="section-title ctrl-group-title">Интерфейс</div>
         ${row('Судовой журнал', keys('J'))}
         ${row('Карта', keys('M'))}
-        ${row('Пауза / закрыть окно', keys('Esc'))}
-      </div>`;
+        ${row('Пауза / закрыть окно', keys('Esc'))}`;
+  }
+
+  _renderControls() {
+    const body = `<div class="controls-grid">${this._controlsRows()}</div>`;
     const foot = `<div class="foot-note">Шпаргалку можно открыть в любой момент: Esc → «Управление»</div>
       <div class="foot-actions"><button class="btn btn-primary btn-sm" data-action="back">${this.panelData.from === 'pause' ? 'Назад к паузе' : 'Понятно'}</button></div>`;
     return { head: { icon: '⌨', kicker: 'Управление', title: 'Как держать штурвал' }, body, foot };
@@ -1500,12 +1721,27 @@ export class UI {
 
     // ----- crosshair -----
     const ch = this.$('crosshair');
-    const steer = d.mode === 'helm';
-    ch.classList.toggle('off', steer || !d.alive);
+    const atCapstan = d.mode === 'helm' && d.helmStation === 'capstan';
+    const steer = d.mode === 'helm' && !atCapstan;
+    ch.classList.toggle('off', d.mode === 'helm' || !d.alive);
     ch.classList.toggle('armed', wp.type !== 'melee');
     if (this._hitT > 0) { this._hitT -= dt; ch.classList.add('hit'); } else ch.classList.remove('hit');
 
-    // ----- steering HUD -----
+    // ----- anchor status -----
+    const anchorEl = this.$('anchor-status');
+    if (anchorEl) {
+      const at = clamp(sh.anchorT || 0, 0, 1);
+      const show = d.mode !== 'foot' && at > 0.02;
+      if (show) {
+        const moving = !!sh.anchorMoving;
+        anchorEl.className = `hud-chip anchor-chip${sh.anchorDown ? ' down' : ''}${moving ? ' moving' : ''}`;
+        this._set(this.$('anchor-text'), moving ? (sh.anchorDown ? 'подъём…' : 'отдача…') : (sh.anchorDown ? 'опущен' : `${Math.round(at * 100)}%`));
+      } else if (!anchorEl.classList.contains('hidden')) {
+        anchorEl.classList.add('hidden');
+      }
+    }
+
+    // ----- steering HUD (hidden while working the capstan; the hint shows anchor progress) -----
     const steerEl = this.$('steer-hud');
     if (steer) {
       if (steerEl.classList.contains('hidden')) steerEl.classList.remove('hidden');

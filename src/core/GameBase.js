@@ -1,9 +1,7 @@
 import * as THREE from 'three';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
+import { GraphicsManager } from '../graphics/GraphicsManager.js';
+import { applyPreset, GRAPHICS_KEYS, QUALITY_NAMES_RU } from '../graphics/GraphicsPresets.js';
 import { initMaterials } from '../world/materials.js';
 import { Sky } from '../world/Sky.js';
 import { World } from '../world/World.js';
@@ -45,7 +43,21 @@ export class GameBase {
     this.settings.fov = clamp(parseFloat(this.settings.fov ?? 74), 55, 105);
     this.settings.inversion = !!this.settings.inversion;
     this.settings.muteMusic = !!this.settings.muteMusic;
-    if (!['high', 'medium', 'low'].includes(this.settings.quality)) this.settings.quality = 'high';
+    // Sanitise graphics settings (all four presets + per-option overrides).
+    if (!['low', 'medium', 'high', 'ultra'].includes(this.settings.quality)) this.settings.quality = 'high';
+    const gs = this.settings;
+    gs.resolutionScale = clamp(parseFloat(gs.resolutionScale ?? 1) || 1, 0.5, 1.0);
+    gs.adaptiveResolution = gs.adaptiveResolution !== false;
+    for (const k of ['shadowQuality', 'waterQuality', 'reflectionQuality', 'textureQuality', 'particleQuality']) {
+      if (!['low', 'medium', 'high', 'ultra'].includes(gs[k])) gs[k] = 'high';
+    }
+    if (!['off', 'fxaa', 'smaa', 'msaa'].includes(gs.antiAliasing)) gs.antiAliasing = 'smaa';
+    gs.ambientOcclusion = gs.ambientOcclusion !== false;
+    gs.bloom = gs.bloom !== false;
+    gs.vignette = gs.vignette !== false;
+    gs.vsync = gs.vsync !== false;
+    const fl = parseInt(gs.frameLimit, 10);
+    gs.frameLimit = [0, 30, 60, 120].includes(fl) ? fl : 0;
 
     this.state = null;
     this.story = null;
@@ -183,16 +195,18 @@ export class GameBase {
     const startIsl = this.world.getStartIsland();
     this.player.placeAtIsland(startIsl, 'spawn');
 
-    // ---- Post-processing ----
+    // ---- Graphics quality system & post-processing ----
     await step(80, 'Наливаем чернила в компас…');
-    const composer = new EffectComposer(renderer);
-    this.composer = composer;
-    this.renderPass = new RenderPass(scene, this.camera);
-    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.35, 0.62, 0.82);
-    this.outputPass = new OutputPass();
-    composer.addPass(this.renderPass);
-    composer.addPass(this.bloomPass);
-    composer.addPass(this.outputPass);
+    this.graphics = new GraphicsManager(this);
+    this.graphics.init({
+      renderer, scene, camera: this.camera, sunLight: this.sunLight, sky: this.sky,
+      ocean: this.ocean, effects: this.effects,
+      onResolutionChange: () => this._onResize(),
+    });
+    this.composer = this.graphics.composer;
+    this.renderPass = this.graphics.post.renderPass;
+    this.bloomPass = this.graphics.post.bloomPass;
+    this.outputPass = this.graphics.post.outputPass;
     this._applyQuality();
     this.applySettings(false);
 
@@ -218,7 +232,9 @@ export class GameBase {
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h, false);
-    if (this.composer) {
+    if (this.graphics?.post) {
+      this.graphics.post.setSize(w, h);
+    } else if (this.composer) {
       this.composer.setPixelRatio(this.renderer.getPixelRatio());
       this.composer.setSize(w, h);
     }
@@ -226,16 +242,17 @@ export class GameBase {
 
   _applyQuality() {
     if (!this.renderer) return;
+    if (this.graphics) {
+      this.graphics.applySettings(this.settings, { resize: true });
+      return;
+    }
+    // Pre-graphics fallback (settings applied before GraphicsManager exists).
     const q = this.settings.quality || 'high';
     const dpr = window.devicePixelRatio || 1;
-    const pr = q === 'high' ? Math.min(dpr, 2) : q === 'medium' ? Math.min(dpr, 1.25) : 1;
+    const pr = q === 'ultra' ? Math.min(dpr, 2) : q === 'high' ? Math.min(dpr, 2) : q === 'medium' ? Math.min(dpr, 1.25) : 1;
     this.renderer.setPixelRatio(pr);
-    if (this.bloomPass) {
-      this.bloomPass.enabled = q !== 'low';
-      this.bloomPass.strength = q === 'high' ? 0.36 : q === 'medium' ? 0.26 : 0;
-    }
     if (this.sunLight) {
-      const size = q === 'high' ? 2048 : 1024;
+      const size = q === 'high' || q === 'ultra' ? 2048 : 1024;
       const sh = this.sunLight.shadow;
       if (sh.mapSize.x !== size) {
         sh.mapSize.set(size, size);
@@ -247,6 +264,12 @@ export class GameBase {
 
   applySettings(save = true) {
     const s = this.settings;
+    // Selecting another overall preset expands it into the per-option graphics fields.
+    // First call / loaded settings keep any custom per-option values untouched.
+    if (this._lastQuality !== undefined && s.quality !== this._lastQuality) {
+      applyPreset(s, s.quality);
+    }
+    this._lastQuality = s.quality;
     if (this.audio) {
       this.audio.setMasterVolume(clamp(parseFloat(s.master), 0, 1) || 0);
       this.audio.setMusicVolume(s.muteMusic ? 0 : clamp(parseFloat(s.music), 0, 1) || 0);
@@ -267,7 +290,46 @@ export class GameBase {
 
   resetSettings() {
     this.settings = defaultSettings();
+    this._lastQuality = this.settings.quality;
+    this.graphics?.adaptive?.reset(1);
     this.applySettings(true);
+  }
+
+  resetGraphicsSettings() {
+    const def = defaultSettings();
+    for (const k of GRAPHICS_KEYS) this.settings[k] = def[k];
+    this.settings.quality = def.quality;
+    this._lastQuality = def.quality;
+    if (this.graphics) this.graphics.adaptive.reset(1);
+    this.applySettings(true);
+    this.ui?.toast?.('Графика', 'Настройки графики сброшены к значениям по умолчанию', { icon: '⚙', type: 'teal' });
+    return this.settings;
+  }
+
+  autoDetectGraphics() {
+    let info;
+    if (this.graphics) {
+      info = this.graphics.autoDetect(this.settings);
+    } else {
+      info = { recommended: 'high', gpu: 'unknown' };
+      applyPreset(this.settings, info.recommended);
+    }
+    this._lastQuality = this.settings.quality;
+    this.graphics?.adaptive?.reset(1);
+    this.applySettings(true);
+    const name = QUALITY_NAMES_RU[info.recommended] || info.recommended;
+    const gpuSafe = String(info.gpu || 'GPU').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    this.ui?.toast?.('Автонастройка графики', `Рекомендовано: <b>${name}</b> · ${gpuSafe}`, { icon: '⚙', type: 'teal' });
+    return info;
+  }
+
+  getGraphicsInfo() {
+    if (this.graphics) return this.graphics.getInfo(this.settings);
+    return {
+      recommended: 'high', recommendedName: QUALITY_NAMES_RU.high, gpu: 'unknown', vendor: 'unknown',
+      preset: this.settings.quality, presetName: QUALITY_NAMES_RU[this.settings.quality] || this.settings.quality,
+      fps: 60, avgMs: 16.67, adaptiveScale: 1, pixelRatio: 1, canvas: [0, 0], presets: Object.keys(QUALITY_NAMES_RU),
+    };
   }
 
   unlockAudio() {
@@ -679,11 +741,20 @@ export class GameBase {
     let dt = now - this._lastTime;
     this._lastTime = now;
     if (!(dt > 0)) dt = 1 / 60;
+    const rawDt = dt;
     if (dt > 0.05) dt = 0.05;
 
     try { this._update(dt); } catch (e) {
       if (!this._errLogged) { this._errLogged = true; console.error('Game update error:', e); }
     }
+    let shouldRender = true;
+    if (this.graphics) {
+      try { shouldRender = this.graphics.beforeFrame(nowMs, rawDt); } catch (e) {
+        if (!this._frameErr) { this._frameErr = true; console.error('Graphics frame error:', e); }
+        shouldRender = true;
+      }
+    }
+    if (!shouldRender) return;
     try { this.composer.render(); } catch (e) {
       if (!this._renderErr) { this._renderErr = true; console.error('Render error:', e); }
     }

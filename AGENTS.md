@@ -24,7 +24,7 @@ Three.js 0.187 + Vite 7, чистый JavaScript (ESM, без TypeScript и фр
 ```bash
 npm run dev                         # Vite на 0.0.0.0:5173 (в проекте уже слушает 127.0.0.1:5173)
 npm run build                       # dist/; предупреждение о чанке >500 КБ — норма
-npm run test:e2e                    # Playwright Test, 3 smoke-теста; сервер на 5173 поднимется сам
+npm run test:e2e                    # Playwright Test, 5 тестов (3 smoke + 2 graphics); сервер на 5173 поднимется сам
 npm run test:regression             # menu, sail, combat, boss, flow2 (runner сам поднимет Vite)
 npm run test:regression -- combat   # выборочно: menu|play|sail|combat|boss|flow2|ocean, или all
 node tools/test-combat.mjs          # одиночный сценарный тест (нужен сервер или GAME_URL)
@@ -77,9 +77,10 @@ graphify query "<вопрос>" --budget 600   # или def / callers / path / a
 
 ## Производительность
 
-- Цель: 60 FPS на GPU при `quality: high`, корректный `low`; ориентир бандла — ~900 КБ JS / 252 КБ gzip, сильно не растить.
+- Цель: 60 FPS на GPU при `quality: high`, корректный `low`; ориентир бандла — ~1.1 МБ JS / 330 КБ gzip (шейдеры постобработки), сильно не растить.
 - Сетка океана радиальная, тени 2048 (на `low` слабее), bloom одним проходом; ИИ скелетов/боссов активен только у лагерей/арен (`SkeletonManager.update`); `querySelector` и аллокаций в кадре нет.
-- Визуал моря/неба проверяй `node tools/test-ocean.mjs` → `/tmp/opencode/ocean-*.png`.
+- Визуал моря/неба проверяй `node tools/test-ocean.mjs` → `/tmp/opencode/ocean-*.png`; пресеты графики — `node tools/graphics-qa.mjs` → `/tmp/opencode/quality-<preset>-{menu,helm}.png` + `quality-report.json`. Графическая система — `src/graphics/**`, интеграция в `GameBase` (`GraphicsManager`), отчёт `Docs/GRAPHICS_QA_REPORT.md`.
+- Корабль: паруса — `refs.dutchSailParts` (`Ship.updateDutchSails`), штурвал — `refs.wheel` (`rotation.z = -rudderAngle * 2.35`), якорь/кабестан — `ship.anchorT`/`anchorDown`/`setAnchorT`, `Player.helmStation` (`wheel|capstan`), `Player.boardShipAt(lx,lz)`, `state.ship.anchorT`.
 
 ---
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#07111c" />
+  <meta name="theme-color" content="#0a2629" />
   <title>Проклятые моря: Пират и Швабра</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230b1928'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle'%3E%E2%98%A0%3C/text%3E%3C/svg%3E" />
 </head>
@@ -19,18 +19,9 @@
 
     <!-- ============================== HUD ============================== -->
     <div id="hud" class="hidden">
-      <!-- Objective + contracts -->
+      <!-- Top left: gold -->
       <div id="hud-left">
-        <div id="hud-objective">
-          <div class="obj-icon" id="obj-icon">✦</div>
-          <div class="obj-body">
-            <div class="obj-stage" id="obj-stage">Пробуждение</div>
-            <div class="obj-title" id="obj-title">…</div>
-            <div class="obj-text" id="obj-text">…</div>
-            <div class="obj-dist" id="obj-dist"></div>
-          </div>
-        </div>
-        <div id="hud-contracts"></div>
+        <div class="hud-chip gold-chip" title="Золото"><span class="coin-icon"></span><span id="hud-gold">0</span></div>
       </div>
 
       <!-- Compass -->
@@ -45,11 +36,23 @@
         </div>
       </div>
 
-      <!-- Top right -->
+      <!-- Top right: clock, keys, objective scroll, contracts -->
       <div id="hud-right">
-        <div class="hud-chip gold-chip" title="Золото"><span class="coin-icon"></span><span id="hud-gold">0</span></div>
-        <div class="hud-chip clock-chip" title="Время суток"><span id="hud-clock-icon">☀</span><span id="hud-clock">12:00</span></div>
-        <div id="hud-keys" title="Ключи Мертвецов"></div>
+        <div class="hud-meta">
+          <div class="hud-chip clock-chip" title="Время суток"><span id="hud-clock-icon">☀</span><span id="hud-clock">12:00</span></div>
+          <div id="hud-keys" title="Ключи Мертвецов"></div>
+        </div>
+        <div id="anchor-status" class="hud-chip anchor-chip hidden" title="Якорь"><span class="anchor-glyph">⚓</span><span id="anchor-text">поднят</span></div>
+        <div id="hud-objective">
+          <div class="obj-icon" id="obj-icon">✦</div>
+          <div class="obj-body">
+            <div class="obj-stage" id="obj-stage">Пробуждение</div>
+            <div class="obj-title" id="obj-title">…</div>
+            <div class="obj-text" id="obj-text">…</div>
+            <div class="obj-dist" id="obj-dist"></div>
+          </div>
+        </div>
+        <div id="hud-contracts"></div>
       </div>
 
       <!-- Boss bar -->
@@ -64,8 +67,8 @@
 
       <!-- Bottom left: vitals -->
       <div id="hud-vitals">
-        <div class="vital-row">
-          <span class="vital-icon heart">❤</span>
+        <div class="vital-row hp-row">
+          <span class="vital-icon heart" aria-hidden="true">❤</span>
           <div class="hp-track"><div class="hp-fill" id="hp-fill"></div><span class="hp-num" id="hp-num">100</span></div>
         </div>
         <div class="vital-row rum-row">
@@ -140,9 +143,11 @@
 
     <!-- Location banner -->
     <div id="banner" class="hidden">
-      <div class="banner-ornion">✦ ✦ ✦</div>
-      <div class="banner-title" id="banner-title"></div>
-      <div class="banner-sub" id="banner-sub"></div>
+      <div class="banner-inner">
+        <div class="banner-ornion">✦ ✦ ✦</div>
+        <div class="banner-title" id="banner-title"></div>
+        <div class="banner-sub" id="banner-sub"></div>
+      </div>
     </div>
 
     <!-- Toasts -->
@@ -156,7 +161,7 @@
         <div class="dlg-text" id="dlg-text"></div>
         <div class="dlg-foot">
           <div class="dlg-dots" id="dlg-dots"></div>
-          <div class="dlg-next"><kbd>E</kbd> или клик — далее <span id="dlg-count"></span></div>
+          <div class="dlg-next" id="dlg-next"><kbd>E</kbd> — далее <span id="dlg-count"></span></div>
         </div>
       </div>
     </div>

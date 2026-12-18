@@ -1,6 +1,6 @@
 # ARCHITECTURE.md — архитектура «Проклятых морей»
 
-> Источник фактов — исходный код (`src/**`, 32 модуля, ~12 600 строк) и граф Graphify (`graphify-out/graph.json`). Схема обновляется командой `graphify update .`.
+> Источник фактов — исходный код (`src/**`, ~39 модулей, ~15 000 строк) и граф Graphify (`graphify-out/graph.json`). Схема обновляется командой `graphify update .`.
 
 ## 1. Общая схема
 
@@ -31,7 +31,14 @@ index.html ── /src/main.js (boot)
 | `src/core/InputBindings.js` | 177 | `bindInput(game)`: keydown/keyup, мышь/pointer lock, колесо, Escape/пауза, `_ePressed/_eDown`, ресайз |
 | `src/core/utils.js` | 156 | `clamp`, `lerp`, `smoothstep`, `damp`, `moveTowardDamp`, `wrapAngle`, `normAngle`, `dirFromBearing`, `yawFromBearing`, шум `hash2`, `fbm2D`, `snoise2D`, `deepClone`, `formatGold` и др. |
 | `src/core/Audio.js` | 506 | `AudioEngine`: WebAudio SFX + генеративная музыка (`updateAmbient`, `play(name)`, громкости) |
-| `src/core/Effects.js` | 322 | пулы частиц (`smokePool`), брызги, пыль, души, золото, вспышки, плавающий текст (`floatText`), тряска |
+| `src/core/Effects.js` | 350 | пулы частиц (`smokePool`), брызги, пыль, души, золото, вспышки, плавающий текст (`floatText`), тряска; `setQuality(0..3)` → `density` 0.35/0.65/1.0/1.35 масштабирует `count` во всех спавнерах |
+| `src/graphics/GraphicsPresets.js` | 115 | пресеты `low/medium/high/ultra` (`GRAPHICS_PRESETS`, `GRAPHICS_KEYS`, `applyPreset`, `levelIndex`), тонмаппинг |
+| `src/graphics/GraphicsManager.js` | 230 | центральный координатор графики: `applySettings(settings)` → тонмаппинг, тени, текстуры, частицы, `setWaveDetail`, `ocean.setQuality`, `sky.setQuality`, post-processing, pixel ratio; `beforeFrame(nowMs, rawDt)` — FPS-мониторинг, адаптивное разрешение, frame limiter; `autoDetect(settings)`, `getInfo(settings)` |
+| `src/graphics/PostProcessing.js` | 185 | `EffectComposer`: `RenderPass → [GTAOPass] → [UnrealBloomPass] → OutputPass → [SMAAPass | FXAAPass] → [Vignette ShaderPass]`; MSAA через `samples = 4` у render target композера; цепочка пересобирается на лету |
+| `src/graphics/ShadowManager.js` | 65 | качество теней солнца (`PCFShadowMap`, map 1024/2048/2048/4096, radius 1.2/1.8/2.6/3.4, extents/bias) с dispose старой карты |
+| `src/graphics/AdaptiveResolution.js` | 90 | масштаб рендера с окнами устойчивости: 1-секундные окна, down >19 мс ×3 окна (≈3 с), up <17.8 мс ×4 окна (≈4 с), шаг 5%, диапазон 0.65–1.0, кадры >250 мс игнорируются |
+| `src/graphics/TextureManager.js` | 75 | анизотропия (1/2/8/16, clamp по GPU) и mipmap-сохраняющая перезагрузка текстур во всех PBR-материалах сцены |
+| `src/graphics/QualityDetector.js` | 65 | эвристика авто-пресета: WebGL2, GPU-строка (`WEBGL_debug_renderer_info`), max texture size, MSAA samples, ядра, память, DPR; software-рендер (SwiftShader/llvmpipe) → `low` |
 | `src/world/islands.js` | 301 | `ISLAND_DEFS`, `BIOME_COLORS`, `createIslands()` (рельеф, пирсы, `hub`, `anchor`, `arena`, `campSpots`, `digSpots`, `heightAt`) |
 | `src/world/World.js` | 595 | `World`: heightmap-текстура (`heightTexture`, `heightData`), сборка островов, террейн, `groundInfo`, `heightAt`, `islandForPoint`, `nearestDock`, маяк (`setBeacon`), пул света, маркеры, `update(dt,time,camera,night)` |
 | `src/world/Ocean.js` | 355 | `Ocean`: шейдеры `OCEAN_VERT/FRAG` (волны, глубина, пена, отражения), радиальная сетка, `update({...})` |
@@ -83,12 +90,15 @@ index.html ── /src/main.js (boot)
 ### Ship
 - Конструктор: `new Ship(scene, world, mats, renderer)`; `ship.ready` — Promise загрузки GLB (`GameBase.init` делает `await this.ship.ready`; при ошибке — `console.warn` и процедурная модель).
 - Поля: `object`, `x/z/yaw/speed/yawRate`, `steerInput`, `rudderAngle`, `sailTarget/sailAmount/sailEff/windFill`, `pitch/roll/heave`, `grounded`, `upgrades`, `hp/maxHp`, `model` (`refs`).
-- `model` (`refs`): `root`, `sails`, `furled`, `flags`, `lanternGlows`, `wheel`, `wheelCenter`, `upgradeVisuals`, `colliders`, `uTime`; расширения Dutch-визуала — `helm` (`{ deckY, camY, camZ, standY, standZ, wheelX, wheelZ, boardLz, exitLz }`), `deckProfile` (`{ minZ, maxZ, deckY, halfWidth(z) }`), `dutchSails`, `dutchRoot`, `dutchVisual`. Их читают `Ship.deckInfo/syncTransform`, `Player.boardShip/exitHelm/updateHelm/updateShipWalk`, `Interactions` (радиус штурвала).
+- `model` (`refs`): `root`, `sails`, `furled`, `flags`, `lanternGlows`, `wheel`, `wheelCenter`, `upgradeVisuals`, `colliders`, `uTime`; расширения Dutch-визуала — `helm` (`{ deckY, camY, camZ, standY, standZ, wheelX, wheelZ, boardLz, exitLz }`), `deckProfile` (`{ minZ, maxZ, deckY, halfWidth(z) }`), `dutchSails` (Group), `dutchSailParts` (4 паруса с pivot у рея), `dutchRoot`, `dutchVisual`, `capstan` (`{ x:0.85, z:1.75, y:1.85, r:0.45, camX, camY, camZ, exitX, exitZ, group }`), `anchor` (`{ group, chain, chainCount, x, z, raisedY, loweredY, hawse }`), `upgradeVisuals.wheelGilt`. Их читают `Ship.deckInfo/syncTransform/updateDutchSails/updateAnchorVisuals`, `Player` (`helmStation`, `boardShipAt`, `enterCapstan`, камера кабестана), `Interactions` (радиусы штурвала/кабестана, подсказки, запрыгивание).
+- Штурвал: `model.wheel` на `(0, 2.90, 4.00)`, вращение `rotation.z = -rudderAngle * 2.35`; `model.wheelCenter = (0, 1.95, 4.00)` — центр взаимодействия «Встать за штурвал» (радиус 1.45).
+- Якорь/кабестан: `anchorT` (0 — поднят, 1 — опущен), геттеры `anchorDown` (>0.85), `anchorMoving`, `setAnchorT(v, instant)`; `capstanHold` (игрок за кабестаном — W/S не меняют паруса/руль); `anchorHold = smoothstep(0.35, 0.9, anchorT)` тормозит ход и руль (при `anchorT=0` формулы хода не изменены). Кабестан вращается `group.rotation.y = anchorT·TAU·3`, якорь едет по Y от `raisedY` к `loweredY`, цепь — `InstancedMesh`. `state.ship.anchorT` сохраняется (`Game.syncState/_bindState`).
+- Паруса: `updateDutchSails(time, fill, env)` плавно масштабирует каждый парус (`scale.y` 0.06→1.0, `scale.x/z` для «пуза») от `sailAmount` + покачивание; `castShadow=false`; стаксель у бушприта входит в rigging и остаётся видимым.
 - Методы: `setPosition(x,z,yaw)`, `applyUpgrades(up, keepRatio)`, `damage(amount)`, `repairFull()`, `seabedAt(x,z)`, `waterYAt(x,z)`, `deckInfo(lx,lz)`, `localToWorldXZ`, `worldToLocalXZ`, `update(dt, env)`, `nearestDock(maxDist)`, `dockedIsland()`; геттеры `forwardX/forwardZ/forwardBearing/speedKnots`.
 
 ### Player
-- Поля: `mode`, `alive`, `hp/maxHp`, `rum/maxRum`, `pos`, `eyePos`, `forwardDir`, `yaw/pitch`, `invuln`, `onGround`, `currentIsland`, `lx/ly/lz`.
-- Методы: `placeOnLand(x,z,yaw)`, `placeAtIsland(isl, which)`, `placeAtDockEnd(isl, yaw)`, `boardShip()`, `disembark(isl)`, `enterHelm()`, `exitHelm()`, `takeDamage(amount, fromPos, kind)`, `die(fromPos)`, `reviveAt(isl)`, `drinkRum()`, `addRecoil`, `applyLook(dx,dy,sensMul)`, `update(dt, input)`.
+- Поля: `mode`, `helmStation` (`'wheel'|'capstan'`), `alive`, `hp/maxHp`, `rum/maxRum`, `pos`, `eyePos`, `forwardDir`, `yaw/pitch`, `invuln`, `onGround`, `currentIsland`, `lx/ly/lz`, `_capstanSail`, `_capW/_capS/_capFxT`.
+- Методы: `placeOnLand(x,z,yaw)`, `placeAtIsland(isl, which)`, `placeAtDockEnd(isl, yaw)`, `boardShip()`, `boardShipAt(lx, lz)` (посадка с воды/берега/прыжка в проекции z с clamp по `deckProfile` и обходом коллайдеров), `disembark(isl)`, `enterHelm()` (станция `'wheel'`), `enterCapstan()` / `exitCapstan()` (`mode='helm'`, `helmStation='capstan'`), `exitHelm()` (ветка кабестана или обычный выход), `updateHelm` (камера колеса или кабестана), `takeDamage(amount, fromPos, kind)`, `die(fromPos)`, `reviveAt(isl)`, `drinkRum()`, `addRecoil`, `applyLook(dx,dy,sensMul)`, `update(dt, input)`.
 
 ### World / Ocean / Sky
 - `World`: `islands`, `islandById`, `interactables`, `obstacles`, `heightTexture`, `heightData`, `groundInfo(x,z)`, `heightAt(x,z)` (см. также `isl.heightAt`), `islandForPoint(x,z,margin)`, `nearestDock(x,z)`, `getIslandById(id)`, `getStartIsland()`, `setBeacon(pos,color,visible)`, `update(dt,time,camera,night)`.
@@ -97,8 +107,12 @@ index.html ── /src/main.js (boot)
 - `Sky`: `time`, `dayLength`, `day/night/twilight`, `sunLightIntensity`, `sunLightColor`, `lightDir`, `horizon`, `zenith`, `cubeTexture`, `update(dt, camera, targetPos, wind)`, `updateEnvironment(force)`.
 
 ### UI
-- Поля: `currentScreen` (`loading|menu|prologue|game|dead|ending`), `currentPanel` (`null|board|journal|shipwright|armory|map|pause|settings|controls|about|confirm`), `panelData`, `dialogueOpen`, `prologueOpen`, `armoryTab`.
+- Поля: `currentScreen` (`loading|menu|prologue|game|dead|ending`), `currentPanel` (`null|board|journal|shipwright|armory|map|pause|settings|controls|about|confirm`), `panelData`, `dialogueOpen`, `prologueOpen`, `armoryTab`, `settingsTab` (`controls|sound|graphics|keys`; из паузы открывается `controls`, из меню — `graphics`).
 - Методы: `setScreen(name)`, `showMenu()`, `hideLoading()`, `startPrologue()`, `advancePrologue()`, `hidePrologue()`, `showDead(info)`, `hideDead()`, `showEnding(stats)`, `hideEnding()`, `fadeThrough(cb)`, `openPanel(name, data)`, `closePanel()`, `renderPanel()`, `startDialogue(lines, opts)`, `advanceDialogue()`, `hideDialogue()`, `toast(title, text, opts)`, `banner(title, subtitle, opts)`, `hideBanner()`, `setHint(hint)`, `hideHint()`, `updateMarkers(camera, list)`, `clearMarkers()`, `updateHUD(dt, d)`, `drawCompass(heading, windFrom, markers)`, `drawMap()`.
+- Настройки (`panel=settings`, две колонки: категории слева, секции справа; все `[data-setting]` рендерятся в DOM, неактивные категории скрыты классом `hidden`): `data-action="settings-tab" data-id="controls|sound|graphics|keys"`, `data-action="auto-graphics"` → `game.autoDetectGraphics()`, `data-action="reset-graphics"` → `game.resetGraphicsSettings()`, `data-action="reset-settings"` → `game.resetSettings()`. При смене `quality` UI вызывает `game.applySettings(true)` и перерисовывает панель.
+- HUD после редизайна: `#hud-gold` в `#hud-left`, цель/контракты — в `#hud-right`, добавлены `#dlg-next` и чип якоря `#anchor-status` («⚓ опущен»/проценты/«отдача…»/«подъём…», виден при `mode !== 'foot'` и `anchorT > 0.02`); `#steer-hud` скрыт в режиме кабестана (`helmStation === 'capstan'`); все id/классы, используемые `HudBridge.js` и тестами, сохранены.
+- `HudBridge.updateGameHud` передаёт в `UI.updateHUD`: `helmStation`, `ship.anchorT/anchorDown/anchorMoving` (добавлены к существующему контракту `d`).
+- `GameBase` (графика): `game.autoDetectGraphics()` → `{ recommended, gpu, … }` (расширяет пресет в `settings`, сохраняет, тост), `game.resetGraphicsSettings()`, `game.getGraphicsInfo()` → `{ recommended, recommendedName, gpu, vendor, software, score, webgl2, maxTextureSize, cores, memory, dpr, preset, presetName, fps, avgMs, adaptiveScale, pixelRatio, canvas, presets }`; `game.graphics.applied` — фактически применённая конфигурация (`quality, shadow, water, reflection, texture, particles, toneMapping, pixelRatio, post{aa, samples, ao, bloom, vignette}`).
 
 ### Contracts / Story / Save
 - `contracts.offers`, `contracts.active`, `contracts.completed`; `ensureOffers(boardIsl)`, `accept(id)`, `abandon(id)`, `targetPos(c)`, `progressText(c)`, `entries()`, `tracked(playerPos)`, `onSkeletonKill(islandId, skel)`, `onDig(islandId, digIndex)`, `onCargoPicked(islandId)`, `onCargoDelivered(islandId)`, `pickupDeliveryAt(islandId)`, `deliverAt(islandId)`.

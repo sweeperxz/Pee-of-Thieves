@@ -21,6 +21,18 @@ const OM = WAVES.map((w, i) => Math.sqrt(GRAVITY * K[i]) * 0.92);
 const DK = DETAIL_WAVES.map(w => TAU / w.len);
 const DOM = DETAIL_WAVES.map((w, i) => Math.sqrt(GRAVITY * DK[i]) * 0.85);
 
+// Scales WAVES[3..4] only (short wavelength tail); synced to Ocean's uWaveDetail.
+const DETAIL_FROM = 3;
+let waveDetail = 1;
+export function setWaveDetail(scale) {
+  const v = Number(scale);
+  waveDetail = Number.isFinite(v) ? Math.min(1.5, Math.max(0, v)) : 1;
+  return waveDetail;
+}
+export function getWaveDetail() {
+  return waveDetail;
+}
+
 export function waveDepthFactor(seabedY) {
   // seabedY: terrain height (negative under water)
   const depth = Math.max(0, -seabedY);
@@ -38,7 +50,8 @@ export function waterHeight(x, z, time, windAngle, seaState = 1, seabedY = -20) 
     const dx = Math.sin(a), dz = -Math.cos(a);
     const k = K[i];
     const f = k * (dx * x + dz * z) - OM[i] * time + w.phase;
-    h += w.amp * ampScale * Math.sin(f);
+    const d = i >= DETAIL_FROM ? waveDetail : 1;
+    h += w.amp * d * ampScale * Math.sin(f);
   }
   return h;
 }
@@ -55,8 +68,9 @@ export function waterHeightGradient(x, z, time, windAngle, seaState = 1, seabedY
     const k = K[i];
     const f = k * (dx * x + dz * z) - OM[i] * time + w.phase;
     const s = Math.sin(f), c = Math.cos(f);
-    const ak = w.amp * ampScale * k;
-    h += w.amp * ampScale * s;
+    const d = i >= DETAIL_FROM ? waveDetail : 1;
+    const ak = w.amp * d * ampScale * k;
+    h += w.amp * d * ampScale * s;
     gx += ak * dx * c;
     gz += ak * dz * c;
   }

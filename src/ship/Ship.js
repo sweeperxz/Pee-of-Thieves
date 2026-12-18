@@ -138,6 +138,11 @@ export class Ship {
     this.rudderAngle = 0;
     this.sailTarget = 0;
     this.sailAmount = 0;
+    this.anchorT = 0;             // 0 = raised, 1 = down
+    this._anchorMoving = false;
+    this._anchorDir = 0;
+    this.capstanHold = false;     // true while the player works the capstan
+    this._capstanSailTarget = 0;
     this.pitch = 0; this.roll = 0; this.heave = 0;
     this.sailEff = 0;
     this.windFill = 0;
@@ -163,6 +168,14 @@ export class Ship {
 
     // scratch for env
     this._env = { time: 0, windAngle: 0, windStrength: 1, seaState: 1, night: 0 };
+    this._chainDir = new THREE.Vector3();
+    this._chainQ = new THREE.Quaternion();
+    this._chainQ2 = new THREE.Quaternion();
+    this._chainM = new THREE.Matrix4();
+    this._chainP = new THREE.Vector3();
+    this._chainUp = new THREE.Vector3(0, 1, 0);
+    this._chainQ90 = new THREE.Quaternion().setFromAxisAngle(this._chainUp, Math.PI / 2);
+    this._chainS = new THREE.Vector3(1, 1, 1);
 
     // Cached sample world positions for buoyancy
     this._deckPoints = [
@@ -195,6 +208,7 @@ export class Ship {
     this.x = x; this.z = z; this.yaw = yaw;
     this.speed = 0; this.yawRate = 0; this.steerInput = 0; this.rudderAngle = 0;
     this.sailTarget = 0; this.sailAmount = 0;
+    this.anchorT = 0; this._anchorMoving = false; this._anchorDir = 0; this.capstanHold = false;
     this.wakeStern.clear(); this.wakeBowL.clear(); this.wakeBowR.clear();
     this.syncTransform(0, this._env);
   }
@@ -203,6 +217,18 @@ export class Ship {
   get forwardZ() { return -Math.cos(this.yaw); }
   get forwardBearing() { return normAngle(-this.yaw); }
   get speedKnots() { return Math.abs(this.speed) * 1.944; }
+  get anchorDown() { return this.anchorT > 0.85; }
+  get anchorMoving() { return this._anchorMoving; }
+  set anchorMoving(v) { this._anchorMoving = !!v; }
+
+  setAnchorT(value, instant = false) {
+    this.anchorT = clamp(Number.isFinite(value) ? value : 0, 0, 1);
+    if (instant) {
+      this._anchorMoving = false;
+      this._anchorDir = 0;
+      this.syncTransform(0, this._env);
+    }
+  }
 
   // -------------------------------------------------------------------------
   applyUpgrades(up, keepRatio = true) {
@@ -292,6 +318,13 @@ export class Ship {
     this._env = env;
     const { time, windAngle, windStrength, seaState, night } = env;
 
+    // While the player is at the capstan, W/S turn the capstan instead of the sails
+    // (GameBase feeds W/S into sailTarget for any 'helm' mode).
+    if (this.capstanHold) {
+      this.sailTarget = this._capstanSailTarget;
+      this.steerInput = 0;
+    }
+
     // ---- Wind & sail efficiency ----
     const fwdX = this.forwardX, fwdZ = this.forwardZ;
     const wX = Math.sin(windAngle), wZ = -Math.cos(windAngle); // wind blowing toward
@@ -312,9 +345,10 @@ export class Ship {
     this.sailAmount = moveTowardDamp(this.sailAmount, this.sailTarget, 0.55, dt); // ~1.8s full
     const up = this.upgrades;
     const maxSpeed = 13.2 * (1 + up.sails * 0.115) * (0.72 + 0.28 * windPower);
-    const targetSpeed = maxSpeed * eff * Math.pow(this.sailAmount, 0.85) * (this.grounded ? 0.15 : 1);
-    // Approach target speed: accelerate/decelerate
-    const rate = targetSpeed > this.speed ? 0.34 : 0.42;
+    const anchorHold = smoothstep(0.35, 0.9, this.anchorT);
+    const targetSpeed = maxSpeed * eff * Math.pow(this.sailAmount, 0.85) * (this.grounded ? 0.15 : 1) * (1 - anchorHold);
+    // Approach target speed: accelerate/decelerate (anchored ship brakes harder)
+    const rate = targetSpeed > this.speed ? 0.34 : 0.42 + anchorHold * 3.0;
     this.speed = damp(this.speed, targetSpeed, rate, dt * 1.6);
     if (Math.abs(this.speed) < 0.015) this.speed = 0;
 
@@ -324,8 +358,8 @@ export class Ship {
     const maxYawRate = 0.46 * turnBoost * authority;
     const dirSign = this.speed < -0.2 ? -1 : 1;
     this.rudderAngle = damp(this.rudderAngle, this.steerInput, 4.5, dt);
-    const targetYawRate = this.rudderAngle * maxYawRate * dirSign;
-    this.yawRate = damp(this.yawRate, targetYawRate, 1.6, dt);
+    const targetYawRate = this.rudderAngle * maxYawRate * dirSign * (1 - anchorHold);
+    this.yawRate = damp(this.yawRate, targetYawRate, 1.6 + anchorHold * 3.0, dt);
     this.yaw += this.yawRate * dt;
     this.yaw = wrapAngle(this.yaw);
 
@@ -442,8 +476,12 @@ export class Ship {
       const roll = this.model.furled[i];
       if (roll) roll.visible = a < 0.2;
     }
-    // Dutch GLB: one static sails mesh — show it only while sails are raised.
-    if (this.model.dutchSails) this.model.dutchSails.visible = this.sailAmount > 0.035;
+    // Dutch GLB: split sails furl/unfurl from their yards.
+    if (this.model.dutchSailParts && this.model.dutchSailParts.length) {
+      this.updateDutchSails(time, fill, env);
+    } else if (this.model.dutchSails) {
+      this.model.dutchSails.visible = this.sailAmount > 0.035;
+    }
     // Flags & wheel
     this.model.uTime.value = time;
     const wa = env.windAngle;
@@ -464,9 +502,62 @@ export class Ship {
     if (this.model.wheel) {
       this.model.wheel.rotation.z = -this.rudderAngle * 2.35;
     }
+    if (this.model.capstan && this.model.capstan.group) {
+      this.model.capstan.group.rotation.y = this.anchorT * TAU * 3;
+    }
+    this.updateAnchorVisuals(time);
     // Lantern glow at night
     const glow = 0.25 + 0.75 * clamp(env.night || 0, 0, 1);
     for (const g of this.model.lanternGlows) g.material.opacity = 0.12 + 0.55 * glow;
+  }
+
+  updateDutchSails(time, fill, env) {
+    const parts = this.model.dutchSailParts;
+    const a = clamp(this.sailAmount, 0, 1);
+    const windStrength = env.windStrength || 1;
+    const billow = clamp(fill, 0, 1.05);
+    const sy = 0.055 + 0.945 * a;
+    const sx = 0.7 + 0.3 * a;
+    const baseSz = lerp(0.28, 1, billow);
+    for (let i = 0; i < parts.length; i++) {
+      const part = parts[i];
+      const m = part.mesh;
+      const sway = Math.sin(time * 0.9 + part.phase) * 0.012 * a * (0.6 + 0.4 * windStrength);
+      const swayX = Math.sin(time * 1.35 + part.phase * 1.7) * 0.02 * a * windStrength;
+      m.scale.set(sx, sy, baseSz + sway);
+      m.rotation.z = sway;
+      m.rotation.x = swayX;
+    }
+  }
+
+  updateAnchorVisuals(time) {
+    const a = this.model.anchor;
+    if (!a) return;
+    const t = this.anchorT;
+    const sway = Math.sin(time * 1.4) * 0.035 * t;
+    const y = lerp(a.raisedY, a.loweredY, t);
+    a.group.position.set(a.x + sway, y, a.z + Math.cos(time * 1.1) * 0.025 * t);
+    a.group.rotation.z = Math.sin(time * 1.7) * 0.07 * t;
+
+    const h = a.hawse;
+    const dx = a.group.position.x - h.x;
+    const dy = y - h.y;
+    const dz = a.group.position.z - h.z;
+    const len = Math.hypot(dx, dy, dz) || 0.001;
+    this._chainDir.set(dx / len, dy / len, dz / len);
+    this._chainQ.setFromUnitVectors(this._chainUp, this._chainDir);
+    const mesh = a.chain;
+    const visibleLinks = clamp(Math.round(len / 0.17), 3, a.chainCount);
+    mesh.count = visibleLinks;
+    for (let i = 0; i < visibleLinks; i++) {
+      const k = (i + 0.5) / visibleLinks;
+      this._chainP.set(h.x + dx * k, h.y + dy * k, h.z + dz * k);
+      this._chainQ2.copy(this._chainQ);
+      if (i & 1) this._chainQ2.multiply(this._chainQ90);
+      this._chainM.compose(this._chainP, this._chainQ2, this._chainS);
+      mesh.setMatrixAt(i, this._chainM);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
   }
 
   updateWake(dt, env) {

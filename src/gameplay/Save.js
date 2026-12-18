@@ -1,4 +1,5 @@
 import { deepClone } from '../core/utils.js';
+import { applyPreset } from '../graphics/GraphicsPresets.js';
 
 export const SAVE_KEY = 'cursed_seas_save_v1';
 export const SETTINGS_KEY = 'cursed_seas_settings_v1';
@@ -12,6 +13,7 @@ export function defaultState() {
       upgrades: { sails: 0, hull: 0, rudder: 0, hold: 0 },
       hp: 100,
       x: null, z: null, yaw: 0,
+      anchorT: 0,
     },
     player: { hp: 100, rum: 3 },
     skins: { sabre: 'standard', pistol: 'standard', blunderbuss: 'standard' },
@@ -46,7 +48,21 @@ export function defaultSettings() {
     inversion: false,
     muteMusic: false,
     fov: 74,
+    // Overall preset: low | medium | high | ultra. Graphics keys below follow the HIGH preset.
     quality: 'high',
+    resolutionScale: 1.0,       // manual render-scale multiplier 0.5..1.0
+    adaptiveResolution: true,   // dynamic render-scale within hysteresis bounds
+    shadowQuality: 'high',      // low | medium | high | ultra
+    waterQuality: 'high',       // low | medium | high | ultra
+    reflectionQuality: 'high',  // low | medium | high | ultra
+    antiAliasing: 'smaa',       // off | fxaa | smaa | msaa
+    ambientOcclusion: true,     // GTAO
+    bloom: true,
+    vignette: true,
+    textureQuality: 'high',     // low | medium | high | ultra
+    particleQuality: 'high',    // low | medium | high | ultra
+    vsync: true,
+    frameLimit: 0,              // 0 = unlimited; 30 | 60 | 120 (used when vsync is off)
   };
 }
 
@@ -59,7 +75,7 @@ function mergeDefaults(def, loaded) {
       if (Array.isArray(l[k])) { d[k] = l[k]; continue; }
       if (typeof l[k] === 'object' && d[k] && typeof d[k] === 'object' && !Array.isArray(d[k])) {
         walk(d[k], l[k]);
-      } else if (typeof l[k] === typeof d[k]) {
+      } else if (d[k] === null ? (typeof l[k] === 'number' || typeof l[k] === 'string' || typeof l[k] === 'boolean') : typeof l[k] === typeof d[k]) {
         d[k] = l[k];
       }
     }
@@ -115,7 +131,11 @@ export function loadSettings() {
     if (!raw) return defaultSettings();
     const p = JSON.parse(raw);
     const d = defaultSettings();
-    return { ...d, ...p };
+    const merged = { ...d, ...p };
+    // Files saved before the 4-preset graphics system only have `quality`; expand it
+    // into the per-option fields so an old "low" really means the Low preset.
+    if (!('antiAliasing' in p) && !('shadowQuality' in p)) applyPreset(merged, merged.quality);
+    return merged;
   } catch (e) { return defaultSettings(); }
 }
 
