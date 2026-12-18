@@ -1,0 +1,84 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // Главный агент по умолчанию — координатор AI-команды (см. .opencode/agents/game-architect.md).
+  // Build/Plan остаются доступны для переключения (Tab).
+  "default_agent": "game-architect",
+
+  // ── Plugins ────────────────────────────────────────────────────────────────
+  // Ponytail 5.4.0: инженерный минимализм, /ponytail-команды, уровни lite/full/ultra/off.
+  // Официальный способ для OpenCode V2: https://github.com/DietrichGebert/ponytail (INSTALL.md).
+  "plugins": ["@dietrichgebert/ponytail@5.4.0"],
+
+  // ── MCP servers (OpenCode V2: mcp.servers) ────────────────────────────────
+  // Инструменты MCP доступны через Code Mode и вызываются только по необходимости.
+  "mcp": {
+    "timeout": {
+      "startup": 30000,
+      "catalog": 30000
+    },
+    "servers": {
+      // Актуальная документация библиотек (Three.js, Vite, Playwright, TypeScript...).
+      // Официальный remote-эндпоинт из https://github.com/upstash/context7 (OpenCode docs).
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp"
+      },
+
+      // Локальный граф архитектуры проекта (graphifyy[mcp]); graph.json пересобирается graphify update.
+      "graphify": {
+        "type": "local",
+        "command": [
+          "/home/max/.local/bin/graphify-mcp",
+          "--graph",
+          "graphify-out/graph.json"
+        ],
+        "cwd": ".",
+        "protocol": "legacy"
+      },
+
+      // Интерактивное управление браузером (НЕ для регрессионных тестов — они в tests/e2e).
+      // Chrome из системы, headless, изолированный профиль; скриншоты по умолчанию в /tmp/opencode/playwright-mcp.
+      "playwright": {
+        "type": "local",
+        "command": [
+          "/home/max/.local/share/fnm/aliases/default/bin/npx",
+          "-y",
+          "@playwright/mcp@0.0.88",
+          "--browser",
+          "chrome",
+          "--headless",
+          "--isolated",
+          "--no-sandbox",
+          "--viewport-size",
+          "1280x720",
+          "--output-dir",
+          "/tmp/opencode/playwright-mcp"
+        ],
+        "protocol": "legacy"
+      },
+
+      // Blender MCP (ageless-blender-mcp 1.3.0) — только локальный сокет 127.0.0.1:9876.
+      // Сервер Blender запускается addon'ом (GUI: Ctrl+Shift+M → Start Server) или
+      // скриптом scripts/blender-mcp-server.sh (headless).
+      "blender": {
+        "type": "local",
+        "command": ["/home/max/.local/bin/blender-mcp"],
+        "environment": {
+          "MCP_ADAPTER": "socket",
+          "MCP_SOCKET_HOST": "127.0.0.1",
+          "MCP_SOCKET_PORT": "9876"
+        },
+        "protocol": "legacy"
+      }
+    }
+  },
+
+  // ── Watcher / worktrees ─────────────────────────────────────────────────────
+  "watcher": {
+    "ignore": ["dist/**", "graphify-out/**", "test-results/**", "playwright-report/**"]
+  },
+  "worktree": {
+    "directory": "../cursed-seas-worktrees"
+  }
+}

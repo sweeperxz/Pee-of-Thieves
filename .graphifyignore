@@ -1,0 +1,7 @@
+node_modules/
+dist/
+graphify-out/
+.opencode/
+test-results/
+playwright-report/
+assets/

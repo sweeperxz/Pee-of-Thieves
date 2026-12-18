@@ -1,0 +1,118 @@
+# DECISIONS.md — журнал архитектурных и инфраструктурных решений
+
+Формат: `ADR-NNN` — дата, статус, контекст, решение, последствия. Новые значимые решения добавляет архитектор (или по его поручению).
+
+---
+
+## ADR-001. Git-репозиторий и базовый коммит перед настройкой
+- **Дата:** 2026-12-18. **Статус:** принято.
+- **Контекст:** проект не был git-репозиторием; требовалась безопасная точка отката перед изменением конфигураций.
+- **Решение:** `git init`, локальные `user.name/user.email`, `.gitignore` (`node_modules/`, `dist/`, `graphify-out/`, `test-results/`, `playwright-report/`, логи), базовый коммит `8f88148` с исходным состоянием проекта.
+- **Последствия:** все изменения AI-среды отслеживаются в git; деструктивные операции (`reset --hard`, `clean -fd`) запрещены; worktrees доступны.
+
+## ADR-002. Формат конфигурации OpenCode V2
+- **Дата:** 2026-12-18. **Статус:** принято.
+- **Контекст:** установлен OpenCode **v2.5.1**; актуальная документация — V2 (`https://opencode.ai/docs/`), схема `https://opencode.ai/config.json`. V1-формат `mcp.<name>` и `permission`/`tools` в агентах устарел.
+- **Решение:** единый корневой `opencode.jsonc`: `default_agent: "game-architect"`, `plugins: ["@dietrichgebert/ponytail@5.4.0"]`, `mcp.servers` (context7, graphify, playwright, blender), `watcher.ignore`, `worktree.directory: "../cursed-seas-worktrees"`. Агенты — Markdown с V2-frontmatter (`description`, `mode`, `permissions` как упорядоченный список правил) в `.opencode/agents/`. Навыки — `.opencode/skills/<id>/SKILL.md`.
+- **Последствия:** не создаём `.opencode/opencode.json` (он перекрыл бы корневой конфиг); CLI `opencode plugin add` пишет в глобальный конфиг, поэтому плагин подключён проектно; `opencode.jsonc` валидируется `opencode debug config`, `opencode debug agents`, `opencode mcp list`, `opencode plugin list`.
+
+## ADR-003. Three.js Game Skills — вендоринг в `.opencode/skills`
+- **Дата:** 2026-12-18. **Статус:** принято.
+- **Контекст:** репозиторий `majidmanzarpour/threejs-game-skills` (коммит `def2d5b`, 2026-12-10) содержит 10 навыков `threejs-*`; официальный `install.sh` поддерживает только Codex/Claude/Antigravity и `--agents` (глобально).
+- **Решение:** скопировать оригинальные каталоги `skills/*` (включая references/scripts/assets) в `.opencode/skills/` (проектная автодискавери OpenCode V2); файлы не изменялись. Валидация upstream-скриптом `scripts/validate_skills.py` — 10/10 OK. Проверено: `opencode run` и текущая сессия видят все 10 ID (`threejs-game-director`, `threejs-gameplay-systems`, `threejs-aaa-graphics-builder`, `threejs-aaa-vfx-builder`, `threejs-game-ui-designer`, `threejs-debug-profiler`, `threejs-qa-release`, `threejs-3d-generator`, `threejs-image-generator`, `threejs-audio-generator`).
+- **Последствия:** навыки доступны из корня проекта; не копировались в `~/.claude`/`~/.agents` (нет дублей); Skills загружаются по требованию (progressive disclosure), не каждый запрос. Скрипты генерации внешних ассетов (Tripo/Gemini/ElevenLabs) требуют API-ключей и по умолчанию не используются (проект процедурный).
+
+## ADR-004. Ponytail 5.4.0 как проектный плагин
+- **Дата:** 2026-12-18. **Статус:** принято.
+- **Контекст:** Ponytail (репозиторий `DietrichGebert/ponytail`, коммит `c018488`, npm `@dietrichgebert/ponytail@5.4.0`) поддерживает OpenCode 2 официально (`opencode plugin add` или `plugins` в конфиге; для V2 — `.opencode/plugins/index.js`).
+- **Решение:** подключить проектно `"plugins": ["@dietrichgebert/ponytail@5.4.0"]` в `opencode.jsonc`. Не дублировать его правила в `AGENTS.md` (плагин инжектит ruleset и даёт команды `/ponytail*`, уровни `lite/full/ultra/off`); в `AGENTS.md` — только отсылка к принципу минимальной достаточной сложности.
+- **Проверка:** `opencode plugin list` → `ponytail 5.4.0`; в логах — `loading plugin id=@dietrichgebert/ponytail@5.4.0`; `opencode run --agent game-architect` подтвердил активный Ponytail уровня `full` и навыки `ponytail`, `ponytail-audit`, `ponytail-debt`, `ponytail-gain`, `ponytail-help`, `ponytail-review`, `ponytail-task-to-pr`.
+- **Последствия:** глобальный конфиг `~/.config/opencode` не изменялся; обновление — смена версии в `opencode.jsonc` (закреплена точная версия для воспроизводимости).
+
+## ADR-005. Context7 — официальный remote MCP
+- **Дата:** 2026-12-18. **Статус:** принято.
+- **Контекст:** `upstash/context7` (коммит `5d81787`) рекомендует remote MCP `https://mcp.context7.com/mcp`; OpenCode V2 docs используют его же в примере. Проверка `curl` и MCP `initialize` без ключа — успешна (сервер Context7 4.9.14, 2 инструмента: `resolve-library-id`, `query-docs`).
+- **Решение:** `mcp.servers.context7 = { type: "remote", url: "https://mcp.context7.com/mcp" }`. Ключ/аккаунт не требуется; при необходимости более высоких лимитов — `CONTEXT7_API_KEY` через `{env:...}` (не хранить в репозитории).
+- **Проверка:** `opencode mcp list` → `✓ context7 connected`; через OpenCode выполнен реальный запрос документации Playwright (`webServer`, `reuseExistingServer`, `executablePath`) — ответ получен.
+- **Последствия:** запросы к Context7 уходят на внешний сервис; отправляются только формулировки тем (без кода и секретов проекта). Локальная альтернатива при желании: `npx -y @upstash/context7-mcp` (не выбрана, чтобы не поднимать лишний Node-процесс).
+
+## ADR-006. Blender 4.5.9 LTS portable + Blender MCP 1.3.0 (локальный сокет)
+- **Дата:** 2026-12-18. **Статус:** принято.
+- **Контекст:** Blender в системе отсутствовал, `sudo`/pacman не использовались (ограничение безопасности). `ageless-h/blender-mcp` (README: Blender 4.2+, 4.5 LTS, 5.0+; коммит `19bfd0f`, версия 1.3.0) на PyPI опубликован только 1.0.0.
+- **Решение:**
+  - Blender 4.5.9 LTS скачан с `download.blender.org` и распакован в `~/.local/opt/blender-4.5.9-linux-x64` (симлинки `~/.local/opt/blender`, `~/.local/bin/blender`).
+  - Add-on `src/blender_mcp_addon/` скопирован в `~/.config/blender/4.5/scripts/addons/blender_mcp_addon`, включён и сохранён в user preferences.
+  - Сервер установлен через `uv tool install --force "git+https://github.com/ageless-h/blender-mcp.git@19bfd0f06bebc23a06a240ac9ae731081abec9f9"` (1.3.0, 29 инструментов).
+  - OpenCode: `mcp.servers.blender` — local `~/.local/bin/blender-mcp`, env `MCP_ADAPTER=socket`, `MCP_SOCKET_HOST=127.0.0.1`, `MCP_SOCKET_PORT=9876`, `protocol: legacy`.
+  - Headless-запуск: `scripts/blender-mcp-server.sh` (`blender -b --python .../server/_launch.py`); GUI-запуск: аддон, `Ctrl+Shift+M` → Start Server.
+- **Проверка:** создание объекта `MCP_Test_Sphere`, создание/назначение/редактирование материала `MCP_Test_Red`, чтение данных объекта/материалов, удаление объекта и материала (сцена вернулась к `Camera/Cube/Light`); `opencode mcp list` → connected; инструмент `blender_get_objects` вызван через OpenCode.
+- **Последствия:** только локальное соединение `127.0.0.1:9876`; для работы инструментов Blender должен быть запущен (headless-скрипт или GUI). `blender_capture_viewport` в headless может быть недоступен. Addon `bl_info` 1.2.0 при сервере 1.3.0 — расхождение upstream, проверено совместимостью.
+
+## ADR-007. Graphify 0.9.131 — локальный граф кода + локальный MCP
+- **Дата:** 2026-12-18. **Статус:** принято.
+- **Контекст:** `Graphify-Labs/graphify` (0.9.131, коммит `05849b4`) поддерживает OpenCode (`graphify install --platform opencode`, компилируемый скилл + `tool.execute.before` плагин), локальный AST-разбор без LLM и локальный MCP stdio-сервер (`graphify-mcp`, extra `[mcp]`). Требуется Python 3.11.5–3.14 (есть 3.14.10) и `uv` (установлен 0.14.0 в `~/.local/bin`).
+- **Решение:**
+  - `uv tool install "graphifyy[mcp,watch]"`.
+  - `graphify install --project --platform opencode` → `.opencode/skills/graphify/`, `.opencode/plugins/graphify.js`, секция `## graphify` в `AGENTS.md`.
+  - `.graphifyignore`: `node_modules/`, `dist/`, `graphify-out/`, `.opencode/`, `test-results/`, `playwright-report/`, `assets/` (иначе в граф попадают скрипты/ассеты навыков; после исключения — 44 файла проекта).
+  - Первичная сборка строго локальная: `graphify extract . --code-only` (без семантического LLM-прохода по документам; ничего не отправляется наружу), затем `graphify cluster-only .`.
+  - OpenCode: `mcp.servers.graphify` — local `~/.local/bin/graphify-mcp --graph graphify-out/graph.json`, `cwd: "."`, `protocol: legacy`.
+  - Обновление: `graphify update .` (AST-only, без внешних вызовов) после изменений кода; первичная пересборка при необходимости: `graphify extract . --code-only --force --allow-dedup-shrink && graphify cluster-only .`.
+  - Имена сообществ без LLM (плейсхолдеры/ hub-имена); `graphify label` не используется, чтобы не отправлять код во внешние LLM.
+- **Проверка:** граф 657 узлов / 1711 рёбер / 21 сообщество (включая новые тесты и скрипты); CLI-запросы (`def Ocean`, `callers waterHeight`, `path "Game" "Contracts"`, `query ... --budget 500`) и MCP-инструменты через OpenCode (`god_nodes`, `query_graph`, `shortest_path`) работают.
+- **Последствия:** `graphify-out/` в `.gitignore` (генерируется и пересобирается локально); плагин Graphify добавляет напоминание к первой shell-команде сессии; в `AGENTS.md` сохранена секция `## graphify` (обновляется установщиком).
+
+## ADR-008. Playwright MCP 0.0.88 — только интерактивный браузер
+- **Дата:** 2026-12-18. **Статус:** принято.
+- **Контекст:** `microsoft/playwright-mcp` (0.0.88, коммит `8725bb0`) — официальный MCP; README для OpenCode содержит устаревший V1-пример, поэтому конфиг составлен по OpenCode V2 docs (`mcp.servers`, `type: local`, `command`).
+- **Решение:** `mcp.servers.playwright`: `npx -y @playwright/mcp@0.0.88 --browser chrome --headless --isolated --no-sandbox --viewport-size 1280x720 --output-dir /tmp/opencode/playwright-mcp`, `protocol: legacy`. Абсолютный путь к `npx` (`~/.local/share/fnm/aliases/default/bin/npx`), т.к. PATH фонового сервиса OpenCode может отличаться от интерактивного shell.
+- **Проверка:** `opencode mcp list` → connected (25 инструментов); через OpenCode выполнены `browser_navigate` на `http://127.0.0.1:5173/`, `browser_evaluate` (`screen: "menu"`, `ready: true`, 0 ошибок), `browser_take_screenshot` (файл в `/tmp/opencode/playwright-mcp/`), `browser_close`.
+- **Последствия:** MCP не используется в автотестах; headless-режим выбран для работы без GUI; при необходимости видимого браузера убрать `--headless` из конфига.
+
+## ADR-009. Playwright Test + сохранение существующей тестовой инфраструктуры
+- **Дата:** 2026-12-18. **Статус:** принято.
+- **Контекст:** в проекте уже были `playwright-core` 1.66.0 (в `package.json` диапазон `^1.57.0`), `tools/harness.mjs` и 9 сценарных тестов `tools/test-*.mjs`; `@playwright/test` отсутствовал. Требовалось «Playwright Test запускает тесты» и «использовать существующую инфраструктуру, не создавать конкурирующую».
+- **Решение:**
+  - Установлен `@playwright/test@1.66.0` (точно под установленный `playwright-core` 1.66.0), добавлены scripts `test:e2e`, `test:regression`.
+  - `playwright.config.js` + 3 компактных smoke-теста `tests/e2e/smoke.spec.js` (загрузка/ошибки/ресурсы, новая игра → пролог → HUD → штурвал → пауза/настройки, панели поверх меню). `webServer` автоматически поднимает/переиспользует dev-сервер; для preview — `GAME_URL`.
+  - Существующие `tools/test-*.mjs` сохранены как глубокий сценарный слой; добавлен только оркестратор `tools/run-regression.mjs`, который при необходимости сам поднимает Vite и запускает выбранные тесты с таймаутами.
+- **Проверка:** `npm run test:e2e` → `3 passed (1.4m)`; `npm run build` — OK; preview-smoke и e2e по preview — см. `Docs/AI_ENVIRONMENT_REPORT.md`.
+- **Последствия:** два чётко разделённых уровня тестов (быстрый e2e и глубокая регрессия); дублирование сценариев минимально; package.json изменён только необходимым ( devDependency + 2 scripts).
+
+## ADR-010. Команда субагентов и принудительное разделение владения
+- **Дата:** 2026-12-18. **Статус:** принято.
+- **Контекст:** требовались 7 ролей с зонами ответственности и правилами, исключающими параллельную запись в одни файлы и лишний расход контекста.
+- **Решение:**
+  - `.opencode/agents/`: `game-architect` (primary, `default_agent`), `character-specialist`, `world-specialist`, `gameplay-specialist`, `ui-specialist`, `blender-3d-artist`, `qa-reviewer`.
+  - Владение файлами закреплено в frontmatter через V2 `permissions` (`edit: * = deny`, затем разрешение только своей зоны). QA — read-only (`edit: * = deny`), shell — белый список тестов/сборки/чтения + `ask` на остальное.
+  - Специалистам запрещён вызов субагентов (`subagent: * = deny`); архитектору разрешены только `explore`, `general` и 6 ролей команды.
+  - `game-architect` — агент по умолчанию (`default_agent`), чтобы новые сессии начинали с координации; Build/Plan доступны переключением.
+  - Общие правила — `AGENTS.md` (автозагрузка) + `Docs/ARCHITECTURE.md`, `Docs/AGENT_WORKFLOW.md` (обязательное чтение); отчёт по 7 пунктам; максимум 2–3 параллельных специалиста; QA отдельно после интеграции; тривиальные задачи архитектор делает сам.
+- **Проверка:** `opencode debug agents` показывает все 7 агентов с корректными `mode`, `permissions`, `color`, `description`; `opencode run --agent game-architect` подтвердил роль, набор skills и Ponytail.
+- **Последствия:** зоны можно расширять только правкой frontmatter архитектором; при передаче задачи субагенту архитектор указывает контракт и файлы.
+
+## ADR-011. Serena не подключается по умолчанию
+- **Дата:** 2026-12-18. **Статус:** принято (пересмотреть при необходимости).
+- **Контекст:** `oraios/serena` (2.1.1.dev, коммит `15c49a3`) — MCP/LSP-сервер семантической навигации и символьного редактирования. Официальная инструкция для OpenCode: `uv tool install -p 3.13 serena-agent`, `serena init`, затем `mcp.servers.serena = { type: "local", codemode: false, command: ["serena","start-mcp-server","--context","opencode","--project-from-cwd"] }`.
+- **Решение:** **не устанавливать и не включать.** Причины: (1) Graphify уже покрывает вопросы архитектуры, связей файлов, вызовов и влияния изменений (локально, без LLM); (2) Serena в контексте OpenCode работает с `codemode: false` и добавляет много инструментов в список каждого запроса — прямой расход контекста; (3) для ~12 тыс. строк JS выгода LSP-навигации/символьного редактирования ниже стоимости сопровождения второго MCP и LSP-серверов; (4) принцип «не устанавливать MCP ради количества».
+- **Ручное подключение при необходимости:** `uv tool install -p 3.13 serena-agent && serena init`, затем добавить в `opencode.jsonc`:
+  ```jsonc
+  "serena": {
+    "type": "local",
+    "codemode": false,
+    "command": ["/home/max/.local/bin/serena", "start-mcp-server", "--context", "opencode", "--project-from-cwd"]
+  }
+  ```
+  и проверить `opencode mcp list`.
+
+## ADR-012. TypeScript не внедряется
+- **Дата:** 2026-12-18. **Статус:** принято.
+- **Контекст:** проект — чистый JavaScript (ESM) + Vite; TypeScript не установлен и не упоминается в исходниках. В задаче требуется лишь зафиксировать правила работы с TypeScript.
+- **Решение:** не добавлять TypeScript/tsconfig/сборку типов; в `AGENTS.md` зафиксировано: проект на JS, JSDoc для неочевидных контрактов; если TS будет внедрён отдельным решением — `strict: true`, без `any`.
+- **Последствия:** никаких изменений исходников игры; при будущем внедрении TS — отдельная задача с миграцией и обновлением тестов/доков.
+
+## ADR-013. Документация и ассеты
+- **Дата:** 2026-12-18. **Статус:** принято.
+- **Контекст:** требовались `AGENTS.md`, `Docs/{GAME_DESIGN,ARCHITECTURE,ASSET_PIPELINE,AGENT_WORKFLOW,TESTING,DECISIONS}.md`, отчёт `Docs/AI_ENVIRONMENT_REPORT.md`; существовал только `README.md`.
+- **Решение:** документация написана по фактам из кода/графа; неизвестное помечено `TODO` (инвентарь, загрузчик ассетов, замеры FPS, бюджет draw calls). Создан каталог `assets/{blender,models,textures,anims}` с `README.md` без изменения игровых моделей. Язык документации — русский.
+- **Последствия:** `Docs/` — источник правды для агентов; при изменениях архитектуры/механик/решений документация обновляется архитектором (проверка — в чек-листе `AGENT_WORKFLOW.md`).

@@ -170,3 +170,13 @@ GAME_URL=http://127.0.0.1:4173/ node tools/test-build.mjs
 - Сохранение и настройки хранятся в `localStorage` браузера; «Новая игра» перезаписывает сохранение после подтверждения.
 - Сюжетные боссы и могила открываются по мере прохождения; после финала доступен режим «Свободные моря».
 - Все игровые данные (острова, цены, скины, урон, тексты) находятся в соответствующих модулях `src/` — игру легко расширять.
+
+---
+
+## AI-среда разработки (OpenCode)
+
+Проект настроен для работы AI-команды на OpenCode V2: Skills (`threejs-*`, `graphify`, `ponytail`), плагин Ponytail, MCP-серверы (Context7, Graphify, Blender MCP, Playwright MCP), субагенты в `.opencode/agents/`, Playwright Test (`npm run test:e2e`) и сценарная регрессия (`npm run test:regression`).
+
+- Правила для агентов: `AGENTS.md`
+- Документация: `Docs/ARCHITECTURE.md`, `Docs/GAME_DESIGN.md`, `Docs/TESTING.md`, `Docs/ASSET_PIPELINE.md`, `Docs/AGENT_WORKFLOW.md`, `Docs/DECISIONS.md`
+- Полный отчёт о настройке и проверках: `Docs/AI_ENVIRONMENT_REPORT.md`
