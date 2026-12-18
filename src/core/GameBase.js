@@ -155,9 +155,11 @@ export class GameBase {
     this._buildHubCrates();
     await step(34, 'Наполняем моря солью и ветром…');
     await nextFrame();
+    await step(44, 'Поднимаем флаг «Морской Швабры»…');
 
     // ---- Ship ----
-    this.ship = new Ship(scene, this.world, this.mats);
+    this.ship = new Ship(scene, this.world, this.mats, renderer);
+    await this.ship.ready;
 
     // ---- Effects, audio, player, weapons, combat, skeletons ----
     await step(52, 'Свиваем такелаж «Морской Швабры»…');

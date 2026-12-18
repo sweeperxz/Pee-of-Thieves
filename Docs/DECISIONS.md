@@ -37,7 +37,7 @@
 - **Последствия:** запросы к Context7 уходят на внешний сервис; отправляются только формулировки тем (без кода и секретов проекта). Локальная альтернатива при желании: `npx -y @upstash/context7-mcp` (не выбрана, чтобы не поднимать лишний Node-процесс).
 
 ## ADR-006. Blender 4.5.9 LTS portable + Blender MCP 1.3.0 (локальный сокет)
-- **Дата:** 2026-12-18. **Статус:** принято.
+- **Дата:** 2026-12-18. **Статус:** заменено ADR-014 (схема с ageless-blender-mcp и headless 4.5.9 больше не используется).
 - **Контекст:** Blender в системе отсутствовал, `sudo`/pacman не использовались (ограничение безопасности). `ageless-h/blender-mcp` (README: Blender 4.2+, 4.5 LTS, 5.0+; коммит `19bfd0f`, версия 1.3.0) на PyPI опубликован только 1.0.0.
 - **Решение:**
   - Blender 4.5.9 LTS скачан с `download.blender.org` и распакован в `~/.local/opt/blender-4.5.9-linux-x64` (симлинки `~/.local/opt/blender`, `~/.local/bin/blender`).
@@ -116,3 +116,28 @@
 - **Контекст:** требовались `AGENTS.md`, `Docs/{GAME_DESIGN,ARCHITECTURE,ASSET_PIPELINE,AGENT_WORKFLOW,TESTING,DECISIONS}.md`, отчёт `Docs/AI_ENVIRONMENT_REPORT.md`; существовал только `README.md`.
 - **Решение:** документация написана по фактам из кода/графа; неизвестное помечено `TODO` (инвентарь, загрузчик ассетов, замеры FPS, бюджет draw calls). Создан каталог `assets/{blender,models,textures,anims}` с `README.md` без изменения игровых моделей. Язык документации — русский.
 - **Последствия:** `Docs/` — источник правды для агентов; при изменениях архитектуры/механик/решений документация обновляется архитектором (проверка — в чек-листе `AGENT_WORKFLOW.md`).
+
+## ADR-014. Переход на официальный Blender Lab MCP 1.0.3 и GUI Blender 5.3.1
+- **Дата:** 2026-12-18. **Статус:** принято (заменяет ADR-006).
+- **Контекст:** пользователь установил Blender 5.3.1 (`~/Documents/blender-5.3.1-linux-x64`) и официальный аддон Blender Lab «MCP» 1.0.3 (`~/Downloads/mcp-1.0.3.zip` → `~/.config/blender/5.3/extensions/user_default/mcp/`). Официальный аддон слушает тот же `localhost:9876`, что и headless-связка ageless 1.3.0 + Blender 4.5.9; в GUI-панели появилась ошибка `[Errno 98] Address already in use`. Протокол официального аддона (сырой TCP-мост `{"type":"execute","code":...}`) несовместим с `ageless-blender-mcp`.
+- **Решение:**
+  - Остановлен headless Blender 4.5.9, удалён `ageless-blender-mcp` (`uv tool uninstall ageless-blender-mcp`).
+  - Установлен официальный сервер: `uv tool install --python 3.11 "git+https://projects.blender.org/lab/blender_mcp.git@2cea8d566dde07fbac28a61d698909d69724e853#subdirectory=mcp"` → `blender-mcp 1.0.3`, 26 инструментов (`get_objects_summary`, `execute_blender_code`, `get_screenshot_of_window_as_image`, `render_viewport_to_path`, `*_for_cli`, документация Blender API/Manual и др.).
+  - `opencode.jsonc` → `mcp.servers.blender`: `command: ["/home/max/.local/bin/blender-mcp"]`, `environment: { BLENDER_MCP_HOST: "localhost", BLENDER_MCP_PORT: "9876" }`, `protocol: "legacy"`.
+  - `scripts/blender-mcp-server.sh` переписан под headless-фолбэк официального стека: `blender -b --online-mode --command blender_mcp` (проверено на порту 9877).
+  - Документация (`AGENTS.md`, `Docs/ASSET_PIPELINE.md`, `.opencode/agents/blender-3d-artist.md`) обновлена под официальные инструменты и правило `result = {...}` в `execute_blender_code`.
+- **Проверка:** `opencode mcp list` → `✓ blender connected`; через OpenCode прочитана сцена GUI Blender 5.3.1 (`Collection: Camera, Cube, Light`); создан объект `MCP_Test_GoldenSphere` с материалом `MCP_Test_Gold` — объект появился в окне GUI Blender (подтверждено `get_screenshot_of_window_as_image`); после проверки объект и материал удалены (`execute_blender_code`), сцена снова `Cube`, `Light`, `Camera`.
+- **Последствия:** MCP управляет видимой GUI-сессией Blender 5.3.1; для работы OpenCode нужен запущенный Blender 5.3.1 с активным мостом (`Preferences → Add-ons → MCP → Start MCP Bridge Server`, Auto Start включён, нужен `Allow Online Access`). Порт 9876 должен быть свободен от других процессов. Старые файлы 4.5.9 в `~/.local/opt` и `~/.config/blender/4.5` оставлены, но не используются.
+
+## ADR-015. Интеграция внешней модели корабля Dutch Ship Medium (Poly Haven, CC0)
+- **Дата:** 2026-12-18. **Статус:** принято.
+- **Контекст:** пользователь добавил модель `assets/models/dutch_ship_medium_1k.blend/` (.blend + 12 PNG-текстур, 1k) и попросил подключить её в игру без переделки модели. Модель: Poly Haven «Dutch Ship Medium» (`polyhaven.com/a/dutch_ship_medium`, CC0; авторы James Ray Cock, Nicolò Zubbini, Rico Cilliers), 69 162 треугольника, 3 материала (hull, rigging, sails с alpha-картой), длина корпуса ~22 м, высота с мачтами ~24,7 м.
+- **Решение:**
+  - Экспорт в `assets/models/dutch_ship_medium_1k.glb` (4,2 МБ): Blender 5.3.1 glTF exporter, поворот мешей на 180° вокруг Z (нос → `-Z` игры), `+Y up`, метры 1:1, вода на `y=0`, текстуры WebP (quality 88, `EXT_texture_webp` — GLTFLoader r187 поддерживает), alpha парусов включена в baseColor.
+  - Новый модуль `src/ship/DutchShip.js`: `loadDutchShipAsset()` (GLTFLoader по `new URL('../../assets/models/dutch_ship_medium_1k.glb', import.meta.url)`) и `applyDutchShipVisual(refs, mats, renderer, asset)`.
+  - Процедурный `buildShipModel(mats)` остаётся **fallback** и источником динамических деталей: в Dutch-режиме скрывается его оболочка, остаются флаг, вымпел и светлячки фонарей (переставлены на голландский корпус), добавляется флагшток с навершием; колёсный штурвал скрыт (у модели свой рулевой узел / whipstaff).
+  - Контракт `refs` расширен: `refs.helm` (камера/точка стояния/штурвал/борт — `{ deckY: 1.95, camY: 3.75, camZ: 5.30, wheelZ: 5.00, boardLz: 5.15, exitLz: 5.15, … }`), `refs.deckProfile` (зона палубы z ∈ [-3.45, 5.62], ширина до 2.1 м), `refs.dutchSails`, `refs.wheelCenter`, `refs.colliders` (грот-мачта z=1.0, рубка z=3.0). `Player` (`boardShip/exitHelm/updateHelm/updateShipWalk`) и `Interactions` читают эти поля с fallback на старые значения; `Ship.deckInfo` использует `deckProfile`; `Ship.syncTransform` показывает/скрывает `dutchSails` по `sailAmount > 0.035`.
+  - `Ship` конструктор принимает `renderer`, создаёт `this.ready = this._loadDutchShip(mats)`; `GameBase.init` ждёт `await this.ship.ready` (при ошибке загрузки — `console.warn` и процедурный корабль).
+  - Паруса: `alphaTest = 0.5` (без transparent-сортировки), `castShadow = false`, лёгкая эмиссия по albedo (0.34), чтобы тёмная ткань не была чёрной с тени; текстура парусов в модели сама по себе тёмная (угольная).
+- **Проверка:** `npm run build` (GLB в `dist/assets/…glb`, 4,2 МБ); `npm run test:e2e` — 3/3 (dev и preview); `GAME_URL=4173` `test-build.mjs` — OK, `dutchVisual: true`; `test-sail.mjs` и `test-flow2.mjs` — без ошибок; скриншоты `/tmp/opencode/dutch-*.png`, `dutch2-*.png`, обновлённые `10-helm/11-sailing/12-deck/22-sunset`.
+- **Последствия:** визуал корабля — внешний GLB (WebP-текстуры), физика/коллизии/сейвы не менялись. В git — `DutchShip.js` и `.glb`; исходники `.blend` + PNG (35 МБ) лежат локально в `assets/models/dutch_ship_medium_1k.blend/` и игнорируются git. Загрузка с таймаутом 15 с и динамическим импортом `GLTFLoader` (отдельный чанк); при неудаче — процедурный fallback. Ограничения: паруса не анимируются по степени поднятия (появляются/исчезают целиком при `sailAmount > 0.035`); колесо штурвала не вращается (скрыто); зона ходьбы по палубе ограничена главной палубой (на ют и бак не подняться). При необходимости — заменить статичные паруса на скелетную/вершинную анимацию или LOD.

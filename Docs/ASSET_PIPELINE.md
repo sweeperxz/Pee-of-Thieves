@@ -2,9 +2,10 @@
 
 ## 1. Текущее состояние
 
-- Игра использует **процедурные ассеты**: геометрия (`Structures.js`, `ShipModel.js`, `EnvironmentProps.js`, `Skeleton.js`, `Weapons.js`, `SkeletonManager.js`), текстуры (`src/world/textures.js`, `getTextures()`), материалы (`src/world/materials.js`), звук (`src/core/Audio.js`). Внешних моделей/текстур/звуков в игре **нет**.
-- `GLTFLoader` в коде пока не подключён; загрузчик ассетов и способ раздачи файлов (Vite `public/` или импорт по URL) — **TODO** (решение принять при первом реальном ассете).
-- Каталог `assets/` и структура ниже подготовлены для ассетов из Blender; исходники игры художник не редактирует.
+- Большая часть игры использует **процедурные ассеты**: геометрия окружения (`Structures.js`, `EnvironmentProps.js`, `Skeleton.js`, `Weapons.js`, `SkeletonManager.js`), текстуры (`src/world/textures.js`, `getTextures()`), материалы (`src/world/materials.js`), звук (`src/core/Audio.js`).
+- **Подключён один внешний ассет:** модель корабля «Морская Швабра» — `assets/models/dutch_ship_medium_1k.glb` (Poly Haven «Dutch Ship Medium», CC0, 69 162 треугольника, 4,2 МБ, WebP-текстуры внутри). Загружается через `GLTFLoader` (динамический `import()`, отдельный чанк) в `src/ship/DutchShip.js` по `new URL('../../assets/models/dutch_ship_medium_1k.glb', import.meta.url)` (Vite кладёт файл в `dist/assets/`). Процедурный `ShipModel.js` остался fallback и источником флага/вымпела/свечения фонарей.
+- Исходник модели лежит рядом: `assets/models/dutch_ship_medium_1k.blend/` (`dutch_ship_medium_1k.blend` + `textures/*_1k.png`, 35 МБ) — **не коммитится** (`.gitignore`: `assets/models/*.blend/`), в рантайме PNG не используются (экспортированы в GLB как WebP); в git хранится только `.glb`.
+- Каталог `assets/` и структура ниже — для ассетов из Blender; исходники игры художник не редактирует.
 
 ```
 assets/
@@ -19,35 +20,38 @@ assets/
 
 | Компонент | Значение |
 |---|---|
-| Blender | **4.5.9 LTS** (portable, без sudo): `~/.local/opt/blender-4.5.9-linux-x64`, симлинки `~/.local/opt/blender` и `~/.local/bin/blender` |
+| Blender (GUI) | **5.3.1** (portable, скачан пользователем): `~/Documents/blender-5.3.1-linux-x64/blender` |
+| Blender (старый) | 4.5.9 LTS остаётся в `~/.local/opt/blender-4.5.9-linux-x64` (симлинк `~/.local/bin/blender`); для официального аддона не используется |
 | Python системы | 3.14.10 (Blender использует свой встроенный Python) |
-| Совместимость | Blender MCP поддерживает Blender 4.2+, 4.5 LTS, 5.0+ (README репозитория) |
-| Add-on | `blender_mcp_addon` скопирован в `~/.config/blender/4.5/scripts/addons/blender_mcp_addon`, включён и сохранён в user preferences (`blender -b`, `addon_enable` + `save_userpref`) |
-| MCP-сервер | `ageless-blender-mcp` **1.3.0** установлен через `uv tool install` из GitHub-коммита `19bfd0f06bebc23a06a240ac9ae731081abec9f9` (на PyPI только 1.0.0 — устаревшая); бинарник `~/.local/bin/blender-mcp` |
-| Транспорт | только локальный TCP-сокет `127.0.0.1:9876` (`MCP_ADAPTER=socket`, `MCP_SOCKET_HOST=127.0.0.1`, `MCP_SOCKET_PORT=9876`) |
-| Конфигурация OpenCode | `opencode.jsonc` → `mcp.servers.blender` (local, `protocol: legacy` — сервер использует MCP 2024-11-05) |
+| Совместимость | официальный аддон Blender Lab «MCP» 1.0.3 требует Blender **5.1+** |
+| Add-on | официальный Blender Lab «MCP» **1.0.3** (`~/Downloads/mcp-1.0.3.zip`), установлен в `~/.config/blender/5.3/extensions/user_default/mcp/`; в Blender включены аддон и `Preferences → System → Allow Online Access` |
+| MCP-сервер | официальный `blender-mcp` **1.0.3** из `https://projects.blender.org/lab/blender_mcp.git`, коммит `2cea8d566dde07fbac28a61d698909d69724e853` (`v1.0.3`): `uv tool install --python 3.11 "git+https://projects.blender.org/lab/blender_mcp.git@2cea8d566dde07fbac28a61d698909d69724e853#subdirectory=mcp"`; бинарник `~/.local/bin/blender-mcp`, 26 инструментов MCP |
+| Транспорт | только локальный TCP-сокет `localhost:9876`; переменные `BLENDER_MCP_HOST=localhost`, `BLENDER_MCP_PORT=9876` |
+| Конфигурация OpenCode | `opencode.jsonc` → `mcp.servers.blender` (local, `protocol: legacy`) |
 
-### Запуск сервера Blender
+> История: ранее использовалась связка `ageless-blender-mcp` 1.3.0 + headless Blender 4.5.9 (аддон `blender_mcp_addon` в `~/.config/blender/4.5/scripts/addons/`). Она заменена официальной схемой Blender Lab (см. ADR-014 в `Docs/DECISIONS.md`); старые файлы в `~/.local/opt` и `~/.config/blender/4.5` не удалялись.
 
-- **GUI-сессия (обычная работа):** открыть Blender → панель аддона «Blender MCP» (`Ctrl+Shift+M` или N-панель) → **Start Server** (аддон уже включён).
-- **Headless (агенты/CI, без окна):**
+### Запуск моста Blender
+
+- **GUI-сессия (обычная работа):** в Blender 5.3.1 → `Preferences → Add-ons → MCP` → **Start MCP Bridge Server** (Auto Start включён — при следующем запуске Blender мост поднимется сам). Нужен `Allow Online Access` во вкладке System. Статус должен быть «Server is running»; порт `localhost:9876`.
+- **Headless-фолбэк (если GUI Blender не запущен):**
   ```bash
-  ./scripts/blender-mcp-server.sh     # старт; лог /tmp/opencode/blender-mcp-server.log, pid /tmp/opencode/blender-mcp.pid
+  ./scripts/blender-mcp-server.sh     # blender -b --online-mode --command blender_mcp; лог /tmp/opencode/blender-mcp-server.log, pid /tmp/opencode/blender-mcp.pid
   # остановка:
   kill "$(cat /tmp/opencode/blender-mcp.pid)"
   ```
-  Скрипт использует `~/.local/bin/blender -b --python ~/.config/blender/4.5/scripts/addons/blender_mcp_addon/server/_launch.py` и ждёт строку `MCP_SOCKET_READY 127.0.0.1:9876`.
-- Проверка подключения: `opencode mcp list` (должно быть `✓ blender connected`) или инструмент `blender_get_scene`/`blender_get_objects` в сессии. Без запущенного Blender MCP-сервер стартует, но вызовы инструментов вернут ошибку соединения с сокетом — это штатное поведение.
+  Скрипт сам проверяет, свободен ли порт 9876, ищет Blender 5.3.1 и официальный аддон.
+- **Частая ошибка:** `[Errno 98] Address already in use` в панели аддона означает, что порт 9876 уже занят другим процессом. Проверьте `ss -ltnp | grep 9876`: если это старый headless-процесс — остановите его (`kill <pid>`), если GUI-мост уже запущен — второй не нужен. Два моста на одном порту одновременно невозможны.
+- Проверка подключения: `opencode mcp list` (`✓ blender connected`) → инструменты `tools.blender.get_objects_summary` / `get_blendfile_summary_path_info` в сессии. Без запущенного моста MCP-сервер стартует, но вызовы инструментов вернут ошибку соединения с сокетом.
 
 ### Проверка (выполнена при настройке)
 
-1. `blender_get_objects` → `Camera`, `Cube`, `Light`.
-2. `blender_create_object` (MESH sphere, `MCP_Test_Sphere`, size 1.2, location [2,0,1]) → создан.
-3. `blender_manage_material` create + assign `MCP_Test_Red` (цвет, roughness, metallic), затем `edit` (другой цвет) → применено.
-4. `blender_get_object_data` (include summary, materials) → материал `MCP_Test_Red` в слоте 0; `blender_get_materials` → материал присутствует.
-5. `blender_modify_object {name:"MCP_Test_Sphere", delete:true}` + `blender_manage_material {action:"delete"}` → сцена снова содержит только `Camera`, `Cube`, `Light`.
+1. `get_objects_summary` на GUI Blender 5.3.1 → коллекция `Collection`: `Camera`, `Cube`, `Light`, активный объект `Cube`, файл не сохранён.
+2. `execute_blender_code` (создание `MCP_Test_GoldenSphere` + материал `MCP_Test_Gold` с metallic 0.9, roughness 0.2, smooth shading) → объект появился в окне GUI Blender и в Outliner (подтверждено `get_screenshot_of_window_as_image`).
+3. Сценарий на официальном сервере проверялся и через headless-фолбэк (`blender -b --online-mode --command blender_mcp --port 9877`) — порт слушается.
+4. Ранее на headless Blender 4.5.9 (ageless) проверялись создание/редактирование/удаление объектов и рендер — демо-кадр `/tmp/opencode/blender-mcp-demo.png`.
 
-> Важно: удаление объекта — это `blender_modify_object` с `delete: true` (а не `action: "delete"`). Тестовые объекты называй с префиксом `MCP_Test_` и удаляй после проверки.
+> Важно: `execute_blender_code` возвращает данные через переменную `result = {...}` (JSON-сериализуемый dict), а не через `return`. Тестовые объекты называй с префиксом `MCP_Test_` и удаляй после проверки (`bpy.data.objects.remove(obj, do_unlink=True)`). Официальный сервер выполняет Python-код в Blender без песочницы — не запускай деструктивный код над чужими объектами без подтверждения.
 
 ## 3. Правила именования и структуры
 
@@ -110,17 +114,23 @@ assets/
 4. **Ответственный за интеграцию:** `world-specialist` (окружение, острова) или `character-specialist` (персонажи, оружие) по контракту архитектора; художник предоставляет в отчёте путь, габариты, треугольники, материалы и инструкцию по подключению.
 5. После интеграции: `npm run build`, `npm run test:e2e`, профильные тесты, `graphify update .`.
 
+### Пример: Dutch Ship Medium → `dutch_ship_medium_1k.glb`
+
+- Blender 5.3.1 headless: меши повёрнуты на 180° вокруг Z (нос модели `-Y` Blender → `-Z` glTF/игры), трансформы применены; экспорт `export_format='GLB'`, `export_image_format='WEBP'`, `export_image_quality=88`, `export_tangents=True`, `export_apply=True`, `export_yup=True`, без анимаций/камер/света. Результат: 4,2 МБ вместо 31,6 МБ с PNG; используется `EXT_texture_webp` (Three.js r187 GLTFLoader поддерживает).
+- В коде: `applyDutchShipVisual()` скрывает процедурную оболочку, оставляет флаг/вымпел/свечения, переносит их на голландский корпус, добавляет флагшток; для парусов ставит `alphaTest = 0.5`, `castShadow = false`, лёгкую эмиссию по albedo; задаёт `refs.helm`, `refs.deckProfile`, `refs.colliders`, `refs.wheelCenter`. Текстуры парусов в исходнике тёмные (угольные) — это не ошибка освещения.
+
 ## 7. Ограничения и известные проблемы
 
-- На этой машине Blender установлен **portable в `~/.local`** (не через pacman), чтобы не запрашивать `sudo`; при обновлении скачать новый tarball с `download.blender.org` и обновить симлинк `~/.local/opt/blender`.
-- Addon `bl_info.version` = 1.2.0 при сервере 1.3.0 — расхождение в самом репозитории; совместимость проверена на практике (29 инструментов, создание/материалы/удаление работают).
-- В headless-режиме (`-b`) нет GUI-вьюпорта: `blender_capture_viewport` может быть недоступен; для визуального контроля используйте `blender_render_scene` (рендер в файл) или GUI-сессию.
-- Ограничения Blender 5.1 из README (VSE/Compositor/мультиматериалы) к 4.5.9 LTS не относятся.
-- Декодер Draco и KTX2 в игре не подключены — не экспортировать со сжатием.
-- **TODO:** загрузчик ассетов и папка раздачи (`public/assets/` или импорт по URL) будут добавлены при первом реальном ассете.
+- Blender для официального аддона — **5.3.1** в `~/Documents/blender-5.3.1-linux-x64` (portable, без sudo). Старый 4.5.9 в `~/.local/opt/blender-4.5.9-linux-x64` оставлен, но не используется.
+- Официальный аддон «MCP» 1.0.3 требует Blender 5.1+, включённого `Allow Online Access` и свободного порта `localhost:9876` (второй мост на том же порту даёт `[Errno 98] Address already in use`).
+- Официальный сервер `blender-mcp` не входит в PyPI-пакет ageless; установлен из `projects.blender.org/lab/blender_mcp` (коммит `2cea8d56…`, v1.0.3, Python 3.11 через uv). В background-режиме (`--command blender_mcp`) отложенные ответы не поддерживаются — только синхронные запросы.
+- `execute_blender_code` выполняет Python без песочницы (официальное предупреждение) — тестовые объекты `MCP_Test_*` удаляются после проверки, чужие объекты не трогать без подтверждения.
+- В headless-режиме нет GUI-вьюпорта; для скриншотов — `get_screenshot_of_window_as_image` / `get_screenshot_of_area_as_image` (в GUI) или `render_viewport_to_path`.
+- Декодер Draco и KTX2 в игре не подключены — не экспортировать со сжатием; WebP поддерживается.
+- Внешняя модель корабля не анимирует паруса по степени поднятия (видимость по `sailAmount > 0.035`) и не имеет вращающегося колеса штурвала; ходьба по палубе ограничена главной палубой (`deckProfile`) — ют и бак недоступны.
 
 ## 8. Реестр ассетов
 
 | Ассет | Исходник | Экспорт | Статус | Интегрирован в |
 |---|---|---|---|---|
-| — | — | — | — | — |
+| Dutch Ship Medium (Poly Haven, CC0; James Ray Cock, Nicolò Zubbini, Rico Cilliers) | `assets/models/dutch_ship_medium_1k.blend/dutch_ship_medium_1k.blend` (+ `textures/*_1k.png`) | `assets/models/dutch_ship_medium_1k.glb` (4,2 МБ, WebP, 69 162 треуг. + флагшток) | ✅ интегрирован (визуал корабля, fallback — процедурный) | `src/ship/DutchShip.js`, `src/ship/Ship.js`, `src/entities/Player.js`, `src/gameplay/Interactions.js`, `src/core/GameBase.js` |

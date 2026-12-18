@@ -9,6 +9,9 @@ playwright-report/
 blob-report/
 playwright/.cache/
 
+# large Blender sources (kept locally; runtime GLB is tracked)
+assets/models/*.blend/
+
 # logs & local junk
 *.log
 .DS_Store

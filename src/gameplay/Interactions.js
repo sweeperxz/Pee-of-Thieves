@@ -74,7 +74,8 @@ function run(game, dt) {
 
   // ---- 2. On deck: wheel or disembark ----
   if (p.mode === 'ship') {
-    const dw = Math.hypot(p.lx - 0, p.lz - 5.72);
+    const wc = ship.model.wheelCenter;
+    const dw = Math.hypot(p.lx - (wc ? wc.x : 0), p.lz - (wc ? wc.z : 5.72));
     if (dw < 1.45) {
       if (game._ePressed) {
         game._ePressed = false;

@@ -58,16 +58,15 @@
         "protocol": "legacy"
       },
 
-      // Blender MCP (ageless-blender-mcp 1.3.0) — только локальный сокет 127.0.0.1:9876.
-      // Сервер Blender запускается addon'ом (GUI: Ctrl+Shift+M → Start Server) или
-      // скриптом scripts/blender-mcp-server.sh (headless).
+      // Blender MCP — официальный Blender Lab «blender-mcp» 1.0.3 (projects.blender.org/lab/blender_mcp).
+      // Работает с официальным аддоном «MCP» 1.0.3 в Blender 5.3.1 (GUI): Preferences → Add-ons → MCP → Start MCP Bridge Server.
+      // Соединение только локальное: localhost:9876.
       "blender": {
         "type": "local",
         "command": ["/home/max/.local/bin/blender-mcp"],
         "environment": {
-          "MCP_ADAPTER": "socket",
-          "MCP_SOCKET_HOST": "127.0.0.1",
-          "MCP_SOCKET_PORT": "9876"
+          "BLENDER_MCP_HOST": "localhost",
+          "BLENDER_MCP_PORT": "9876"
         },
         "protocol": "legacy"
       }

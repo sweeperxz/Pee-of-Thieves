@@ -402,7 +402,7 @@ export function buildShipModel(mats) {
       b.cyl('trimWood', 0.045, 0.055, 1.45, 6, Math.cos(a) * 0.5, deckYMain + 0.86, -2.85 + Math.sin(a) * 0.5, Math.PI / 2, 0, -a + Math.PI / 2);
     }
     // CANNONS 3 per side on main deck
-    refs.colliders.push({ x: 0, z: -0.6, r: 0.62 }, { x: 0, z: -6.4, r: 0.6 }, { x: 0, z: 8.6, r: 0.55 }, { x: 0, z: -2.85, r: 0.78 }, { x: 0, z: 5.72, r: 0.62 });
+    refs.colliders.push({ x: 0, z: -0.6, r: 0.62 }, { x: 0, z: -6.4, r: 0.6 }, { x: 0, z: 8.6, r: 0.55 }, { x: 0, z: -2.85, r: 0.78 }, { x: 0, z: 5.72, r: 0.62 }, { x: 0, z: 4.55, r: 0.52 });
     for (const side of [-1, 1]) {
       for (const z of [-4.4, -1.55, 1.3]) {
         const x = side * 3.28;

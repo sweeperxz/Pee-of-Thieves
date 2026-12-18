@@ -1,6 +1,6 @@
 # ARCHITECTURE.md — архитектура «Проклятых морей»
 
-> Источник фактов — исходный код (`src/**`, 31 модуль, ~12 450 строк) и граф Graphify (`graphify-out/graph.json`: 657 узлов, 1711 рёбер, 21 сообщество на 2026-12-18). Схема обновляется командой `graphify update .`.
+> Источник фактов — исходный код (`src/**`, 32 модуля, ~12 600 строк) и граф Graphify (`graphify-out/graph.json`). Схема обновляется командой `graphify update .`.
 
 ## 1. Общая схема
 
@@ -26,7 +26,7 @@ index.html ── /src/main.js (boot)
 | Файл | Строк | Роль |
 |---|---:|---|
 | `src/main.js` | 40 | boot, прогресс загрузки, `window.__game` |
-| `src/core/GameBase.js` | 860 | ядро: `init` (WebGLRenderer, сцена, свет, мир, композер), `_frame/_update`, `_applyQuality/applySettings`, `_bindState`, `saveGame`, пул сундуков/ящиков, колбэки `on*`, орбитальная камера меню |
+| `src/core/GameBase.js` | 862 | ядро: `init` (WebGLRenderer, сцена, свет, мир, композер), `_frame/_update`, `_applyQuality/applySettings`, `_bindState`, `saveGame`, пул сундуков/ящиков, колбэки `on*`, орбитальная камера меню |
 | `src/Game.js` | 446 | `continueGame`, `startNewGame`, `onPrologueDone`, `pauseGame/closePanel`, `onPanelOpened/Closed`, `returnToMenu`, `respawnFromDeath`, `showEndingScreen/dismissEnding`, `acceptContractOffer/abandonContract/completeContract`, `buyUpgrade/repairShip/buySkin/equipSkin`, `get currentObjective/getMenuInfo` |
 | `src/core/InputBindings.js` | 177 | `bindInput(game)`: keydown/keyup, мышь/pointer lock, колесо, Escape/пауза, `_ePressed/_eDown`, ресайз |
 | `src/core/utils.js` | 156 | `clamp`, `lerp`, `smoothstep`, `damp`, `moveTowardDamp`, `wrapAngle`, `normAngle`, `dirFromBearing`, `yawFromBearing`, шум `hash2`, `fbm2D`, `snoise2D`, `deepClone`, `formatGold` и др. |
@@ -41,15 +41,16 @@ index.html ── /src/main.js (boot)
 | `src/world/EnvironmentProps.js` | 470 | пальмы, скалы, кусты, трава, факелы и пр. |
 | `src/world/textures.js` | 457 | процедурные canvas-текстуры и `getTextures()` (кеш) |
 | `src/world/materials.js` | 84 | `initMaterials(renderer)` — общие материалы сцены |
-| `src/ship/Ship.js` | 515 | `Ship`: ветер/паруса/руль/скорость, столкновения, `updateBuoyancy`, `syncTransform`, `updateWake`, `WakeRibbon`, `nearestDock`, `dockedIsland`, `applyUpgrades`, `damage` |
-| `src/ship/ShipModel.js` | 834 | процедурная модель корабля (`buildShipModel(mats)`) |
-| `src/entities/Player.js` | 582 | `Player`: режимы `foot | ship | helm`, `placeOnLand/placeAtIsland/placeAtDockEnd/boardShip/disembark/enterHelm/exitHelm`, `updateFoot/updateShipWalk/updateHelm`, `takeDamage/die/reviveAt/drinkRum`, `getWeaponSwayState` |
+| `src/ship/Ship.js` | 545 | `Ship`: ветер/паруса/руль/скорость, столкновения, `updateBuoyancy`, `syncTransform`, `updateWake`, `WakeRibbon`, `nearestDock`, `dockedIsland`, `applyUpgrades`, `damage`; загрузка Dutch-визуала (`ready`) |
+| `src/ship/ShipModel.js` | 834 | процедурная модель корабля (`buildShipModel(mats)`) — fallback и источник динамических деталей (флаг, вымпел, фонари, колёсный штурвал) |
+| `src/ship/DutchShip.js` | 124 | загрузка внешней модели корабля (`dutch_ship_medium_1k.glb`, GLTFLoader, WebP) и адаптация: скрытие процедурной оболочки, перенос флага/вымпела/фонарей, флагшток, паруса (`dutchSails`), `refs.helm`, `refs.deckProfile`, `refs.colliders` |
+| `src/entities/Player.js` | 586 | `Player`: режимы `foot | ship | helm`, `placeOnLand/placeAtIsland/placeAtDockEnd/boardShip/disembark/enterHelm/exitHelm`, `updateFoot/updateShipWalk/updateHelm`, `takeDamage/die/reviveAt/drinkRum`, `getWeaponSwayState`; раскладка штурвала из `ship.model.helm` |
 | `src/entities/Weapons.js` | 494 | `WEAPONS` (каталог + скины), `WeaponSystem` (viewmodel, `setWeapon`, `equipSkin`, `applyAllSkins`, `trigger`, `update`, `doMeleeHit`, `getHudState`) |
 | `src/entities/Skeleton.js` | 1101 | `Skeleton` (модель, анимации, ИИ, атаки, урон), `Projectile`, конфиги боссов |
 | `src/entities/SkeletonManager.js` | 163 | `SkeletonManager`: лагеря и боссы по островам, `spawn`, `removeQuiet`, `update`, `onStageChanged`, `onBossKilled`, `finalDelay` |
 | `src/gameplay/Story.js` | 240 | `STAGES`, `LORD_KEYS`, `STAGE_TITLES`, `PROLOGUE`, `BILL_DIALOGUE`, класс `Story` (стадии, ключи, цель, могила) |
 | `src/gameplay/Contracts.js` | 266 | `Contracts`: офферы (до 3), активные (до 3), `accept`, `abandon`, `targetPos`, `progressText`, `entries`, `tracked`, `onSkeletonKill/onDig/onCargoPicked/onCargoDelivered`, `pickupDeliveryAt/deliverAt` |
-| `src/gameplay/Interactions.js` | 269 | `updateInteractions(game, dt)`: контекстные `E`-действия (штурвал, дух, доска, верфь, оружейная, посадка/высадка, клад, могила, ящик) + удержание `E` |
+| `src/gameplay/Interactions.js` | 270 | `updateInteractions(game, dt)`: контекстные `E`-действия (штурвал, дух, доска, верфь, оружейная, посадка/высадка, клад, могила, ящик) + удержание `E`; радиус штурвала из `ship.model.wheelCenter` |
 | `src/gameplay/Combat.js` | 120 | `CombatSystem`: `rayShot`, `melee`, `spawnProjectile`, `update`; массив `enemies` |
 | `src/gameplay/Upgrades.js` | 44 | `UPGRADES`, `UPGRADE_BY_ID`, `upgradeCost`, `repairCost` |
 | `src/gameplay/Save.js` | 124 | `SAVE_KEY`, `SETTINGS_KEY`, `defaultState`, `defaultSettings`, `loadState/saveState/clearSave/hasSave`, `loadSettings/saveSettings` |
@@ -80,8 +81,10 @@ index.html ── /src/main.js (boot)
 - Хуки: `onPlayerDamaged(dmg, kind)`, `onPlayerDied(fromPos)`, `onSkeletonKilled(skel, opts)`, `onBossSpawned(b, isl)`, `onBossDespawned(b, isl)`, `onStoryStageChanged(stage, info)`, `onWeaponFired(w, info)`, `onMeleeSwing(res)`.
 
 ### Ship
-- Поля: `object`, `x/z/yaw/speed/yawRate`, `steerInput`, `rudderAngle`, `sailTarget/sailAmount/sailEff/windFill`, `pitch/roll/heave`, `grounded`, `upgrades`, `hp/maxHp`.
-- Методы: `setPosition(x,z,yaw)`, `applyUpgrades(up, keepRatio)`, `damage(amount)`, `repairFull()` (используется в `Game`), `seabedAt(x,z)`, `waterYAt(x,z)`, `deckInfo(lx,lz)`, `localToWorldXZ`, `worldToLocalXZ`, `update(dt, env)`, `nearestDock(maxDist)`, `dockedIsland()`; геттеры `forwardX/forwardZ/forwardBearing/speedKnots`.
+- Конструктор: `new Ship(scene, world, mats, renderer)`; `ship.ready` — Promise загрузки GLB (`GameBase.init` делает `await this.ship.ready`; при ошибке — `console.warn` и процедурная модель).
+- Поля: `object`, `x/z/yaw/speed/yawRate`, `steerInput`, `rudderAngle`, `sailTarget/sailAmount/sailEff/windFill`, `pitch/roll/heave`, `grounded`, `upgrades`, `hp/maxHp`, `model` (`refs`).
+- `model` (`refs`): `root`, `sails`, `furled`, `flags`, `lanternGlows`, `wheel`, `wheelCenter`, `upgradeVisuals`, `colliders`, `uTime`; расширения Dutch-визуала — `helm` (`{ deckY, camY, camZ, standY, standZ, wheelX, wheelZ, boardLz, exitLz }`), `deckProfile` (`{ minZ, maxZ, deckY, halfWidth(z) }`), `dutchSails`, `dutchRoot`, `dutchVisual`. Их читают `Ship.deckInfo/syncTransform`, `Player.boardShip/exitHelm/updateHelm/updateShipWalk`, `Interactions` (радиус штурвала).
+- Методы: `setPosition(x,z,yaw)`, `applyUpgrades(up, keepRatio)`, `damage(amount)`, `repairFull()`, `seabedAt(x,z)`, `waterYAt(x,z)`, `deckInfo(lx,lz)`, `localToWorldXZ`, `worldToLocalXZ`, `update(dt, env)`, `nearestDock(maxDist)`, `dockedIsland()`; геттеры `forwardX/forwardZ/forwardBearing/speedKnots`.
 
 ### Player
 - Поля: `mode`, `alive`, `hp/maxHp`, `rum/maxRum`, `pos`, `eyePos`, `forwardDir`, `yaw/pitch`, `invuln`, `onGround`, `currentIsland`, `lx/ly/lz`.
@@ -131,7 +134,7 @@ index.html ── /src/main.js (boot)
 - Новая механика: определить слой и владельца (см. `Docs/AGENT_WORKFLOW.md`), при необходимости добавить колбэк в `GameBase` (архитектор) и поле в `state` + `defaultState` (gameplay) с сохранением обратной совместимости `version: 1`.
 - Новый UI: разметка/стили — `ui-specialist` (`index.html`, `src/ui/**`, `src/styles/**`), данные — через `HudBridge`/`UI.openPanel(name, data)`.
 - Новый остров/босс: `ISLAND_DEFS` (`world-specialist`) + `Skeleton` конфиг (`character-specialist`) + при необходимости `Story.LORD_KEYS` (`gameplay-specialist`); контракт согласует архитектор.
-- Внешние ассеты: см. `Docs/ASSET_PIPELINE.md` (пока не подключены).
+- Внешние ассеты: см. `Docs/ASSET_PIPELINE.md` — подключён корабль Dutch Ship Medium (`assets/models/dutch_ship_medium_1k.glb`, `src/ship/DutchShip.js`), остальное процедурное; исходники `.blend` хранятся локально в `assets/models/dutch_ship_medium_1k.blend/` (в `.gitignore`).
 
 ## 9. Диаграмма зависимостей (верхний уровень)
 

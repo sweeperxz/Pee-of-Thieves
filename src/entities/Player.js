@@ -103,8 +103,9 @@ export class Player {
   }
 
   boardShip() {
+    const h = this.ship.model.helm;
     this.mode = 'ship';
-    this.lx = 0; this.lz = 6.95; this.ly = 3.05;
+    this.lx = 0; this.lz = h ? h.boardLz : 6.95; this.ly = h ? h.deckY : 3.05;
     this.lvx = 0; this.lvz = 0;
     this.yaw = 0; this.pitch = -0.04;
     this.jumpReq = false;
@@ -122,8 +123,9 @@ export class Player {
   }
 
   exitHelm() {
+    const h = this.ship.model.helm;
     this.mode = 'ship';
-    this.lx = 0; this.lz = 7.05; this.ly = 3.05;
+    this.lx = 0; this.lz = h ? h.exitLz : 7.05; this.ly = h ? h.deckY : 3.05;
     this.yaw = 0; this.pitch = -0.05;
   }
 
@@ -493,11 +495,8 @@ export class Player {
       this.lx = tx; this.lz = tz;
       this.ly = damp(this.ly, info.y, 16, dt);
     }
-    // colliders in local ship coords
-    const cols = ship.model.colliders.concat(this._mastCols || (this._mastCols = [
-      { x: 0, z: -0.6, r: 0.62 }, { x: 0, z: -6.4, r: 0.55 }, { x: 0, z: 8.6, r: 0.5 },
-      { x: 0, z: 4.55, r: 0.52 }, // binnacle
-    ]));
+    // colliders in local ship coords (the active ship visual supplies its own obstacles)
+    const cols = ship.model.colliders || [];
     for (const c of cols) {
       const dx = this.lx - c.x, dz = this.lz - c.z;
       const minD = c.r + 0.32;
@@ -551,11 +550,16 @@ export class Player {
   // -------------------------------------------------------------------------
   updateHelm(dt, input) {
     const ship = this.ship;
+    const h = ship.model.helm;
     ship.object.updateMatrixWorld();
-    // camera fixed behind the wheel
+    // camera fixed behind the wheel (positions come from the active ship visual layout)
     const moving = Math.abs(ship.yawRate) > 0.05 || Math.abs(ship.speed) > 0.5;
     const sway = Math.sin(performance.now() * 0.0012) * 0.012 + (moving ? Math.sin(performance.now() * 0.004) * 0.008 : 0);
-    const localPos = this._v.set(sway + ship.rudderAngle * 0.06, 3.05 + 1.76, 7.12);
+    const localPos = this._v.set(
+      (h ? h.camX : 0) + sway + ship.rudderAngle * 0.06,
+      h ? h.camY : 3.05 + 1.76,
+      h ? h.camZ : 7.12,
+    );
     // wheel bobbing with ship already applies via ship quaternion; add subtle roll of helmsman
     ship.object.localToWorld(localPos);
     this.camera.position.copy(localPos);
@@ -565,7 +569,7 @@ export class Player {
     this._q.setFromEuler(this._e.set(clamp(this.pitch + shP, -0.8, 0.65), this.yaw + shY, 0, 'YXZ'));
     this.camera.quaternion.copy(ship.object.quaternion).multiply(this._q);
     // position for enemy target: at the helm
-    this._v2.set(0, 3.05, 6.6);
+    this._v2.set(h ? h.wheelX : 0, h ? h.standY : 3.05, h ? h.standZ : 6.6);
     ship.object.localToWorld(this._v2);
     this.pos.copy(this._v2);
     this.bobAmp = damp(this.bobAmp, 0, 8, dt);

@@ -16,8 +16,8 @@
 | Graphify Skill + plugin | graphify 0.9.131 | ✅ установлены, работают | `.opencode/skills/graphify/`, `.opencode/plugins/graphify.js` |
 | Ponytail | 5.4.0 | ✅ подключён, активен (level `full`) | `opencode.jsonc` → `plugins` |
 | Context7 | remote MCP (Context7 4.9.14) | ✅ connected, отвечает | `opencode.jsonc` → `mcp.servers.context7` |
-| Blender | 4.5.9 LTS (portable) | ✅ установлен, add-on включён | `~/.local/opt/blender-4.5.9-linux-x64`, `~/.config/blender/4.5/scripts/addons/blender_mcp_addon` |
-| Blender MCP | ageless-blender-mcp 1.3.0 (29 tools) | ✅ connected, проверен на реальных операциях | `opencode.jsonc` → `mcp.servers.blender`, `scripts/blender-mcp-server.sh` |
+| Blender | 5.3.1 (portable, GUI) + официальный аддон «MCP» 1.0.3 | ✅ установлен, аддон включён, мост active | `~/Documents/blender-5.3.1-linux-x64/blender`, `~/.config/blender/5.3/extensions/user_default/mcp/` |
+| Blender MCP | официальный Blender Lab `blender-mcp` 1.0.3 (26 tools) | ✅ connected, проверен на реальных операциях в GUI Blender | `opencode.jsonc` → `mcp.servers.blender`, `scripts/blender-mcp-server.sh` (headless-фолбэк) |
 | Graphify (граф + MCP) | graphifyy 0.9.131 (13 MCP tools) | ✅ граф построен (657 узлов / 1711 рёбер / 21 сообщество), MCP connected | `opencode.jsonc` → `mcp.servers.graphify`, `graphify-out/` |
 | Playwright MCP | @playwright/mcp 0.0.88 (25 tools) | ✅ connected, открыл локальную игру | `opencode.jsonc` → `mcp.servers.playwright` |
 | Playwright Test | @playwright/test 1.66.0 | ✅ 3/3 e2e-теста (dev и preview) | `playwright.config.js`, `tests/e2e/smoke.spec.js` |
@@ -74,21 +74,18 @@
 - **Ограничения:** внешний сервис — формулировки запросов уходят в Context7 (без кода/секретов); анонимный доступ имеет лимиты частоты; при необходимости ключ задаётся через `headers: { "CONTEXT7_API_KEY": "{env:CONTEXT7_API_KEY}" }` и `oauth: false` (не хранить в репозитории). Локальный вариант `npx -y @upstash/context7-mcp` не используется.
 
 ### 3.4. Blender MCP
-- **Статус установки:** ✅ Blender установлен, add-on включён, MCP connected и функционально проверен.
-- **Blender:** 4.5.9 LTS (сборка 2026-04-21), скачан с `download.blender.org`, распакован в `~/.local/opt/blender-4.5.9-linux-x64`; симлинки `~/.local/opt/blender`, `~/.local/bin/blender`. Системный `python3` — 3.14.10 (Blender использует собственный Python).
-- **Совместимость:** Blender MCP 1.3.0 поддерживает Blender 4.2+, 4.5 LTS, 5.0+; проверено на 4.5.9.
-- **Add-on:** `~/.config/blender/4.5/scripts/addons/blender_mcp_addon/` (из `ageless-h/blender-mcp`, коммит `19bfd0f06bebc23a06a240ac9ae731081abec9f9`; `bl_info.version (1,2,0)` при сервере 1.3.0 — расхождение upstream, не мешает), включён и сохранён в user preferences (`bpy.ops.preferences.addon_enable` + `wm.save_userpref`). В GUI: панель «Blender MCP» (`Ctrl+Shift+M`) → Start Server.
-- **MCP-сервер:** `uv tool install --force "git+https://github.com/ageless-h/blender-mcp.git@19bfd0f06bebc23a06a240ac9ae731081abec9f9"` → `ageless-blender-mcp 1.3.0`, бинарник `~/.local/bin/blender-mcp` (на PyPI только 1.0.0, поэтому установлен закреплённый коммит GitHub).
-- **Путь конфигурации:** `opencode.jsonc` → `mcp.servers.blender`: `type: local`, `command: ["/home/max/.local/bin/blender-mcp"]`, `environment: { MCP_ADAPTER: "socket", MCP_SOCKET_HOST: "127.0.0.1", MCP_SOCKET_PORT: "9876" }`, `protocol: "legacy"` (сервер говорит по MCP 2024-11-05). Только локальный сокет `127.0.0.1:9876`.
-- **Запуск Blender-сервера:** GUI — Start Server в аддоне; headless — `scripts/blender-mcp-server.sh` (запускает `blender -b --python .../server/_launch.py`, ждёт `MCP_SOCKET_READY 127.0.0.1:9876`, лог `/tmp/opencode/blender-mcp-server.log`, pid `/tmp/opencode/blender-mcp.pid`). Проверено — скрипт поднимает сервер.
-- **Проверка (реальные операции, затем уборка):**
-  1. `blender_get_objects` → `Camera`, `Cube`, `Light`;
-  2. `blender_create_object` → `MCP_Test_Sphere` (MESH sphere, size 1.2, location [2, 0, 1]);
-  3. `blender_manage_material` create `MCP_Test_Red` (base_color [0.8,0.1,0.1,1], roughness 0.25, metallic 0.1) → assign к `MCP_Test_Sphere` → edit (base_color [0.1,0.35,0.85,1], roughness 0.15) → `success: true`;
-  4. `blender_get_object_data` (include summary, materials) → материал `MCP_Test_Red` в слоте 0; `blender_get_materials` → материал на месте;
-  5. `blender_modify_object {delete: true}` + `blender_manage_material {action: "delete"}` → сцена снова `Camera`, `Cube`, `Light`, материал удалён;
-  6. через OpenCode: `tools.blender.blender_get_objects({})` → тот же список (интеграция OpenCode ↔ blender MCP ↔ Blender работает).
-- **Ограничения:** без запущенного Blender (GUI или скрипт) инструменты `blender_*` возвращают ошибку соединения с сокетом; в headless-режиме нет GUI-вьюпорта (`blender_capture_viewport` может не работать — использовать `blender_render_scene` или GUI); после проверки headless-сервер остановлен (запускается по требованию); внешние/облачные адаптеры не используются.
+- **Статус установки:** ✅ Blender 5.3.1 + официальный аддон Blender Lab «MCP» 1.0.3 + официальный сервер `blender-mcp` 1.0.3; MCP connected, проверен на живой GUI-сцене. (Первичная схема ageless-blender-mcp 1.3.0 + headless Blender 4.5.9 заменена — см. ADR-014.)
+- **Blender:** 5.3.1, portable в `~/Documents/blender-5.3.1-linux-x64/blender` (скачан пользователем); старый 4.5.9 LTS остаётся в `~/.local/opt/blender-4.5.9-linux-x64` и не используется. Системный `python3` — 3.14.10 (Blender использует свой Python 3.13).
+- **Совместимость:** официальный аддон Blender Lab «MCP» 1.0.3 требует Blender **5.1+**.
+- **Add-on:** `~/Downloads/mcp-1.0.3.zip` (официальный Blender Lab) → установлен в `~/.config/blender/5.3/extensions/user_default/mcp/`; в Blender включены аддон и `Preferences → System → Allow Online Access`. Мост запускается в `Preferences → Add-ons → MCP → Start MCP Bridge Server` (Auto Start включён; нужен свободный `localhost:9876`).
+- **MCP-сервер:** `uv tool install --python 3.11 "git+https://projects.blender.org/lab/blender_mcp.git@2cea8d566dde07fbac28a61d698909d69724e853#subdirectory=mcp"` → `blender-mcp 1.0.3`, бинарник `~/.local/bin/blender-mcp`, 26 инструментов (`get_objects_summary`, `get_object_detail_summary`, `execute_blender_code`, `get_screenshot_of_window_as_image`, `render_viewport_to_path`, `*_for_cli`, `get_python_api_docs`/`search_api_docs`/`search_manual_docs` и др.).
+- **Путь конфигурации:** `opencode.jsonc` → `mcp.servers.blender`: `type: local`, `command: ["/home/max/.local/bin/blender-mcp"]`, `environment: { BLENDER_MCP_HOST: "localhost", BLENDER_MCP_PORT: "9876" }`, `protocol: "legacy"`. Только локальный сокет `localhost:9876`.
+- **Headless-фолбэк:** `scripts/blender-mcp-server.sh` запускает `blender -b --online-mode --command blender_mcp` (проверено на порту 9877) и проверяет, свободен ли порт 9876. Для GUI-работы не нужен.
+- **Проверка (живая GUI-сессия Blender 5.3.1, затем уборка):**
+  1. `get_blendfile_summary_path_info` → новый несохранённый файл; `get_objects_summary` → `Collection: Camera, Cube, Light`;
+  2. `execute_blender_code` → созданы `MCP_Test_GoldenSphere` (UV-сфера на кубе) и материал `MCP_Test_Gold` (metallic 0.9, roughness 0.2); объект появился в окне GUI Blender и Outliner — подтверждено `get_screenshot_of_window_as_image`;
+  3. `execute_blender_code` → объект и материал `MCP_Test_*` удалены, сцена снова `Cube`, `Light`, `Camera`.
+- **Ограничения:** официальный сервер выполняет Python-код в Blender без песочницы (предупреждение Blender Lab) — не запускать деструктивный код без подтверждения; в background-режиме (`--command blender_mcp`) не поддерживаются отложенные ответы; без запущенного моста инструменты возвращают ошибку соединения; два моста на порту 9876 одновременно невозможны (`[Errno 98] Address already in use`). Формат `execute_blender_code`: результат возвращается через переменную `result = {...}`.
 
 ### 3.5. Graphify — граф архитектуры
 - **Статус установки:** ✅ CLI + локальный MCP + skill + OpenCode-плагин; граф построен и проверен.
@@ -206,9 +203,9 @@
 | Скрипт Blender MCP (headless) | `scripts/blender-mcp-server.sh` |
 | Ассеты (структура) | `assets/README.md`, `assets/{blender,models,textures,anims}/` |
 | Граф архитектуры | `graphify-out/` (в `.gitignore`), `.graphifyignore` |
-| Blender | `~/.local/opt/blender-4.5.9-linux-x64`, симлинк `~/.local/bin/blender` |
-| Blender add-on | `~/.config/blender/4.5/scripts/addons/blender_mcp_addon/` |
-| uv / инструменты | `~/.local/bin/{uv,uvx,graphify,graphify-mcp,blender-mcp,ageless-blender-mcp,blender}` |
+| Blender | `~/Documents/blender-5.3.1-linux-x64/blender` (GUI 5.3.1); старый 4.5.9 — `~/.local/opt/blender-4.5.9-linux-x64` |
+| Blender add-on | `~/.config/blender/5.3/extensions/user_default/mcp/` (официальный Blender Lab «MCP» 1.0.3) |
+| uv / инструменты | `~/.local/bin/{uv,uvx,graphify,graphify-mcp,blender-mcp}` |
 | Кеш плагина Ponytail | `~/.cache/opencode/npm/@dietrichgebert/ponytail@5.4.0/...` |
 | Кеш Playwright MCP | `~/.npm/_npx/...` (запуск через npx), вывод — `/tmp/opencode/playwright-mcp/` |
 | Скриншоты проверок | `/tmp/opencode/*.png`, `/tmp/opencode/pw-e2e/`, `/tmp/opencode/playwright-mcp/` |
@@ -235,11 +232,11 @@ graphify query "How does GameBase update the ocean, sky and ship each frame?" --
 graphify path "Game" "Contracts"
 graphify callers waterHeight
 
-# Blender MCP (headless; для GUI просто Start Server в аддоне)
-./scripts/blender-mcp-server.sh
-opencode mcp list                       # blender connected
-# затем в сессии: blender_get_objects / blender_create_object / blender_manage_material
-kill "$(cat /tmp/opencode/blender-mcp.pid)"   # остановить headless-сервер
+# Blender MCP (GUI Blender 5.3.1: Add-ons → MCP → Start MCP Bridge Server; headless-фолбэк ниже)
+./scripts/blender-mcp-server.sh       # только если GUI Blender не запущен
+opencode mcp list                     # blender connected
+# затем в сессии: get_objects_summary / execute_blender_code / get_screenshot_of_window_as_image
+kill "$(cat /tmp/opencode/blender-mcp.pid)"   # остановить headless-фолбэк
 
 # Игра, сборка, тесты
 npm run dev                             # http://127.0.0.1:5173
@@ -259,7 +256,7 @@ GAME_URL=http://127.0.0.1:4173/ npm run test:e2e
 
 ## 7. Что осталось сделать вручную / опционально
 
-1. **Blender для работы агента:** перед задачами с 3D-моделями запустить сервер — либо `./scripts/blender-mcp-server.sh` (headless), либо открыть Blender и нажать Start Server в панели «Blender MCP» (`Ctrl+Shift+M`). Сейчас headless-сервер после проверок остановлен (порт 9876 свободен).
+1. **Blender для работы агента:** запустить Blender 5.3.1 — при включённом Auto Start мост `localhost:9876` поднимется сам (нужен `Allow Online Access`), либо нажать `Start MCP Bridge Server` в `Preferences → Add-ons → MCP`. Если GUI Blender не нужен — `./scripts/blender-mcp-server.sh` (headless-фолбэк на том же порту).
 2. **Context7:** ничего не требуется — работает анонимно. Для повышенных лимитов можно задать `CONTEXT7_API_KEY` в окружении и добавить заголовок в `opencode.jsonc` (не хранить ключ в файле).
 3. **Ponytail:** уже активен (level `full`); уровень переключается командами `/ponytail lite|full|ultra|off`.
 4. **Playwright MCP:** работает headless; для видимого браузера убрать `--headless` из `opencode.jsonc` (потребуется графическая сессия).
@@ -278,4 +275,4 @@ GAME_URL=http://127.0.0.1:4173/ npm run test:e2e
 - **MCP-серверы в Code Mode:** инструменты доступны через `execute` (`tools.context7.*`, `tools.graphify.*`, `tools.playwright.*`, `tools.blender.*`); при отключённом Code Mode имена могут отличаться.
 - **Тесты:** headless SwiftShader медленный; нет unit-тестов и pixel-diff; тесты зависят от `window.__game` и DOM-id.
 - **Безопасность:** Context7 — единственный внешний сетевой вызов (только формулировки запросов документации); код проекта наружу не отправлялся (Graphify — `--code-only` локально, Blender — локальный сокет, Playwright — локальный Chrome). Секреты не добавлялись.
-- **Фоновые процессы:** dev-сервер Vite на `127.0.0.1:5173` (PID 5177) был запущен до настройки и оставлен работать; preview-сервер (4173) и headless-Blender после проверок остановлены.
+- **Фоновые процессы:** dev-сервер Vite на `127.0.0.1:5173` (PID 5177) был запущен до настройки и оставлен работать; preview-сервер (4173) после проверок остановлен; GUI Blender 5.3.1 с MCP-мостом работает на `localhost:9876`.

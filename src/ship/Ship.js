@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { buildShipModel, sampleSection } from './ShipModel.js';
+import { loadDutchShipAsset, applyDutchShipVisual } from './DutchShip.js';
 import { waterHeight, waveDepthFactor } from '../world/WaterMath.js';
 import { getTextures } from '../world/textures.js';
 import {
@@ -114,10 +115,11 @@ class WakeRibbon {
 // Ship
 // ---------------------------------------------------------------------------
 export class Ship {
-  constructor(scene, world, mats) {
+  constructor(scene, world, mats, renderer) {
     this.scene = scene;
     this.world = world;
     this.mats = mats;
+    this.renderer = renderer;
     this.T = getTextures();
 
     this.object = new THREE.Group();
@@ -126,6 +128,7 @@ export class Ship {
     scene.add(this.object);
     this.model = buildShipModel(mats);
     this.object.add(this.model.root);
+    this.ready = this._loadDutchShip(mats);
 
     // Kinematics
     this.x = 0; this.z = 0; this.yaw = 0;
@@ -169,6 +172,25 @@ export class Ship {
   }
 
   // -------------------------------------------------------------------------
+  // Loads the Dutch ship GLB and swaps it in as the visible model. Falls back to the
+  // procedural ship if the asset is unavailable (see Docs/ASSET_PIPELINE.md).
+  async _loadDutchShip(mats) {
+    let timer = 0;
+    try {
+      const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error('timeout 15000 ms')), 15000);
+      });
+      const asset = await Promise.race([loadDutchShipAsset(), timeout]);
+      applyDutchShipVisual(this.model, mats, this.renderer, asset);
+      return true;
+    } catch (e) {
+      console.warn('[ship] Dutch ship model not loaded, using procedural ship:', e?.message || e);
+      return false;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   setPosition(x, z, yaw = 0) {
     this.x = x; this.z = z; this.yaw = yaw;
     this.speed = 0; this.yawRate = 0; this.steerInput = 0; this.rudderAngle = 0;
@@ -238,6 +260,12 @@ export class Ship {
 
   // Deck surface height for a local point (also used by Player). Returns null if outside walkable deck.
   deckInfo(lx, lz) {
+    const dp = this.model.deckProfile;
+    if (dp) {
+      if (lz > dp.maxZ || lz < dp.minZ) return null;
+      if (Math.abs(lx) > dp.halfWidth(lz)) return null;
+      return { y: dp.deckY, zone: 'main' };
+    }
     if (lz > 11.15 || lz < -9.05) return null;
     const sec = sampleSection(lz);
     const limit = sec.w - 0.78;
@@ -414,6 +442,8 @@ export class Ship {
       const roll = this.model.furled[i];
       if (roll) roll.visible = a < 0.2;
     }
+    // Dutch GLB: one static sails mesh — show it only while sails are raised.
+    if (this.model.dutchSails) this.model.dutchSails.visible = this.sailAmount > 0.035;
     // Flags & wheel
     this.model.uTime.value = time;
     const wa = env.windAngle;

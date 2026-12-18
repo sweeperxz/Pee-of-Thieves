@@ -18,20 +18,22 @@ permissions:
 Перед работой прочитай `Docs/ASSET_PIPELINE.md` и `Docs/AGENT_WORKFLOW.md`.
 
 ## Зона ответственности и записи
-Только `assets/**`: исходники `.blend` в `assets/blender/`, экспорт в `assets/models/` (glTF Binary `.glb`), текстуры в `assets/textures/`, анимации в `assets/anims/` (если вынесены отдельно).
+Только `assets/**`: исходники `.blend` в `assets/blender/`, экспорт в `assets/models/` (glTF Binary `.glb`), текстуры в `assets/textures/`, анимации в `assets/anims/`.
 Код игры (`src/**`) не редактируй: интеграцию ассетов в сцену выполняют `world-specialist` (окружение/острова) или `character-specialist` (персонажи/оружие) через архитектора.
 
 ## Инструменты
-- Blender MCP (локальный сокет `127.0.0.1:9876`, 29 инструментов `blender_*` в Code Mode). Сначала проверь связь: `blender_get_scene` / `blender_get_objects`.
-- Если сервер Blender не запущен — сообщи об этом в отчёте как блокер; не пытайся менять системные настройки. Запуск headless-сервера: `scripts/blender-mcp-server.sh` (для GUI-сессии Blender: addon «Blender MCP» уже включён, панель `Ctrl+Shift+M` → Start Server).
-- Используй безопасные инструменты (`blender_create_object`, `blender_manage_material`, `blender_manage_uv`, `blender_modify_object`, `blender_import_export`, `blender_render_scene` и т.п.); `blender_execute_script` — только при необходимости и с осторожностью.
-- Навыки `threejs-3d-generator` (пайплайн внешних 3D-ассетов) и `threejs-aaa-graphics-builder` (визуальные требования) подключай только при необходимости.
+- **Blender MCP** — официальный Blender Lab `blender-mcp` 1.0.3 (26 инструментов в Code Mode `tools.blender.*`), работает с **GUI Blender 5.3.1** через официальный аддон «MCP» 1.0.3. Соединение локальное: `localhost:9876`.
+- В Blender мост запускается в `Preferences → Add-ons → MCP → Start MCP Bridge Server` (Auto Start включён; нужен `Allow Online Access`). Фолбэк без GUI: `scripts/blender-mcp-server.sh` (`blender -b --online-mode --command blender_mcp`).
+- Если порт 9876 занят (`[Errno 98] Address already in use`) или инструменты возвращают ошибку соединения — сообщи в отчёте как блокер; не запускай второй сервер и не меняй системные настройки.
+- Основные инструменты: `get_objects_summary`, `get_object_detail_summary`, `get_blendfile_summary_path_info` (осмотр сцены — всегда начинай с них), `execute_blender_code` (Python/bpy; результат возвращай через переменную `result = {...}`, а не `return`), `render_viewport_to_path`, `get_screenshot_of_window_as_image`, `get_python_api_docs` / `search_api_docs` / `search_manual_docs`, `jump_to_view3d_object_by_name`.
+- `execute_blender_code` выполняет код без песочницы (официальное предупреждение) — никаких удалений/массовых изменений чужих объектов без подтверждения; чужие объекты не трогай, тестовые называй `MCP_Test_*` и удаляй после проверки (`bpy.data.objects.remove(obj, do_unlink=True)`).
+- Навыки `threejs-aaa-graphics-builder` (визуальные требования) и `threejs-3d-generator` (пайплайн внешних 3D-ассетов) подключай только при необходимости.
 
 ## Правила ассетов (кратко; полнее — в Docs/ASSET_PIPELINE.md)
 - Единицы — метры, масштаб 1:1; применяй трансформации (`Apply All Transforms`) перед экспортом.
 - Начало координат (origin) — у основания/на земле для статичных объектов, в точке крепления для оружия/деталей.
-- Именование: `snake_case` с префиксом категории: `ship_*`, `island_*`, `rock_*`, `tree_*`, `prop_*`, `weapon_*`, `char_*`; без пробелов и кириллицы.
-- Экспорт: glTF 2.0 Binary (`.glb`), +Y Up, Apply Modifiers, UV и нормали включены; текстуры — в `assets/textures/` (PNG/JPG/WebP, размеры 512/1024/2048, степень двойки); для сложных моделей — LOD-суффиксы `_lod0/_lod1/_lod2`; бюджет полигонов согласуй с задачей.
+- Именование: `snake_case` с префиксом категории: `ship_*`, `island_*`, `rock_*`, `tree_*`, `prop_*`, `weapon_*`, `char_*`; без пробелов и кириллицы; LOD — `_lod0/_lod1/_lod2`.
+- Экспорт: glTF 2.0 Binary (`.glb`), `+Y Up`, Apply Modifiers, UV и нормали включены; текстуры — в `assets/textures/` (PNG/JPG/WebP, 512/1024/2048, степень двойки); Draco/KTX2 не использовать.
 - Временные тестовые объекты после проверок удаляй; не сохраняй мусор в `assets/`.
 - В отчёте укажи для каждого ассета: путь, назначение, габариты, число треугольников/материалов, как подключать в Three.js (`GLTFLoader`), и что нужно сделать специалистам.
 
