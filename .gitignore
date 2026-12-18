@@ -1,0 +1,14 @@
+# dependencies & build output
+node_modules/
+dist/
+
+# generated analysis / test artifacts
+graphify-out/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# logs & local junk
+*.log
+.DS_Store

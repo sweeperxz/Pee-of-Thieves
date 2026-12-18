@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#07111c" />
+  <title>Проклятые моря: Пират и Швабра</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230b1928'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle'%3E%E2%98%A0%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Screen-space atmosphere overlays -->
+    <div id="vignette-hurt"></div>
+    <div id="vignette-low"></div>
+    <div id="underwater-tint"></div>
+    <div id="cinema-bars"><span></span><span></span></div>
+
+    <!-- ============================== HUD ============================== -->
+    <div id="hud" class="hidden">
+      <!-- Objective + contracts -->
+      <div id="hud-left">
+        <div id="hud-objective">
+          <div class="obj-icon" id="obj-icon">✦</div>
+          <div class="obj-body">
+            <div class="obj-stage" id="obj-stage">Пробуждение</div>
+            <div class="obj-title" id="obj-title">…</div>
+            <div class="obj-text" id="obj-text">…</div>
+            <div class="obj-dist" id="obj-dist"></div>
+          </div>
+        </div>
+        <div id="hud-contracts"></div>
+      </div>
+
+      <!-- Compass -->
+      <div id="compass-wrap">
+        <div class="compass-frame">
+          <canvas id="compass-canvas"></canvas>
+          <div class="compass-lubber"></div>
+        </div>
+        <div id="wind-chip">
+          <span class="wind-arrow" id="wind-arrow">➤</span>
+          <span id="wind-text">Ветер: СЗ · 3.0 м/с</span>
+        </div>
+      </div>
+
+      <!-- Top right -->
+      <div id="hud-right">
+        <div class="hud-chip gold-chip" title="Золото"><span class="coin-icon"></span><span id="hud-gold">0</span></div>
+        <div class="hud-chip clock-chip" title="Время суток"><span id="hud-clock-icon">☀</span><span id="hud-clock">12:00</span></div>
+        <div id="hud-keys" title="Ключи Мертвецов"></div>
+      </div>
+
+      <!-- Boss bar -->
+      <div id="boss-bar" class="hidden">
+        <div class="boss-top">
+          <span class="boss-title" id="boss-title">Владыка Костей</span>
+          <span class="boss-phase" id="boss-phase"></span>
+        </div>
+        <div class="boss-name" id="boss-name">Имя</div>
+        <div class="boss-track"><div class="boss-fill" id="boss-fill"></div><div class="boss-notch" style="left:33%"></div><div class="boss-notch" style="left:66%"></div></div>
+      </div>
+
+      <!-- Bottom left: vitals -->
+      <div id="hud-vitals">
+        <div class="vital-row">
+          <span class="vital-icon heart">❤</span>
+          <div class="hp-track"><div class="hp-fill" id="hp-fill"></div><span class="hp-num" id="hp-num">100</span></div>
+        </div>
+        <div class="vital-row rum-row">
+          <span class="vital-icon" title="Ром (Q)">⚗</span>
+          <div id="rum-icons"></div>
+          <span class="rum-key">Q</span>
+        </div>
+        <div id="ship-status">
+          <div class="ship-head"><span class="ship-glyph">⛵</span><span class="ship-label">«Морская Швабра»</span><span id="ship-hp-num">100 / 100</span></div>
+          <div class="ship-track"><div class="ship-fill" id="ship-hp-fill"></div></div>
+        </div>
+      </div>
+
+      <!-- Bottom right: weapons -->
+      <div id="hud-weapon">
+        <div class="weapon-info">
+          <div class="weapon-name" id="weapon-name">Сабля-швабра</div>
+          <div class="weapon-skin" id="weapon-skin">Походная швабра</div>
+          <div class="reload-track"><div class="reload-fill" id="reload-fill"></div></div>
+        </div>
+        <div id="weapon-slots">
+          <div class="wslot active" data-slot="0"><span class="wslot-key">1</span><span class="wslot-glyph">⚔</span></div>
+          <div class="wslot" data-slot="1"><span class="wslot-key">2</span><span class="wslot-glyph">➤</span></div>
+          <div class="wslot" data-slot="2"><span class="wslot-key">3</span><span class="wslot-glyph">✦</span></div>
+        </div>
+      </div>
+
+      <!-- Steering HUD -->
+      <div id="steer-hud" class="hidden">
+        <div class="steer-grid">
+          <div class="steer-cell">
+            <div class="steer-label">Паруса</div>
+            <div class="steer-bar"><div id="steer-sail-fill"></div></div>
+            <div class="steer-val" id="steer-sail-num">0%</div>
+          </div>
+          <div class="steer-cell speed-cell">
+            <div class="steer-label">Ход</div>
+            <div class="steer-big" id="steer-speed">0.0 <small>уз</small></div>
+          </div>
+          <div class="steer-cell">
+            <div class="steer-label">Ветер</div>
+            <div class="steer-big wind-eff" id="steer-wind">—</div>
+            <div class="steer-sub" id="steer-wind-sub">паруса не ловят ветер</div>
+          </div>
+        </div>
+        <div class="rudder-wrap">
+          <span class="rudder-side">◀ Лево</span>
+          <div class="rudder-track"><div class="rudder-center"></div><div class="rudder-dot" id="steer-rudder-marker"></div></div>
+          <span class="rudder-side">Право ▶</span>
+        </div>
+        <div class="steer-hints">
+          <span><kbd>W</kbd><kbd>S</kbd> паруса</span>
+          <span><kbd>A</kbd><kbd>D</kbd> руль</span>
+          <span><kbd>E</kbd> отпустить штурвал</span>
+        </div>
+      </div>
+
+      <div id="crosshair"><span class="ch-dot"></span><span class="ch-t ch-t"></span><span class="ch-b"></span><span class="ch-l"></span><span class="ch-r"></span></div>
+      <div id="hud-enemies" class="hidden"></div>
+    </div>
+
+    <!-- World markers & effects layers -->
+    <div id="markers"></div>
+    <div id="float-layer"></div>
+
+    <!-- Interaction hint -->
+    <div id="hint" class="hidden">
+      <span class="hint-key" id="hint-key">E</span>
+      <span class="hint-text" id="hint-text">Взаимодействовать</span>
+      <div class="hint-progress"><div class="hint-fill" id="hint-fill"></div></div>
+    </div>
+
+    <!-- Location banner -->
+    <div id="banner" class="hidden">
+      <div class="banner-ornion">✦ ✦ ✦</div>
+      <div class="banner-title" id="banner-title"></div>
+      <div class="banner-sub" id="banner-sub"></div>
+    </div>
+
+    <!-- Toasts -->
+    <div id="toasts"></div>
+
+    <!-- Dialogue -->
+    <div id="dialogue" class="hidden">
+      <div class="dlg-portrait"><div class="dlg-glow"></div><span>☠</span></div>
+      <div class="dlg-body">
+        <div class="dlg-speaker" id="dlg-speaker">Дух боцмана Билла</div>
+        <div class="dlg-text" id="dlg-text"></div>
+        <div class="dlg-foot">
+          <div class="dlg-dots" id="dlg-dots"></div>
+          <div class="dlg-next"><kbd>E</kbd> или клик — далее <span id="dlg-count"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Generic panel (menus inside game) -->
+    <div id="panel" class="hidden">
+      <div id="panel-card" role="dialog" aria-modal="true">
+        <div id="panel-head">
+          <div class="panel-head-left">
+            <div class="panel-icon" id="panel-icon">✦</div>
+            <div>
+              <div class="panel-kicker" id="panel-kicker"></div>
+              <h2 class="panel-title" id="panel-title"></h2>
+            </div>
+          </div>
+          <button class="panel-close" id="panel-close" title="Закрыть (Esc)">✕</button>
+        </div>
+        <div id="panel-body"></div>
+        <div id="panel-foot"></div>
+      </div>
+    </div>
+
+    <!-- ============================== SCREENS ============================== -->
+    <div id="screen-loading">
+      <div class="loading-inner">
+        <div class="loading-emblem"><span>☠</span></div>
+        <div class="loading-title">ПРОКЛЯТЫЕ МОРЯ</div>
+        <div class="loading-sub">Пират и Швабра</div>
+        <div class="loading-track"><div id="loading-bar-fill"></div></div>
+        <div id="loading-status">Поднимаем паруса…</div>
+      </div>
+    </div>
+
+    <div id="screen-menu" class="hidden">
+      <div class="menu-shade"></div>
+      <div class="menu-wrap">
+        <div class="menu-left">
+          <div class="menu-kicker">☠ &nbsp;ПИРАТСКАЯ САГА В ОТКРЫТОМ МОРЕ&nbsp; ☠</div>
+          <h1 class="menu-title">ПРОКЛЯТЫЕ<br/><span>МОРЯ</span></h1>
+          <div class="menu-subtitle">Пират и Швабра</div>
+          <div class="menu-rule"><span></span><i>⚓</i><span></span></div>
+          <p class="menu-blurb">Три Владыки Костей. Три ключа. Одна могила на Острове Черепа.<br/>Поднимите паруса «Морской Швабры» и верните долг Адмиралу Костяному Когтю.</p>
+          <nav class="menu-nav">
+            <button class="btn btn-primary btn-lg" id="btn-continue"><span class="btn-glyph">▶</span><span>Продолжить</span><small id="continue-info"></small></button>
+            <button class="btn btn-ghost btn-lg" id="btn-new"><span class="btn-glyph">✦</span><span>Новая игра</span></button>
+            <div class="menu-row">
+              <button class="btn btn-ghost" id="btn-settings"><span class="btn-glyph">⚙</span><span>Настройки</span></button>
+              <button class="btn btn-ghost" id="btn-controls"><span class="btn-glyph">⌨</span><span>Управление</span></button>
+              <button class="btn btn-ghost" id="btn-about"><span class="btn-glyph">✦</span><span>Об игре</span></button>
+            </div>
+          </nav>
+        </div>
+        <div class="menu-right">
+          <div class="menu-card">
+            <div class="menu-card-title">Сводка капитана</div>
+            <div id="menu-save-info" class="menu-save-info">Сохранений пока нет. Начните новое плавание!</div>
+          </div>
+          <div class="menu-foot">
+            <span>Проклятые моря · v1.0</span>
+            <span>Three.js · WebGL2</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="screen-prologue" class="hidden">
+      <div class="prologue-shade"></div>
+      <div class="prologue-inner">
+        <div class="prologue-kicker">ПРОЛОГ</div>
+        <div class="prologue-steps" id="prologue-dots"></div>
+        <h2 class="prologue-title" id="prologue-title"></h2>
+        <div class="prologue-text" id="prologue-text"></div>
+        <div class="prologue-actions">
+          <button class="btn btn-ghost" id="btn-prologue-skip">Пропустить</button>
+          <button class="btn btn-primary btn-lg" id="btn-prologue-next">Далее <span class="btn-glyph">➤</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div id="screen-dead" class="hidden">
+      <div class="dead-shade"></div>
+      <div class="dead-inner">
+        <div class="dead-skull">☠</div>
+        <h2 class="dead-title">Море забрало вас…</h2>
+        <p class="dead-text" id="dead-text">Но Дух боцмана Билла не отпустит капитана «Морской Швабры» так просто. Очнитесь у последнего форпоста — корабль уже ждёт.</p>
+        <div class="dead-stats" id="dead-stats"></div>
+        <button class="btn btn-primary btn-lg" id="btn-respawn">Очнуться <span class="btn-glyph">➤</span></button>
+      </div>
+    </div>
+
+    <div id="screen-ending" class="hidden">
+      <div class="ending-shade"></div>
+      <div class="ending-inner">
+        <div class="ending-kicker">ФИНАЛ</div>
+        <h2 class="ending-title">Проклятые моря свободны</h2>
+        <p class="ending-text">Адмирал Костяной Коготь повержен. Костяные Владыки умолкли, а над волнами снова поёт ветер. «Морская Швабра» отныне — легенда, а вы — капитан, которому подчиняются все ветра.</p>
+        <div class="ending-stats" id="ending-stats"></div>
+        <button class="btn btn-primary btn-lg" id="btn-ending-continue">Продолжить плавание <span class="btn-glyph">➤</span></button>
+      </div>
+    </div>
+
+    <!-- Fade transition -->
+    <div id="fade"></div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
