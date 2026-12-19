@@ -44,6 +44,11 @@ export class TextureManager {
       const tex = mat[slot];
       if (tex && tex.isTexture) this.applyToTexture(tex);
     }
+    // Custom shaders (terrain splat material) expose their samplers here.
+    const extra = mat.userData?.terrainTextures || mat.userData?.extraTextures;
+    if (Array.isArray(extra)) {
+      for (const tex of extra) if (tex && tex.isTexture) this.applyToTexture(tex);
+    }
   }
 
   applyToScene(scene) {

@@ -1,0 +1,79 @@
+{
+  "shots": [
+    {
+      "shot": "island_quiet_cove_aerial",
+      "webp": "assets/renders/island_quiet_cove_aerial.webp",
+      "bytes": 93306,
+      "seconds": 6.4,
+      "camera": "camera_aerial",
+      "sky": [
+        44.0,
+        55.0,
+        5.0,
+        0.06,
+        0.5,
+        0.35
+      ]
+    },
+    {
+      "shot": "island_quiet_cove_beach",
+      "webp": "assets/renders/island_quiet_cove_beach.webp",
+      "bytes": 94764,
+      "seconds": 5.7,
+      "camera": "camera_beach",
+      "sky": [
+        23.0,
+        28.0,
+        4.4,
+        0.04,
+        0.75,
+        0.45
+      ]
+    },
+    {
+      "shot": "island_quiet_cove_cliff",
+      "webp": "assets/renders/island_quiet_cove_cliff.webp",
+      "bytes": 103242,
+      "seconds": 5.8,
+      "camera": "camera_cliff",
+      "sky": [
+        40.0,
+        50.0,
+        5.2,
+        0.06,
+        0.5,
+        0.25
+      ]
+    },
+    {
+      "shot": "island_quiet_cove_grass",
+      "webp": "assets/renders/island_quiet_cove_grass.webp",
+      "bytes": 137102,
+      "seconds": 6.6,
+      "camera": "camera_grass",
+      "sky": [
+        34.0,
+        42.0,
+        5.0,
+        0.06,
+        0.55,
+        0.35
+      ]
+    },
+    {
+      "shot": "island_black_sand_aerial",
+      "webp": "assets/renders/island_black_sand_aerial.webp",
+      "bytes": 88034,
+      "seconds": 6.7,
+      "camera": "camera_aerial",
+      "sky": [
+        44.0,
+        55.0,
+        5.0,
+        0.06,
+        0.5,
+        0.35
+      ]
+    }
+  ]
+}

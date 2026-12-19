@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { clamp, raySphere } from '../core/utils.js';
+import { CannonSystem } from './CannonSystem.js';
 
 // Ray vs world terrain & water. Returns { t, water } or null.
 function worldRay(origin, dir, maxT, world, ship) {
@@ -28,6 +29,7 @@ export class CombatSystem {
     this.game = game;
     this.enemies = [];       // active Skeleton instances (managed by SkeletonManager)
     this.projectiles = [];
+    this.cannons = new CannonSystem(game);
   }
 
   addEnemy(e) { this.enemies.push(e); }
@@ -116,5 +118,6 @@ export class CombatSystem {
       p.update(dt, player);
       if (p.dead) this.projectiles.splice(i, 1);
     }
+    this.cannons.update(dt);
   }
 }

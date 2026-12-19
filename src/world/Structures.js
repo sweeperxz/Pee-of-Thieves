@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TAU, lerp, clamp, mulberry32, dirFromBearing } from '../core/utils.js';
 import { getTextures, canvasTexture } from './textures.js';
+import { makeBillboard } from './Billboard.js';
 
 // Small merged-geometry builder: accumulates geometries per material
 export class Builder {
@@ -76,10 +77,7 @@ function signTexture(text, sub = '') {
 }
 
 function makeGlowSprite(tex, color, scale, opacity = 0.85) {
-  const mat = new THREE.SpriteMaterial({ map: tex, color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
-  const s = new THREE.Sprite(mat);
-  s.scale.setScalar(scale);
-  return s;
+  return makeBillboard(tex, { color, opacity, scale });
 }
 
 // ---------------------------------------------------------------------------
@@ -139,12 +137,14 @@ export function buildDock(island, mats, heightAt) {
     b.cyl('trimWood', 0.11, 0.14, 3.5, 7, t, deckTop + 1.75, -s);
     b.box('trimWood', 0.7, 0.1, 0.1, t - 0.28, deckTop + 3.45, -s);
   }
-  // crates & barrels on the pier near shore
-  b.box('crate', 0.9, 0.9, 0.9, -1.35, deckTop + 0.45, 3.6, 0, 0.2, 0);
-  b.box('crate', 0.65, 0.65, 0.65, -1.2, deckTop + 1.22, 3.5, 0, -0.15, 0);
-  b.cyl('wood', 0.42, 0.36, 0.95, 10, 1.4, deckTop + 0.47, 4.8);
-  b.cyl('darkMetal', 0.44, 0.44, 0.06, 10, 1.4, deckTop + 0.78, 4.8);
-  b.cyl('darkMetal', 0.44, 0.44, 0.06, 10, 1.4, deckTop + 0.18, 4.8);
+  // crates & barrels on the pier near shore (outposts get Blender props via OutpostKit instead)
+  if (!island.outpost) {
+    b.box('crate', 0.9, 0.9, 0.9, -1.35, deckTop + 0.45, 3.6, 0, 0.2, 0);
+    b.box('crate', 0.65, 0.65, 0.65, -1.2, deckTop + 1.22, 3.5, 0, -0.15, 0);
+    b.cyl('wood', 0.42, 0.36, 0.95, 10, 1.4, deckTop + 0.47, 4.8);
+    b.cyl('darkMetal', 0.44, 0.44, 0.06, 10, 1.4, deckTop + 0.78, 4.8);
+    b.cyl('darkMetal', 0.44, 0.44, 0.06, 10, 1.4, deckTop + 0.18, 4.8);
+  }
   b.build(group, true, true);
 
   // lantern glow

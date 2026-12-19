@@ -103,7 +103,10 @@ function finishDig(game, isl, ds, digIdx) {
   game.saveGame();
 }
 
-const STATION_LABELS = { board: 'Доска контрактов', armory: 'Оружейная', shipwright: 'Верфь' };
+const STATION_LABELS = {
+  board: 'Доска контрактов', armory: 'Оружейная', shipwright: 'Верфь',
+  vanity: 'Гардероб', barrel: 'Бочка',
+};
 
 // ---------------------------------------------------------------------------
 // Per-frame interaction resolution (called only during active gameplay)
@@ -150,6 +153,30 @@ function run(game, dt) {
         return null;
       }
       return { text: 'Встать за штурвал', key: 'E' };
+    }
+    // Deck cannons sit between the helm stations and the bow; wheel/capstan keep priority.
+    const cannons = ship.model.cannons || [];
+    let cannon = null, bestCannonD = Infinity;
+    for (const c of cannons) {
+      if (!c) continue;
+      const dx = Math.abs(p.lx - c.lx), dz = Math.abs(p.lz - c.lz);
+      if (dx > 1.25 || dz > 1.35) continue;
+      const d = Math.hypot(dx, dz);
+      if (d < bestCannonD) { bestCannonD = d; cannon = c; }
+    }
+    if (cannon) {
+      const cooling = (cannon.cooldown || 0) > 0.05;
+      if (game._ePressed) {
+        game._ePressed = false;
+        if (cooling) {
+          game.audio?.play('empty');
+          return null;
+        }
+        const fired = game.combat?.cannons?.fire(cannon);
+        if (!fired) game.audio?.play('empty');
+        return null;
+      }
+      return { text: cooling ? 'Пушка перезаряжается…' : 'Выстрелить из пушки', key: 'E' };
     }
     const docked = ship.dockedIsland();
     if (docked) {
@@ -250,6 +277,12 @@ function run(game, dt) {
         ui.openPanel('armory', { island: it.island });
       } else if (it.type === 'shipwright') {
         ui.openPanel('shipwright', { island: it.island });
+      } else if (it.type === 'vanity') {
+        game.unlockPointer?.();
+        ui.openPanel('vanity', { island: it.island });
+      } else if (it.type === 'barrel') {
+        game.unlockPointer?.();
+        ui.openPanel('barrel', { island: it.island });
       }
       return null;
     }

@@ -93,6 +93,75 @@ export const BIOME_COLORS = {
 
 export const HOSTILE_ISLAND_IDS = ISLAND_DEFS.filter(d => !d.outpost).map(d => d.id);
 
+// Terrain character per biome. All features live in rawHeight so CPU heightAt
+// and a future Blender mesh built from the same formula stay in sync.
+const TERRAIN_CFG = {
+  black_sand: { dune: 0.22, cliff: 0.24, band: 0.17, ridge: 0.55, gully: 0.65, shoreRock: 0.10, rough: 0.95, asym: 0.16, peaks: 2 },
+  lush:       { dune: 0.24, cliff: 0.24, band: 0.18, ridge: 0.55, gully: 0.85, shoreRock: 0.10, rough: 1.00, asym: 0.17, peaks: 2 },
+  swamp:      { dune: 0.16, cliff: 0.30, band: 0.19, ridge: 0.60, gully: 0.95, shoreRock: 0.04, rough: 1.00, asym: 0.19, peaks: 2 },
+  volcanic:   { dune: 0.14, cliff: 0.62, band: 0.12, ridge: 0.95, gully: 0.80, shoreRock: 0.95, rough: 1.35, asym: 0.20, peaks: 3 },
+  cursed:     { dune: 0.18, cliff: 0.38, band: 0.17, ridge: 0.70, gully: 0.88, shoreRock: 0.28, rough: 1.05, asym: 0.18, peaks: 3 },
+  skull:      { dune: 0.16, cliff: 0.70, band: 0.14, ridge: 0.95, gully: 0.78, shoreRock: 0.95, rough: 1.18, asym: 0.16, peaks: 4 },
+  rocky:      { dune: 0.16, cliff: 0.68, band: 0.16, ridge: 0.92, gully: 0.75, shoreRock: 1.00, rough: 1.08, asym: 0.20, peaks: 3 },
+  frost:      { dune: 0.15, cliff: 0.76, band: 0.14, ridge: 1.00, gully: 0.72, shoreRock: 0.95, rough: 1.12, asym: 0.16, peaks: 4 },
+};
+
+function makeTerrainCfg(isl) {
+  const seed = isl.seed;
+  const base = TERRAIN_CFG[isl.biome] || TERRAIN_CFG.lush;
+  const soft = isl.outpost;
+  const cfg = {
+    dune: base.dune,
+    cliff: base.cliff * (soft ? 0.55 : 1),
+    band: base.band,
+    ridge: base.ridge * (soft ? 0.6 : 1),
+    gully: base.gully * (soft ? 0.75 : 1),
+    shoreRock: base.shoreRock * (soft ? 0.35 : 1),
+    rough: base.rough * (soft ? 0.85 : 1),
+    asym: base.asym * (soft ? 0.6 : 1),
+    peaks: [],
+  };
+  const addPeak = (ang, rad, sigR, sigT, amp) => {
+    cfg.peaks.push({
+      x: Math.sin(ang) * rad, z: -Math.cos(ang) * rad,
+      sr: Math.sin(ang), cr: Math.cos(ang),
+      ir2: 1 / (sigR * sigR), it2: 1 / (sigT * sigT), amp,
+    });
+  };
+  const h = (i, k) => hash2(seed + i * 17, i + 1, k);
+  const biome = isl.biome;
+  if (isl.volcano) {
+    // uneven crater rim peaks
+    for (let i = 0; i < 3; i++) {
+      const a = isl.dockAngle + Math.PI + (i - 1) * 1.55 + (h(i, 1) - 0.5) * 0.5;
+      addPeak(a, 0.26 + (h(i, 2) - 0.5) * 0.05, 0.11, 0.09, 0.12 + h(i, 3) * 0.06);
+    }
+  } else if (isl.tomb) {
+    // ribs around the central hollow
+    for (let i = 0; i < 4; i++) {
+      const a = isl.dockAngle + Math.PI * 0.5 + i * (TAU / 4) + (h(i, 1) - 0.5) * 0.35;
+      addPeak(a, 0.34 + h(i, 2) * 0.08, 0.17, 0.07, 0.16 + h(i, 3) * 0.05);
+    }
+  } else if (biome === 'frost') {
+    // jagged ice teeth
+    for (let i = 0; i < 4; i++) {
+      const a = isl.dockAngle + 0.8 + i * (TAU / 4) + (h(i, 1) - 0.5) * 0.5;
+      addPeak(a, 0.26 + h(i, 2) * 0.2, 0.14, 0.055 + h(i, 3) * 0.03, 0.2 + h(i, 3) * 0.1);
+    }
+  } else {
+    const count = soft ? 2 : base.peaks;
+    const sigScale = soft ? 1.35 : 1;
+    for (let i = 0; i < count; i++) {
+      const spread = count === 1 ? 0 : (i / (count - 1) - 0.5) * 2.1;
+      const a = isl.dockAngle + Math.PI + spread + (h(i, 1) - 0.5) * 0.5;
+      const rad = soft ? 0.28 + h(i, 2) * 0.12 : 0.28 + h(i, 2) * 0.2;
+      const amp = soft ? 0.10 + h(i, 3) * 0.06 : 0.22 + h(i, 3) * 0.12;
+      addPeak(a, rad, (0.16 + h(i, 4) * 0.06) * sigScale, (0.11 + h(i, 4) * 0.05) * sigScale, amp);
+    }
+  }
+  return cfg;
+}
+
 function rawHeight(isl, wx, wz) {
   const dx = wx - isl.cx, dz = wz - isl.cz;
   const dist = Math.hypot(dx, dz);
@@ -100,39 +169,102 @@ function rawHeight(isl, wx, wz) {
   if (d > 1.5) return -24.5;
   const ang = Math.atan2(dx, -dz);
   const seed = isl.seed;
-  // irregular shoreline
+  const cfg = isl._tcfg || (isl._tcfg = makeTerrainCfg(isl));
+  // irregular shoreline with asymmetric lobes
   const wn = snoise2D(Math.cos(ang) * 1.35 + seed * 0.17, Math.sin(ang) * 1.35 - seed * 0.11, seed + 5);
   const bay = isl.bay ? -isl.bay.amp * Math.exp(-Math.pow((ang - isl.bay.angle) / 0.33, 2)) : 0;
-  const dEff = d * (1 + 0.19 * wn + 0.055 * Math.sin(ang * 3 + seed) + 0.03 * Math.sin(ang * 5 - seed * 2)) + bay * d * 0.7;
+  const lobes = 0.045 * Math.sin(ang * 2 + seed * 1.7) + 0.055 * Math.sin(ang * 3 + seed) + 0.03 * Math.sin(ang * 5 - seed * 2);
+  const shoreF = Math.max(0.25, 1 + 0.17 * wn + lobes + 0.7 * bay);
+  const dEff = d * shoreF;
   if (dEff >= 1.0) {
-    if (dEff > 1.5) return -24.5;
-    const t = (dEff - 1.0) / 0.5;
-    return 0.0 - 0.03 - 24.5 * smoothstep(0.0, 1.0, t) + 0.25 * Math.sin(dEff * 22 + seed) * smoothstep(0, 0.2, t);
+    // underwater slope completes by d = 1.5R, matching the heightAt contract
+    const dShore = 1 / shoreF;
+    const u = clamp((d - dShore) / Math.max(0.04, 1.5 - dShore), 0, 1);
+    return -0.03 - 24.5 * smoothstep(0.0, 1.0, u) + 0.25 * Math.sin(dEff * 22 + seed) * smoothstep(0, 0.2, u) * (1 - u);
   }
   const inland = 1 - dEff; // 0 at shoreline, 1 center
+  const ux = dx / isl.R, uz = dz / isl.R;
+  // fade angular terms at the centre so the terrain stays smooth there
+  const da = Math.atan2(Math.sin(ang - isl.dockAngle), Math.cos(ang - isl.dockAngle));
+  const dockCalm = lerp(smoothstep(0.22, 0.55, Math.abs(da)), 1, smoothstep(0.36, 0.16, d));
+
   // gentle beach shelf then rising interior
   let h = 0.03 + 1.45 * smoothstep(0.0, 0.085, inland) + 0.55 * smoothstep(0.06, 0.2, inland);
-  const n = fbm2D(dx / isl.R * 3.1 + seed * 0.37, dz / isl.R * 3.1 - seed * 0.23, seed, 4);
-  const n2 = fbm2D(dx / isl.R * 7.0 - seed * 0.1, dz / isl.R * 7.0 + seed * 0.4, seed + 19, 3);
-  const dome = Math.pow(smoothstep(0.09, 0.9, inland), isl.biome === 'volcanic' ? 1.05 : 1.32);
-  const peak = isl.peak;
-  let mountain = peak * dome * (0.72 + 0.42 * n);
-  // ridged feel for high peaks
-  if (isl.biome === 'volcanic' || isl.biome === 'skull' || isl.biome === 'rocky') {
-    mountain += peak * 0.16 * smoothstep(0.25, 0.95, inland) * Math.abs(n2 - 0.5) * 2.0;
+
+  // beach dunes (kept out of the waterline crossing so rShore stays stable)
+  const duneBand = smoothstep(0.02, 0.055, inland) * smoothstep(0.16, 0.075, inland);
+  if (duneBand > 0.001) {
+    const dn = fbm2D(ux * 13 + seed * 0.9, uz * 13 - seed * 1.1, seed + 31, 2);
+    h += (dn - 0.5) * 2 * cfg.dune * duneBand;
   }
+
+  const n = fbm2D(ux * 3.1 + seed * 0.37, uz * 3.1 - seed * 0.23, seed, 4);
+  const n2 = fbm2D(ux * 7.0 - seed * 0.1, uz * 7.0 + seed * 0.4, seed + 19, 3);
+  const peak = isl.peak;
+  const interiorMask = smoothstep(0.03, 0.3, inland);
+
+  // asymmetric massif: lobes by azimuth + off-centre secondary summits
+  const dome = Math.pow(smoothstep(0.09, 0.9, inland), isl.volcano ? 1.05 : 1.32);
+  const asym = 1 + cfg.asym * smoothstep(0.0, 0.35, d) * (0.62 * Math.sin(ang * 2 + seed * 1.7) + 0.38 * Math.sin(ang * 3 - seed * 0.9));
+  let m = peak * dome * (0.58 + 0.40 * n) * asym;
+  for (let i = 0; i < cfg.peaks.length; i++) {
+    const pk = cfg.peaks[i];
+    const px = ux - pk.x, pz = uz - pk.z;
+    const along = px * pk.sr - pz * pk.cr;
+    const across = px * pk.cr + pz * pk.sr;
+    m += peak * pk.amp * Math.exp(-(along * along * pk.ir2 + across * across * pk.it2));
+  }
+  // winding crest lines
+  const ridgeNet = 1 - Math.abs(2 * n2 - 1);
+  m += peak * cfg.ridge * 0.2 * ridgeNet * ridgeNet * smoothstep(0.2, 0.85, inland);
+
+  // cliff bands / terraces on the upland massif
+  const cliffMask = smoothstep(0.16, 0.44, inland) * cfg.cliff;
+  if (cliffMask > 0.001) {
+    const band = Math.max(1.1, peak * cfg.band);
+    const q = m / band;
+    const qi = Math.floor(q);
+    const frac = q - qi;
+    const stepped = (qi + smoothstep(0.3, 0.7, frac)) * band;
+    m = lerp(m, stepped, cliffMask);
+  }
+
   // crater for volcano / hollow for skull
   if (isl.volcano) {
     const crater = smoothstep(0.23, 0.06, dEff);
-    mountain -= peak * 0.34 * crater * (0.75 + 0.25 * n2);
+    m -= peak * 0.34 * crater * (0.75 + 0.25 * n2);
     // raised rim
-    mountain += peak * 0.10 * Math.exp(-Math.pow((dEff - 0.25) / 0.055, 2));
+    m += peak * 0.10 * Math.exp(-Math.pow((dEff - 0.25) / 0.055, 2));
   }
   if (isl.tomb) {
-    mountain -= 5.5 * smoothstep(0.2, 0.04, dEff);
+    m -= 5.5 * smoothstep(0.2, 0.04, dEff);
   }
-  const interiorMask = smoothstep(0.03, 0.3, inland);
-  h += mountain * interiorMask + (n2 - 0.5) * 1.8 * smoothstep(0.08, 0.45, inland) * (isl.biome === 'volcanic' ? 1.6 : 1.0);
+
+  const harbor = 0.35 + 0.65 * dockCalm;
+  h += m * interiorMask * harbor + (n2 - 0.5) * 1.8 * cfg.rough * smoothstep(0.08, 0.45, inland);
+
+  // erosion gullies & shallow valleys
+  const gullyMask = smoothstep(0.18, 0.46, inland) * (0.35 + 0.65 * dockCalm);
+  if (gullyMask > 0.001) {
+    const ng = fbm2D(ux * 4.4 + seed * 0.61, uz * 4.4 - seed * 0.43, seed + 47, 3);
+    const ridgeLine = 1 - Math.abs(2 * ng - 1);
+    const gully = ridgeLine * ridgeLine;
+    const broad = Math.max(0, 0.5 - ng) * 1.6;
+    const depth = Math.min(2.6, (0.55 + peak * 0.045) * cfg.gully);
+    h -= (0.68 * gully + 0.32 * broad) * depth * gullyMask;
+  }
+
+  // rocky outcrops / boulder ridges along the shore
+  if (cfg.shoreRock > 0.01) {
+    const rockBand = smoothstep(0.035, 0.085, inland) * smoothstep(0.26, 0.13, inland);
+    if (rockBand > 0.001) {
+      const rn = fbm2D(ux * 9.0 + seed * 0.83, uz * 9.0 - seed * 0.77, seed + 73, 2);
+      const rockNet = 1 - Math.abs(2 * rn - 1);
+      const rock = smoothstep(0.55, 0.9, rockNet);
+      const amp = Math.min(2.8, 0.9 + peak * 0.045) * cfg.shoreRock;
+      h += rock * amp * rockBand * dockCalm;
+    }
+  }
   return h;
 }
 
@@ -145,6 +277,7 @@ function makeIsland(def) {
     digSpots: [],
     waveCount: 0,
   };
+  Object.defineProperty(isl, '_tcfg', { value: makeTerrainCfg(isl), writable: true });
   const out = dirFromBearing(isl.dockAngle);
   const right = dirFromBearing(isl.dockAngle + Math.PI / 2);
   isl.out = out;

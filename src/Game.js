@@ -2,7 +2,7 @@ import { GameBase } from './core/GameBase.js';
 import { clamp } from './core/utils.js';
 import { WEAPONS } from './entities/Weapons.js';
 import {
-  defaultState, loadState, clearSave,
+  defaultState, loadState, clearSave, sanitizeVanity, isValidVanity, VANITY_DEFAULT,
 } from './gameplay/Save.js';
 import { LORD_KEYS, STAGE_TITLES } from './gameplay/Story.js';
 import { UPGRADE_BY_ID, upgradeCost, repairCost } from './gameplay/Upgrades.js';
@@ -21,9 +21,13 @@ export class Game extends GameBase {
   // =========================================================================
   _bindState(state) {
     super._bindState(state);
-    if (this.player && this.ship) {
+    if (this.state) this.state.vanity = sanitizeVanity(this.state.vanity);
+    if (this.player) {
       this.player.mode = 'foot';
       this.player.helmStation = 'wheel';
+      this.player.curse = 0;
+    }
+    if (this.ship) {
       this.ship.capstanHold = false;
       this.ship.anchorMoving = false;
       this.ship.setAnchorT(this.state?.ship?.anchorT ?? 0, true);
@@ -34,7 +38,37 @@ export class Game extends GameBase {
     super.syncState();
     if (this.state && this.state.ship && this.ship) {
       this.state.ship.anchorT = clamp(this.ship.anchorT, 0, 1);
+      this.state.vanity = sanitizeVanity(this.state.vanity);
     }
+  }
+
+  _clearCombat() {
+    super._clearCombat();
+    this.combat?.cannons?.clear();
+  }
+
+  onSkeletonKilled(skel, opts) {
+    super.onSkeletonKilled(skel, opts);
+    if (skel?.isBoss) {
+      const isl = this.world?.getIslandById?.(skel.homeIsland);
+      this.ui?.showDefeat?.(isl?.boss?.name || skel.name || 'Капитан');
+    }
+  }
+
+  // =========================================================================
+  // Vanity Chest wardrobe (persisted in state.vanity)
+  // =========================================================================
+  getVanity() {
+    return this.state?.vanity ? { ...this.state.vanity } : { ...VANITY_DEFAULT };
+  }
+
+  setVanity(category, itemId) {
+    if (!this.state || !isValidVanity(category, itemId)) return false;
+    if (!this.state.vanity) this.state.vanity = { ...VANITY_DEFAULT };
+    if (this.state.vanity[category] === itemId) return true;
+    this.state.vanity[category] = itemId;
+    this.saveGame();
+    return true;
   }
 
   // =========================================================================
@@ -81,6 +115,7 @@ export class Game extends GameBase {
     this.ui.hidePrologue();
     this.ui.hideDead();
     this.ui.hideEnding();
+    this.ui.hideDefeat?.();
 
     this._bindState(loaded);
     const p = this.player, ship = this.ship;
@@ -107,6 +142,7 @@ export class Game extends GameBase {
     p.invuln = 1.6;
     p.vx = p.vy = p.vz = 0;
     p.hurtFlash = 0;
+    p.curse = 0;
 
     this._prologueActive = false;
     this._panelPaused = false;
@@ -151,6 +187,7 @@ export class Game extends GameBase {
     this.ui.hideBanner();
     this.ui.hideDead();
     this.ui.hideEnding();
+    this.ui.hideDefeat?.();
     clearSave();
 
     this._bindState(defaultState());
@@ -266,6 +303,7 @@ export class Game extends GameBase {
     this.ui.hideDialogue();
     this.ui.hideDead();
     this.ui.hideEnding();
+    this.ui.hideDefeat?.();
     this.ui.hidePrologue();
     this.ui.clearMarkers();
     this.ui.hideHint();
@@ -303,6 +341,7 @@ export class Game extends GameBase {
     p.reviveAt(isl);
     p.invuln = 2.2;
     p.hurtFlash = 0;
+    p.curse = 0;
     this._deathPending = false;
     this._deathTimer = 0;
     this._endingTimer = 0;

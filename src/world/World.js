@@ -1,6 +1,11 @@
 import * as THREE from 'three';
 import { createIslands, pointOnDock, biomeColorSet } from './islands.js';
 import { Ocean } from './Ocean.js';
+import { waterHeight } from './WaterMath.js';
+import { installOutpostKit, outpostHutLayout } from './OutpostKit.js';
+import {
+  loadIslandAssets, createAssetStats, updateTerrainLodLevel, updateIslandPropLOD, instantiateProp,
+} from './IslandAssets.js';
 import {
   createFoliage, sharedPalmTemplates, sharedBroadleafTemplates, sharedPineTemplates, sharedDeadTreeGeo, sharedRockGeos,
 } from './EnvironmentProps.js';
@@ -64,6 +69,47 @@ export class World {
     this.buildBeacon();
     this.buildLightPool();
     this.buildMarkers();
+
+    // Blender terrain/props load asynchronously; procedural world stays playable
+    // until (and if) the assets arrive.
+    this._terrainAssetTextures = [];
+    this.underwater = false;
+    this._underwaterBlend = 0;
+    this._underwaterFogColor = new THREE.Color('#0a7486');
+    this._underwaterSkyColor = new THREE.Color('#0b6f80');
+    this._underwaterFogDensity = 0.052;
+    this._baseFogColor = new THREE.Color(0.4, 0.6, 0.8);
+    this._baseFogDensity = 0.0004;
+    this._lastTime = 0;
+    this._skyDome = null;
+    this._sceneRefsFound = false;
+    this.propAssets = {};
+    this.propMaterials = null;
+    this.assetStats = createAssetStats();
+    this.assetsReady = loadIslandAssets(this).then((stats) => {
+      try {
+        installOutpostKit(this);
+      } catch (err) {
+        console.warn('[OutpostKit] install failed', err?.message || err);
+      }
+      return stats;
+    }).catch((err) => {
+      this.assetStats.errors++;
+      this.assetStats.ready = true;
+      console.warn('[World] island assets load failed', err?.message || err);
+      return this.assetStats;
+    });
+
+    // Renderer-driven underwater check: Three updates LOD objects before drawing,
+    // so manual camera moves (QA screenshots, debug) still trigger underwater visuals.
+    const uwCtl = new THREE.LOD();
+    uwCtl.levels.length = 0;
+    uwCtl.autoUpdate = true;
+    uwCtl.name = 'underwater_ctl';
+    uwCtl.update = (camera) => { this._updateUnderwater(0.1, this._lastTime, camera); };
+    uwCtl.raycast = () => {};
+    this.scene.add(uwCtl);
+    this._underwaterCtl = uwCtl;
   }
 
   // -------------------------------------------------------------------------
@@ -121,6 +167,7 @@ export class World {
       const terrain = this.buildTerrain(isl);
       group.add(terrain);
       isl.terrain = terrain;
+      isl.terrainSource = 'procedural';
 
       // Dock
       isl.dock = buildDock(isl, this.mats, isl.heightAt);
@@ -175,24 +222,25 @@ export class World {
         this.lanternSources.push({ pos: lh.userData.lightPos.clone(), color: 0xffd28a, power: 60, range: 46, nightOnly: true });
       }
 
-      // Outpost huts & decorations
+      // Outpost huts & decorations (procedural fallback until Blender kit loads)
       if (isl.outpost) {
         const hub = isl.plaza, out = isl.out, right = isl.right;
-        const hutDefs = isl.id === 'black_sand'
-          ? [{ dx: -right.x * 13.5 - out.x * 2.5, dz: -right.z * 13.5 - out.z * 2.5, rot: 1.2, v: 0 }]
-          : [{ dx: right.x * 13.5 - out.x * 3, dz: right.z * 13.5 - out.z * 3, rot: -1.362, v: 1 }, { dx: -right.x * 14 - out.x * 2, dz: -right.z * 14 - out.z * 2, rot: 1.36, v: 0 }];
-        for (const hd of hutDefs) {
-          const x = hub.x + hd.dx, z = hub.z + hd.dz;
-          const y = isl.heightAt(x, z);
-          const hut = buildOutpostHut(this.mats, hd.v);
-          hut.position.set(x, y - 0.15, z);
-          hut.rotation.y = Math.atan2(hub.x - x, hub.z - z);
+        const hutLayout = outpostHutLayout(isl);
+        const fallbackHuts = [];
+        for (const hd of hutLayout) {
+          const hut = buildOutpostHut(this.mats, hd.variant);
+          hut.position.set(hd.x, hd.y, hd.z);
+          hut.rotation.y = hd.fallbackYaw;
           group.add(hut);
+          fallbackHuts.push(hut);
           isl.hut = hut;
-          this.obstacles.push({ x, z, r: 3.6, island: isl });
-          this.lanternSources.push({ pos: new THREE.Vector3(x, y + 1.8, z), color: 0xffb060, power: 30, range: 20 });
+          this.obstacles.push({ x: hd.x, z: hd.z, r: hd.obstacleR, island: isl });
+          const lx = hd.x + hd.frontX * 2.3 + hd.frontZ * 0.5;
+          const lz = hd.z + hd.frontZ * 2.3 - hd.frontX * 0.5;
+          this.lanternSources.push({ pos: new THREE.Vector3(lx, hd.y + 2.5, lz), color: 0xffb35a, power: 34, range: 21, nightOnly: true });
         }
-        // little pier-side props: crates, barrels
+        isl._fallbackHuts = fallbackHuts;
+        // little fallback props: crates, barrels (removed when OutpostKit installs)
         const b = new Builder(this.mats);
         for (let i = 0; i < 4; i++) {
           const px = hub.x + right.x * (4 + i * 1.4) - out.x * (10 + (i % 2) * 0.6);
@@ -201,8 +249,10 @@ export class World {
           else b.cyl('wood', 0.4, 0.35, 0.95, 10, px, 1.62 + 0.48, pz);
         }
         const props = new THREE.Group();
+        props.name = 'fallback_outpost_props';
         b.build(props, true, true);
         group.add(props);
+        isl._fallbackOutpostProps = props;
         // Ghost boatswain on start island (also a few other outposts for flavor via interactable)
         if (isl.id === 'black_sand' || isl.id === 'quiet_cove') {
           const ghost = buildGhostNPC(this.mats);
@@ -465,6 +515,22 @@ export class World {
 
   getIslandById(id) { return this.islandById.get(id); }
   getStartIsland() { return this.islandById.get('black_sand'); }
+  getAssetStats() { return this.assetStats; }
+
+  // Hook for GraphicsManager/TextureManager to re-apply preset anisotropy after
+  // Blender terrain/prop textures load asynchronously.
+  setIslandTextureAnisotropy(anisotropy) {
+    const a = Math.max(1, Number(anisotropy) || 1);
+    const list = this._terrainAssetTextures;
+    if (!list) return;
+    for (let i = 0; i < list.length; i++) {
+      const t = list[i];
+      if (t && t.isTexture && t.anisotropy !== a) {
+        t.anisotropy = a;
+        t.needsUpdate = true;
+      }
+    }
+  }
 
   // Find nearest dock-end to a world position
   nearestDock(x, z) {
@@ -535,10 +601,89 @@ export class World {
     }
   }
 
+  // Approximate displaced water surface height (matches Ocean vertex Gerstner waves).
+  waterHeightAt(x, z, time) {
+    const u = this.ocean ? this.ocean.uniforms : null;
+    const windAngle = u ? u.uWindAngle.value : 0.4;
+    const seaState = u ? u.uSeaState.value : 1.0;
+    const gi = this.groundInfo(x, z);
+    const seabed = gi ? gi.y : -25;
+    return waterHeight(x, z, time, windAngle, seaState, seabed);
+  }
+
+  _findSceneRefs() {
+    if (this._sceneRefsFound) return;
+    this._sceneRefsFound = true;
+    this.scene.traverse((o) => {
+      if (o.name === 'SkyDome' && o.material && o.material.uniforms) this._skyDome = o;
+    });
+  }
+
+  _updateUnderwater(dt, time, camera) {
+    this._findSceneRefs();
+    let under = false;
+    if (camera && this.ocean) {
+      const cx = camera.position.x, cy = camera.position.y, cz = camera.position.z;
+      const wh = this.waterHeightAt(cx, cz, time);
+      if (this.underwater) under = cy <= wh + 0.03;
+      else under = cy < wh - 0.08;
+    }
+    this.underwater = under;
+    const target = under ? 1 : 0;
+    const rate = under ? 8 : 5;
+    this._underwaterBlend += (target - this._underwaterBlend) * Math.min(1, dt * rate);
+    if (Math.abs(target - this._underwaterBlend) < 0.002) this._underwaterBlend = target;
+    const uw = this._underwaterBlend;
+
+    if (this._skyDome && this._skyDome.material && this._skyDome.material.uniforms) {
+      const su = this._skyDome.material.uniforms;
+      if (su.uUnderwater) su.uUnderwater.value = uw;
+      if (su.uUnderwaterColor) su.uUnderwaterColor.value.copy(this._underwaterSkyColor);
+    }
+    if (this.scene.fog) {
+      if (uw < 0.001) {
+        // Sky.update wrote the normal fog just before World.update; remember it for surfacing.
+        this._baseFogColor.copy(this.scene.fog.color);
+        this._baseFogDensity = this.scene.fog.density;
+      }
+      this.scene.fog.color.copy(this._baseFogColor).lerp(this._underwaterFogColor, uw * 0.94);
+      this.scene.fog.density = this._baseFogDensity + (this._underwaterFogDensity - this._baseFogDensity) * uw;
+    }
+    if (this.ocean) {
+      const ou = this.ocean.uniforms;
+      ou.uUnderwater.value = uw;
+      if (this.scene.fog) {
+        ou.uFogColor.value.copy(this.scene.fog.color);
+        ou.uFogDensity.value = this.scene.fog.density;
+      }
+    }
+    // seabed tint/caustics on all terrain materials
+    for (let i = 0; i < this.islands.length; i++) {
+      const isl = this.islands[i];
+      const m = isl.terrain && isl.terrain.material;
+      const tu = m && m.userData && m.userData.terrainUniforms;
+      if (tu) {
+        if (tu.uUnderwater) tu.uUnderwater.value = uw;
+        if (tu.uTime) tu.uTime.value = time;
+      }
+    }
+  }
+
   // -------------------------------------------------------------------------
   // Update dynamic visuals
   // -------------------------------------------------------------------------
   update(dt, time, camera, nightFactor = 0) {
+    this._lastTime = time;
+    // terrain/prop LOD by camera distance (renderer-driven LOD controllers repeat
+    // the same check before drawing, so manual camera moves stay correct too)
+    if (camera && camera.position) {
+      for (let i = 0; i < this.islands.length; i++) {
+        const isl = this.islands[i];
+        if (isl.terrainLod1) updateTerrainLodLevel(isl, camera);
+        if (isl._propLOD) updateIslandPropLOD(isl, camera);
+      }
+    }
+    this._updateUnderwater(dt, time, camera);
     // beacon animation
     if (this.beacon.visible) {
       this.beaconMat.uniforms.uTime.value = time;
@@ -590,6 +735,10 @@ export class World {
   }
 
   // Helpers used by gameplay
+  // Place a named Blender prop (outpost_hut_a, prop_lantern_post_a, prop_barrel_a, ...) without reloading GLB.
+  createPropModel(key, opts = {}) {
+    return instantiateProp(this, key, opts);
+  }
   createChest() { return buildChest(this.mats); }
   createCargoCrate() { return buildCargoCrate(this.mats); }
 }

@@ -15,6 +15,16 @@
     <div id="vignette-hurt"></div>
     <div id="vignette-low"></div>
     <div id="underwater-tint"></div>
+    <div id="fx-underwater" aria-hidden="true">
+      <div class="uw-caustics"></div>
+      <div class="uw-bubbles"></div>
+      <div class="uw-vignette"></div>
+    </div>
+    <div id="fx-curse" aria-hidden="true">
+      <div class="fxc-cloud a"></div>
+      <div class="fxc-cloud b"></div>
+      <div class="fxc-grain"></div>
+    </div>
     <div id="cinema-bars"><span></span><span></span></div>
 
     <!-- ============================== HUD ============================== -->
@@ -68,7 +78,7 @@
       <!-- Bottom left: vitals -->
       <div id="hud-vitals">
         <div class="vital-row hp-row">
-          <span class="vital-icon heart" aria-hidden="true">❤</span>
+          <span class="vital-icon heart" aria-hidden="true">⚓</span>
           <div class="hp-track"><div class="hp-fill" id="hp-fill"></div><span class="hp-num" id="hp-num">100</span></div>
         </div>
         <div class="vital-row rum-row">
@@ -132,6 +142,7 @@
 
     <!-- World markers & effects layers -->
     <div id="markers"></div>
+    <div id="enemy-plates" class="hidden"></div>
     <div id="float-layer"></div>
 
     <!-- Interaction hint -->
@@ -147,6 +158,15 @@
         <div class="banner-ornion">✦ ✦ ✦</div>
         <div class="banner-title" id="banner-title"></div>
         <div class="banner-sub" id="banner-sub"></div>
+      </div>
+    </div>
+
+    <!-- Defeat banner (boss / captain defeated) -->
+    <div id="defeat-banner" class="hidden" role="status" aria-live="polite">
+      <div class="df-skull" aria-hidden="true">☠</div>
+      <div class="df-body">
+        <div class="df-name" id="defeat-name"></div>
+        <div class="df-sub">ПОВЕРЖЕН</div>
       </div>
     </div>
 
@@ -242,13 +262,31 @@
     </div>
 
     <div id="screen-dead" class="hidden">
+      <div class="ferry-bg" aria-hidden="true">
+        <div class="ferry-mist m1"></div>
+        <div class="ferry-mist m2"></div>
+        <div class="ferry-mist m3"></div>
+        <div class="ferry-hull"></div>
+        <div class="ferry-lantern l1"></div>
+        <div class="ferry-lantern l2"></div>
+        <div class="ferry-lantern l3"></div>
+        <div class="ferry-glow"></div>
+      </div>
       <div class="dead-shade"></div>
       <div class="dead-inner">
-        <div class="dead-skull">☠</div>
-        <h2 class="dead-title">Море забрало вас…</h2>
-        <p class="dead-text" id="dead-text">Но Дух боцмана Билла не отпустит капитана «Морской Швабры» так просто. Очнитесь у последнего форпоста — корабль уже ждёт.</p>
+        <div class="ferry-crest" aria-hidden="true"><span>☠</span></div>
+        <div class="ferry-kicker">FERRY OF THE DAMNED</div>
+        <h2 class="dead-title">Паром Проклятых</h2>
         <div class="dead-stats" id="dead-stats"></div>
-        <button class="btn btn-primary btn-lg" id="btn-respawn">Очнуться <span class="btn-glyph">➤</span></button>
+        <div class="ferry-dialog">
+          <div class="fd-q"><span class="fd-mark">☰</span><span>Надоело оказываться здесь из-за других пиратов?</span></div>
+          <p class="dead-text" id="dead-text">Но Дух боцмана Билла не отпустит капитана «Морской Швабры» так просто. Очнитесь у последнего форпоста — корабль уже ждёт.</p>
+          <div class="fd-options">
+            <button class="ferry-opt primary" id="btn-respawn"><span class="fo-icon">☠</span><span class="fo-label">Да, помогите!<small>Очнуться у последнего форпоста</small></span><span class="fo-hint">↵</span></button>
+            <button class="ferry-opt" id="btn-ferry-fine"><span class="fo-icon">⚓</span><span class="fo-label">Я в порядке!<small>Вернуться на палубу</small></span></button>
+          </div>
+        </div>
+        <div class="ferry-foot">Паром Проклятых · Ferry of the Damned</div>
       </div>
     </div>
 

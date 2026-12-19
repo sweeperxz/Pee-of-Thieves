@@ -1,6 +1,10 @@
 import * as THREE from 'three';
-import { WAVES, DETAIL_WAVES, getWaveDetail } from './WaterMath.js';
+import { DETAIL_WAVE_COUNTS, buildWaveGlsl, getWaveDetail, setWaveProfile, getWaveProfile } from './WaterMath.js';
+import { WEATHER_PRESETS, WATER_TUNING_DEFAULT } from './OceanTuning.js';
 import { TAU } from '../core/utils.js';
+
+// Generated from WaterMath.WAVES / DETAIL_WAVES — never duplicate wave constants by hand.
+const WAVE_GLSL = buildWaveGlsl();
 
 // Radial ocean grid per water quality (0=low, 1=medium, 2=high, 3=ultra).
 const WATER_GEOM = [
@@ -30,6 +34,9 @@ uniform float uWorldSize;
 uniform float uHMin;
 uniform float uHMax;
 uniform float uWaveDetail;
+uniform float uWaveAmp;
+uniform float uWaveChop;
+uniform float uLenScale;
 
 varying vec3 vWorldPos;
 varying vec3 vNormal;
@@ -37,21 +44,16 @@ varying float vTerrainH;
 varying float vDepth;
 varying float vSteep;
 varying float vPeak;
+varying float vTrough;
 varying vec2 vBaseXZ;
+
+${WAVE_GLSL}
 
 float decodeHeight(vec2 worldXZ) {
   vec2 uv = (worldXZ - uWorldMin) / uWorldSize;
   vec4 tex = texture2D(uHeightMap, uv);
   float n = (tex.r * 255.0 * 256.0 + tex.g * 255.0) / 65535.0;
   return mix(uHMin, uHMax, n);
-}
-
-void decodeWave(int i, out float off, out float amp, out float len, out float steep, out float phase) {
-  if (i == 0) { off = -0.34; amp = 0.62; len = 86.0; steep = 0.52; phase = 0.0; }
-  else if (i == 1) { off = 0.28; amp = 0.38; len = 53.0; steep = 0.55; phase = 1.35; }
-  else if (i == 2) { off = -0.09; amp = 0.24; len = 31.0; steep = 0.58; phase = 2.4; }
-  else if (i == 3) { off = 0.58; amp = 0.135; len = 18.5; steep = 0.52; phase = 4.1; }
-  else { off = -0.62; amp = 0.072; len = 11.0; steep = 0.46; phase = 0.8; }
 }
 
 void main() {
@@ -62,50 +64,28 @@ void main() {
   float dist = length(base - uCenter);
   float fade = 1.0 - smoothstep(460.0, 2100.0, dist);
 
-  float y = 0.0;
-  float wx = base.x, wz = base.y;
-  float gx = 0.0, gz = 0.0;
-  // Jacobian of the horizontal Gerstner displacement (Tessendorf §3.7) -> wave peak mask
-  float jxx = 1.0, jzz = 1.0, jxz = 0.0;
-  for (int i = 0; i < 5; i++) {
-    float off, amp, len, steep, phase;
-    decodeWave(i, off, amp, len, steep, phase);
-    float a = uWindAngle + off;
-    vec2 d = vec2(sin(a), -cos(a));
-    float k = 6.2831853 / len;
-    float om = sqrt(9.81 * k) * 0.92;
-    float f = k * dot(d, base) - om * uTime + phase;
-    float sf = sin(f), cf = cos(f);
-    float wd = (i == 3 || i == 4) ? uWaveDetail : 1.0;
-    float as = amp * wd * uSeaState * df * fade;
-    y += as * sf;
-    gx += as * k * d.x * cf;
-    gz += as * k * d.y * cf;
-    float hAmp = (steep / (k * 5.0)) * 0.48 * wd * uSeaState * df * fade;
-    wx += d.x * hAmp * cf;
-    wz += d.y * hAmp * cf;
-    float hk = hAmp * k * sf;
-    jxx -= hk * d.x * d.x;
-    jzz -= hk * d.y * d.y;
-    jxz -= hk * d.x * d.y;
-  }
-  float jac = jxx * jzz - jxz * jxz;
+  vec3 disp;
+  vec2 grad;
+  float jac, steepMag;
+  evalWaves(base, uTime, uWindAngle, uSeaState, df, fade, uWaveDetail, uWaveAmp, uWaveChop, uLenScale, disp, grad, jac, steepMag);
 
-  vec3 worldPos = vec3(wx, y, wz);
-  vWorldPos = worldPos;
-  vNormal = normalize(vec3(-gx, 1.0, -gz));
+  vWorldPos = disp;
+  vNormal = normalize(vec3(-grad.x, 1.0, -grad.y));
   vTerrainH = terrainH;
   vDepth = depth;
-  vSteep = length(vec2(gx, gz));
+  vSteep = steepMag;
   vPeak = clamp((1.0 - jac) * 3.5, 0.0, 1.0);
+  vTrough = clamp((jac - 1.0) * 3.0, 0.0, 1.0);
   vBaseXZ = base;
-  gl_Position = projectionMatrix * viewMatrix * vec4(worldPos, 1.0);
+  gl_Position = projectionMatrix * viewMatrix * vec4(disp, 1.0);
 }
 `;
 
 const OCEAN_FRAG = /* glsl */`
 precision highp float;
+${WAVE_GLSL}
 uniform float uTime;
+uniform int uDetailCount;
 uniform samplerCube uEnvMap;
 uniform sampler2D uHeightMap;
 uniform vec2 uWorldMin;
@@ -122,11 +102,17 @@ uniform float uWindStrength;
 uniform float uSeaState;
 uniform vec3 uDeepColor;
 uniform vec3 uShallowColor;
+uniform vec3 uScatterColor;
+uniform vec3 uFoamColor;
 uniform vec3 uSpecTint;
+uniform float uFoamDensity;
+uniform float uFresnelMul;
+uniform float uScatterStrength;
 uniform float uStorm;
 uniform float uSpecScale;
 uniform float uWaterQuality;
 uniform float uReflectionQuality;
+uniform float uUnderwater;
 
 varying vec3 vWorldPos;
 varying vec3 vNormal;
@@ -134,6 +120,7 @@ varying float vTerrainH;
 varying float vDepth;
 varying float vSteep;
 varying float vPeak;
+varying float vTrough;
 varying vec2 vBaseXZ;
 
 float hash21(vec2 p) {
@@ -162,22 +149,6 @@ float fbmQ(vec2 p) {
   return s;
 }
 
-void detailWave(int i, vec2 p, float t, inout vec2 slope, inout float crest) {
-  float off, amp, len, phase;
-  if (i == 0) { off = 0.12; amp = 0.026; len = 5.6; phase = 0.2; }
-  else if (i == 1) { off = -0.45; amp = 0.018; len = 3.7; phase = 2.7; }
-  else if (i == 2) { off = 0.75; amp = 0.012; len = 2.35; phase = 4.4; }
-  else if (i == 3) { off = -0.2; amp = 0.008; len = 1.45; phase = 1.1; }
-  else { off = 0.3; amp = 0.0045; len = 0.95; phase = 2.2; }
-  float a = uWindAngle + off;
-  vec2 d = vec2(sin(a), -cos(a));
-  float k = 6.2831853 / len;
-  float om = sqrt(9.81 * k) * 0.85;
-  float f = k * dot(d, p) - om * t + phase;
-  slope += d * (amp * k * cos(f));
-  crest += amp * sin(f);
-}
-
 void main() {
   if (vTerrainH > 0.38) discard;
   float depth = max(vDepth, 0.0);
@@ -185,20 +156,18 @@ void main() {
   float dist = length(toCam);
   vec3 V = toCam / dist;
   vec3 N = normalize(vNormal);
+  if (!gl_FrontFacing) N = -N;
+  bool underside = !gl_FrontFacing;
 
   // high-frequency ripples (fade with distance to prevent shimmer); LOD range by water quality
   float fadeStart = uWaterQuality < 0.5 ? 34.0 : (uWaterQuality < 1.5 ? 46.0 : (uWaterQuality < 2.5 ? 55.0 : 66.0));
   float fadeEnd = uWaterQuality < 0.5 ? 180.0 : (uWaterQuality < 1.5 ? 260.0 : (uWaterQuality < 2.5 ? 330.0 : 420.0));
   float nearFade = 1.0 - smoothstep(fadeStart, fadeEnd, dist);
-  float ripple = (0.55 + 0.65 * uWindStrength + 0.35 * uStorm) * nearFade;
+  float ripple = (0.52 + 0.58 * uWindStrength + 0.32 * uStorm) * nearFade;
   vec2 slope = vec2(0.0);
   float crest = 0.0;
   vec2 p = vWorldPos.xz;
-  detailWave(0, p, uTime, slope, crest);
-  detailWave(1, p, uTime, slope, crest);
-  if (uWaterQuality > 0.5) detailWave(2, p, uTime, slope, crest);
-  if (uWaterQuality > 1.5) detailWave(3, p, uTime, slope, crest);
-  if (uWaterQuality > 2.5) detailWave(4, p, uTime, slope, crest);
+  evalDetailWaves(p, uTime, uWindAngle, uDetailCount, slope, crest);
   // micro-noise slope for sparkle
   float mn = 0.35 + 0.65 * uStorm;
   float n0 = noise2(p * 2.3 + vec2(uTime * 0.55, -uTime * 0.4));
@@ -206,16 +175,16 @@ void main() {
   if (uWaterQuality > 0.5) {
     float nx = noise2(p * 2.3 + vec2(0.35, 0.0) + vec2(uTime * 0.55, -uTime * 0.4));
     float nz = noise2(p * 2.3 + vec2(0.0, 0.35) + vec2(uTime * 0.55, -uTime * 0.4));
-    micro = vec2(nx - n0, nz - n0) * 0.33 * ripple * mn;
+    micro = vec2(nx - n0, nz - n0) * 0.13 * ripple * mn;
     if (uWaterQuality > 2.5) {
       vec2 mp = p * 5.3 + vec2(-uTime * 0.95, uTime * 0.7);
       float m0 = noise2(mp);
       float mx = noise2(mp + vec2(0.3, 0.0));
       float mz = noise2(mp + vec2(0.0, 0.3));
-      micro += vec2(mx - m0, mz - m0) * 0.14 * ripple * mn;
+      micro += vec2(mx - m0, mz - m0) * 0.055 * ripple * mn;
     }
   }
-  vec2 finalSlope = slope * ripple * 3.1;
+  vec2 finalSlope = slope * ripple * 2.45;
   N = normalize(N + vec3(-finalSlope.x - micro.x, 0.0, -finalSlope.y - micro.y));
 
   float NdotV = max(dot(N, V), 0.0);
@@ -236,17 +205,17 @@ void main() {
     vec3 R3 = normalize(R + vec3(-0.02, 0.034, 0.018));
     envCol = mix(envCol, textureCube(uEnvMap, R3).rgb, 0.22);
   }
-  float envCap = uReflectionQuality < 0.5 ? 0.46 : (uReflectionQuality > 2.5 ? 0.58 : 0.50);
-  envCol = min(envCol, vec3(envCap)) * vec3(0.58, 0.76, 1.0) * mix(0.42, 1.0, uSpecScale);
-  float fresnelScale = uReflectionQuality < 0.5 ? 0.52 : (uReflectionQuality > 2.5 ? 0.64 : 0.58);
+  float envCap = (uReflectionQuality < 0.5 ? 0.48 : (uReflectionQuality > 2.5 ? 0.66 : 0.58)) * uFresnelMul;
+  envCol = min(envCol, vec3(envCap)) * vec3(0.62, 0.80, 1.0) * mix(0.42, 1.0, uSpecScale);
+  float fresnelScale = clamp((uReflectionQuality < 0.5 ? 0.52 : (uReflectionQuality > 2.5 ? 0.64 : 0.58)) * uFresnelMul, 0.0, 0.95);
 
   // Sun / moon specular glint (GGX-ish)
   vec3 L = normalize(uLightDir);
   float NdotL = max(dot(N, L), 0.0);
   vec3 H = normalize(L + V);
   float NdotH = max(dot(N, H), 0.0);
-  float rough = mix(0.045, 0.15, smoothstep(8.0, 220.0, dist)) + uStorm * 0.035;
-  rough += (n0 - 0.5) * 0.035;
+  float rough = mix(0.065, 0.17, smoothstep(8.0, 240.0, dist)) + uStorm * 0.035;
+  rough += (n0 - 0.5) * 0.018;
   float a = rough * rough;
   float a2 = a * a;
   float dnm = NdotH * NdotH * (a2 - 1.0) + 1.0;
@@ -255,64 +224,89 @@ void main() {
   vec3 spec = uLightColor * D * (0.045 + fresnel) * min(G, 16.0) * NdotL * uSpecTint * uSpecScale;
   if (uWaterQuality > 1.5) {
     // second broader GGX lobe: sun glitter spread by unresolved wavelets (Tessendorf §4)
-    float roughW = mix(0.26, 0.48, smoothstep(8.0, 220.0, dist)) + uStorm * 0.06;
+    float roughW = mix(0.30, 0.52, smoothstep(8.0, 240.0, dist)) + uStorm * 0.06;
     float aw = roughW * roughW, aw2 = aw * aw;
     float dnw = NdotH * NdotH * (aw2 - 1.0) + 1.0;
     float Dw = aw2 / (3.14159265 * dnw * dnw + 1e-6);
     float Gw = 0.25 / max(mix(NdotL, 1.0, 0.25) * max(NdotV, 0.12), 0.05);
-    spec += uLightColor * Dw * (0.045 + fresnel) * min(Gw, 16.0) * NdotL * uSpecTint * uSpecScale * 0.35;
+    spec += uLightColor * Dw * (0.045 + fresnel) * min(Gw, 16.0) * NdotL * uSpecTint * uSpecScale * 0.22;
   }
-  spec = min(spec, vec3(uWaterQuality > 2.5 ? 3.2 : 2.6));
+  spec = min(spec, vec3(uWaterQuality > 2.5 ? 2.6 : 2.1));
 
   // Water body: deep vs shallow scattering, absorbed along the in-water path (Beer–Lambert)
   float distToShore = depth;
-  float shallowMix = 1.0 - smoothstep(0.0, 13.0, distToShore);
-  float lagoonMix = 1.0 - smoothstep(0.0, 2.8, distToShore);
-  float pathLen = distToShore * (0.75 + 0.55 * (1.0 - clamp(V.y, 0.0, 1.0)));
-  vec3 trans = exp(-vec3(0.055, 0.018, 0.010) * pathLen);
-  vec3 shallowAbs = uShallowColor * mix(vec3(1.0), trans, 0.55);
-  vec3 bodyCol = mix(uDeepColor, shallowAbs, shallowMix * shallowMix * 0.92 + lagoonMix * 0.35);
+  float shallowMix = 1.0 - smoothstep(0.0, 11.5, distToShore);
+  float lagoonMix = 1.0 - smoothstep(0.0, 2.4, distToShore);
+  float pathLen = distToShore * (0.72 + 0.55 * (1.0 - clamp(V.y, 0.0, 1.0)));
+  vec3 trans = exp(-vec3(0.047, 0.015, 0.008) * pathLen);
+  vec3 shallowAbs = uShallowColor * mix(vec3(1.0), trans, 0.52);
+  float shallowCurve = pow(clamp(shallowMix, 0.0, 1.0), 1.35);
+  vec3 bodyCol = mix(uDeepColor, shallowAbs, clamp(shallowCurve * 0.82 + lagoonMix * 0.30, 0.0, 1.0));
   // Add depth-based richness
-  bodyCol *= 0.82 + 0.35 * smoothstep(0.0, 10.0, depth);
-  // Subsurface scatter on wave peaks (peak mask from Gerstner choppiness, SoT talk) and crests
-  float sss = pow(max(dot(V, normalize(vec3(-L.x, 0.35, -L.z))), 0.0), 3.0);
-  float crestLit = smoothstep(-0.2, 0.6, crest * 12.0 + vSteep * 9.0 + vPeak * 0.5);
-  vec3 scatterCol = mix(uShallowColor * 0.55, uShallowColor * 1.25, 0.5 + 0.35 * vPeak) * (0.35 + 0.65 * sss);
-  float lightScale = mix(0.16, 1.0, uSpecScale);
-  vec3 litBody = bodyCol * (uAmbientColor * 1.65 + uLightColor * 0.58 * lightScale);
-  litBody += scatterCol * uLightColor * (0.05 + 0.13 * crestLit * (0.4 + 0.6 * sss)) * lightScale;
+  bodyCol *= 0.86 + 0.30 * smoothstep(0.0, 12.0, depth);
+  // Darker troughs (Jacobian > 1) for stronger contrast between swells
+  bodyCol *= mix(1.0, 0.50, vTrough);
+  // Backlit translucency: camera looks toward the sun through wave faces/crests (SoT wave-peak SSS)
+  float sss = pow(max(dot(V, normalize(vec3(-L.x, 0.22, -L.z))), 0.0), 2.2);
+  float facing = 1.0 - NdotL;
+  float crestLit = smoothstep(-0.15, 0.65, crest * 12.0 + vSteep * 9.0 + vPeak * 0.6);
+  float glow = sss * (0.30 + 0.45 * crestLit + 0.35 * vPeak) * (0.35 + 0.65 * facing);
+  vec3 scatterCol = mix(uScatterColor * 0.65, uScatterColor * 1.7, 0.35 + 0.45 * vPeak + 0.2 * crestLit);
+  float lightScale = mix(0.16, 1.0, clamp(uSpecScale, 0.0, 1.0));
+  vec3 litBody = bodyCol * (uAmbientColor * 1.58 + uLightColor * 0.70 * lightScale);
+  litBody += scatterCol * uLightColor * (0.04 + 0.55 * glow) * lightScale * uScatterStrength;
 
   vec3 col = mix(litBody, envCol, clamp(fresnel * fresnelScale, 0.0, fresnelScale));
   col += spec;
 
   // Foam: shoreline + whitecaps
   float foamMask = 0.0;
-  if (distToShore < 5.5) {
+  vec2 wdir = vec2(sin(uWindAngle), -cos(uWindAngle));
+  vec2 wperp = vec2(-wdir.y, wdir.x);
+  float along = dot(p, wdir), across = dot(p, wperp);
+  if (distToShore < 2.6) {
     float fn = fbmQ(p * 0.22 + vec2(uTime * 0.08, -uTime * 0.05));
     float fn2 = uWaterQuality > 0.5
       ? fbmQ(p * 0.9 + vec2(-uTime * 0.16, uTime * 0.11))
       : noise2(p * 1.6 + vec2(-uTime * 0.3, uTime * 0.2));
-    float surge = sin(uTime * 1.25 - distToShore * 2.1 + fn * 8.0 + uWindAngle * 2.0) * 0.5 + 0.5;
-    float line = 1.0 - smoothstep(0.0, 2.6, distToShore + surge * 0.6 - 0.2);
-    float lace = smoothstep(0.42, 0.72, fn * 0.65 + fn2 * 0.45 + surge * 0.2);
-    float edge = 1.0 - smoothstep(0.0, 0.45, distToShore);
-    foamMask = clamp(line * (0.45 + 0.55 * lace) + edge * 0.8, 0.0, 1.0);
-    foamMask *= 0.82;
+    float surge = sin(uTime * 1.25 - distToShore * 3.1 + fn * 8.0 + uWindAngle * 2.0) * 0.5 + 0.5;
+    float line = 1.0 - smoothstep(0.0, 0.42, distToShore + surge * 0.14 - 0.05);
+    float lace = smoothstep(0.42, 0.72, fn * 0.62 + fn2 * 0.48 + surge * 0.22);
+    float edge = 1.0 - smoothstep(0.0, 0.07, distToShore);
+    foamMask = clamp(line * (0.42 + 0.58 * lace) + edge * 0.95, 0.0, 1.0) * 0.95 * clamp(uFoamDensity, 0.4, 1.6);
+    // faint lacy remnants further out instead of a wide solid white shelf
+    float outer = (1.0 - smoothstep(0.0, 1.6, distToShore)) * smoothstep(0.58, 0.82, fn2) * 0.20;
+    foamMask = clamp(foamMask + outer, 0.0, 1.0);
   }
-  // Whitecaps from steepness + wind
+  // Whitecaps: lacy foam on wave crests, broken up by wind-aligned noise
   {
-    float capNoise = fbmQ(p * 0.55 + vec2(uTime * 0.22, uTime * 0.07));
-    float capNoise2 = noise2(p * 2.7 - vec2(uTime * 0.6, -uTime * 0.4));
-    float steepVal = vSteep * (0.75 + 0.25 * uSeaState) + (capNoise - 0.5) * 0.035 + (capNoise2 - 0.5) * 0.012 + vPeak * 0.012;
-    float capLo = uWaterQuality < 0.5 ? 0.070 : 0.066;
-    float cap = smoothstep(capLo, 0.115, steepVal) * (0.3 + 0.7 * uWindStrength) * smoothstep(0.82, 1.05, capNoise2 + capNoise * 0.5);
+    float capNoise = fbmQ(vec2(along * 0.09, across * 0.26) + vec2(uTime * 0.06, 0.0));
+    float capFine = noise2(vec2(along * 0.9, across * 1.7) - vec2(uTime * 0.55, -uTime * 0.35));
+    float capFine2 = noise2(vec2(along * 2.1, across * 3.4) + vec2(uTime * 0.3, uTime * 0.2));
+    float steepVal = vSteep * (0.66 + 0.24 * uSeaState) + vPeak * 0.05;
+    float capLo = uWaterQuality < 0.5 ? 0.092 : 0.082;
+    float foamBoost = clamp(uFoamDensity, 0.3, 2.2);
+    float capShift = (foamBoost - 1.0) * 0.015;
+    float capRaw = smoothstep(capLo, 0.145, steepVal + capShift + (capNoise - 0.5) * 0.035);
+    float capLace = smoothstep(0.42, 0.74, capFine * 0.62 + capFine2 * 0.28 + capNoise * 0.32);
+    float cap = capRaw * capLace * (0.55 + 0.45 * min(foamBoost, 1.7)) * (0.34 + 0.66 * uWindStrength);
     // wind streaks on open water
-    float streak = smoothstep(0.66, 0.86, fbmQ(vec2(p.x * 0.05, p.y * 0.16) + uTime * 0.03)) * 0.12 * uStorm;
-    foamMask = clamp(foamMask + cap * 0.8 + streak * (1.0 - shallowMix), 0.0, 1.0);
+    float streak = smoothstep(0.67, 0.86, fbmQ(vec2(along * 0.035, across * 0.16) + uTime * 0.03)) * 0.10 * (0.15 + 0.85 * uStorm) * min(foamBoost, 1.5);
+    foamMask = clamp(foamMask + cap * 0.95 + streak * (1.0 - shallowMix), 0.0, 1.0);
   }
-  vec3 foamCol = (uAmbientColor * 0.85 + uLightColor * 0.52 * lightScale) * mix(0.45, 1.0, uSpecScale) * vec3(0.93, 0.97, 1.0);
+  vec3 foamCol = (uAmbientColor * 0.75 + uLightColor * 0.68 * lightScale) * mix(0.45, 1.0, uSpecScale) * uFoamColor;
   foamMask *= mix(0.5, 1.0, uSpecScale);
-  col = mix(col, foamCol, clamp(foamMask, 0.0, 1.0) * 0.92);
+  col = mix(col, foamCol, clamp(foamMask, 0.0, 1.0) * 0.95);
+
+  // Underwater: the underside of the surface reads as a bright turquoise ceiling with ripples.
+  if (underside && uUnderwater > 0.001) {
+    float rip = fbmQ(p * 0.40 + vec2(uTime * 0.32, -uTime * 0.18));
+    float upness = clamp(-V.y, 0.0, 1.0);
+    vec3 brightCyan = mix(uShallowColor * 0.72, vec3(0.34, 0.80, 0.82), 0.32 + 0.42 * rip);
+    vec3 ceilCol = mix(vec3(0.045, 0.30, 0.38), brightCyan, smoothstep(0.08, 0.72, upness));
+    ceilCol += uLightColor * 0.10 * smoothstep(0.55, 0.9, rip) * upness;
+    col = mix(col, ceilCol, uUnderwater * 0.88);
+  }
 
   // Wet glint highlights
   col += envCol * pow(fresnel, 2.0) * 0.12;
@@ -346,22 +340,35 @@ export class Ocean {
       uFogColor: { value: new THREE.Color(0.7, 0.8, 0.9) },
       uFogDensity: { value: 0.00045 },
       uWindStrength: { value: 1 },
-      uDeepColor: { value: new THREE.Color('#0a4466') },
-      uShallowColor: { value: new THREE.Color('#1fc9bd') },
-      uSpecTint: { value: new THREE.Color(1.0, 0.92, 0.8) },
+      uDeepColor: { value: new THREE.Color(WATER_TUNING_DEFAULT.deepColor) },
+      uShallowColor: { value: new THREE.Color(WATER_TUNING_DEFAULT.shallowColor) },
+      uScatterColor: { value: new THREE.Color(WATER_TUNING_DEFAULT.scatterColor) },
+      uFoamColor: { value: new THREE.Color(WATER_TUNING_DEFAULT.foamColor) },
+      uFoamDensity: { value: WATER_TUNING_DEFAULT.foamDensity },
+      uFresnelMul: { value: WATER_TUNING_DEFAULT.fresnelMul },
+      uScatterStrength: { value: WATER_TUNING_DEFAULT.scatterStrength },
+      uSpecTint: { value: new THREE.Color(1.0, 0.94, 0.84) },
+      uUnderwater: { value: 0 },
       uStorm: { value: 0 },
       uSpecScale: { value: 1 },
+      uWaveAmp: { value: 1 },
+      uWaveChop: { value: 1 },
+      uLenScale: { value: 1 },
       uWaveDetail: { value: getWaveDetail() },
+      uDetailCount: { value: DETAIL_WAVE_COUNTS[QUALITY_DEFAULT] },
       uWaterQuality: { value: QUALITY_DEFAULT },
       uReflectionQuality: { value: QUALITY_DEFAULT },
     };
+    this.tuning = { ...WATER_TUNING_DEFAULT };
+    this.weatherPreset = this.tuning.preset;
+    this.setWeatherPreset(this.weatherPreset);
     this.waterQuality = QUALITY_DEFAULT;
     this.reflectionQuality = QUALITY_DEFAULT;
     this.material = new THREE.ShaderMaterial({
       vertexShader: OCEAN_VERT,
       fragmentShader: OCEAN_FRAG,
       uniforms: this.uniforms,
-      side: THREE.FrontSide,
+      side: THREE.DoubleSide,
       fog: false,
     });
     this.geometry = this.buildGeometry();
@@ -431,12 +438,52 @@ export class Ocean {
     this.uniforms.uWaterQuality.value = this.waterQuality;
     this.uniforms.uReflectionQuality.value = this.reflectionQuality;
     this.uniforms.uWaveDetail.value = getWaveDetail();
+    this.uniforms.uDetailCount.value = DETAIL_WAVE_COUNTS[this.waterQuality] ?? DETAIL_WAVE_COUNTS[2];
+  }
+
+  // Push mutable look-tuning fields (edited by lil-gui in dev) into shader uniforms.
+  syncTuning() {
+    const u = this.uniforms, t = this.tuning;
+    u.uDeepColor.value.set(t.deepColor);
+    u.uShallowColor.value.set(t.shallowColor);
+    u.uScatterColor.value.set(t.scatterColor);
+    u.uFoamColor.value.set(t.foamColor);
+    u.uFoamDensity.value = t.foamDensity;
+    u.uFresnelMul.value = t.fresnelMul;
+    u.uScatterStrength.value = t.scatterStrength;
+  }
+
+  setWaveScales({ amp, chop, len } = {}) {
+    const p = setWaveProfile({ amp, chop, len });
+    this.uniforms.uWaveAmp.value = p.amp;
+    this.uniforms.uWaveChop.value = p.chop;
+    this.uniforms.uLenScale.value = p.len;
+    return p;
+  }
+
+  setWeatherPreset(name) {
+    const p = WEATHER_PRESETS[name];
+    if (!p) return false;
+    this.weatherPreset = name;
+    Object.assign(this.tuning, {
+      preset: name,
+      deepColor: p.deepColor, shallowColor: p.shallowColor, scatterColor: p.scatterColor,
+      foamDensity: p.foamDensity, fresnelMul: p.fresnelMul,
+      scatterStrength: p.scatterStrength, specMul: p.specMul,
+    });
+    this.setWaveScales({ amp: p.waveAmp, chop: p.waveChop, len: p.waveLen });
+    this.syncTuning();
+    return true;
   }
 
   update({ time, camera, windAngle, seaState, windStrength, storm = 0, sky, lightDir, lightColor, ambientColor, lightIntensity = 3.8 }) {
     const u = this.uniforms;
     u.uTime.value = time;
     u.uWaveDetail.value = getWaveDetail();
+    const prof = getWaveProfile();
+    u.uWaveAmp.value = prof.amp;
+    u.uWaveChop.value = prof.chop;
+    u.uLenScale.value = prof.len;
     u.uCenter.value.set(camera.position.x, camera.position.z);
     u.uWindAngle.value = windAngle;
     u.uSeaState.value = seaState;
@@ -450,6 +497,7 @@ export class Ocean {
     if (lightDir) u.uLightDir.value.copy(lightDir);
     if (lightColor) u.uLightColor.value.copy(lightColor);
     if (ambientColor) u.uAmbientColor.value.copy(ambientColor);
-    u.uSpecScale.value = Math.min(1, Math.max(0.12, lightIntensity / 3.6));
+    const specBase = Math.min(1, Math.max(0.12, lightIntensity / 3.6));
+    u.uSpecScale.value = Math.min(1.3, Math.max(0.06, specBase * (this.tuning.specMul ?? 1)));
   }
 }

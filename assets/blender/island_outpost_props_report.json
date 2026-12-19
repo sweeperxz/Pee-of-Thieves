@@ -1,0 +1,1462 @@
+{
+  "units": "meters",
+  "up": "glTF +Y up (Blender Z up)",
+  "front": "+Y Blender = -Z glTF/game",
+  "assets": {
+    "outpost_hut_a": {
+      "lods": {
+        "outpost_hut_a_lod0": {
+          "tris": 5374,
+          "verts": 3289,
+          "materials": [
+            "mat_brass",
+            "mat_cloth_cream",
+            "mat_cloth_red",
+            "mat_glow",
+            "mat_metal",
+            "mat_plank",
+            "mat_plank_dark",
+            "mat_rock",
+            "mat_roof",
+            "mat_rope",
+            "mat_wood"
+          ],
+          "boundary_edges": 128,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -3.2578,
+            0,
+            -2.9383
+          ],
+          "bounds_max_yup": [
+            3.2578,
+            4.9635,
+            2.9383
+          ],
+          "size_xyz_yup": [
+            6.5156,
+            4.9635,
+            5.8766
+          ],
+          "double_sided_mats": [
+            "mat_cloth_cream",
+            "mat_cloth_red"
+          ]
+        },
+        "outpost_hut_a_lod1": {
+          "tris": 1366,
+          "verts": 878,
+          "materials": [
+            "mat_cloth_red",
+            "mat_glow",
+            "mat_metal",
+            "mat_plank",
+            "mat_plank_dark",
+            "mat_rock",
+            "mat_roof",
+            "mat_wood"
+          ],
+          "boundary_edges": 4,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -3.2584,
+            0,
+            -2.8158
+          ],
+          "bounds_max_yup": [
+            3.2584,
+            4.8675,
+            2.8158
+          ],
+          "size_xyz_yup": [
+            6.5167,
+            4.8675,
+            5.6315
+          ],
+          "double_sided_mats": [
+            "mat_cloth_red"
+          ]
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/outpost_hut_a.glb",
+        "bytes": 532940,
+        "tri_lod0": 5374,
+        "tri_lod1": 1366,
+        "materials": [
+          "mat_wood",
+          "mat_rock",
+          "mat_plank",
+          "mat_plank_dark",
+          "mat_roof",
+          "mat_metal",
+          "mat_brass",
+          "mat_rope",
+          "mat_cloth_red",
+          "mat_cloth_cream",
+          "mat_glow"
+        ],
+        "size_xyz_yup_lod0": [
+          6.5156,
+          4.9635,
+          5.8766
+        ]
+      },
+      "errors": []
+    },
+    "outpost_hut_b": {
+      "lods": {
+        "outpost_hut_b_lod0": {
+          "tris": 6296,
+          "verts": 3927,
+          "materials": [
+            "mat_brass",
+            "mat_cloth_cream",
+            "mat_cloth_red",
+            "mat_glow",
+            "mat_metal",
+            "mat_plank",
+            "mat_plank_dark",
+            "mat_rock",
+            "mat_roof",
+            "mat_rope",
+            "mat_wood"
+          ],
+          "boundary_edges": 228,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -3.5933,
+            0,
+            -2.9445
+          ],
+          "bounds_max_yup": [
+            3.5933,
+            5.9869,
+            2.9445
+          ],
+          "size_xyz_yup": [
+            7.1866,
+            5.9869,
+            5.8889
+          ],
+          "double_sided_mats": [
+            "mat_cloth_cream",
+            "mat_cloth_red"
+          ]
+        },
+        "outpost_hut_b_lod1": {
+          "tris": 1390,
+          "verts": 894,
+          "materials": [
+            "mat_cloth_cream",
+            "mat_glow",
+            "mat_metal",
+            "mat_plank",
+            "mat_plank_dark",
+            "mat_rock",
+            "mat_roof",
+            "mat_wood"
+          ],
+          "boundary_edges": 4,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -3.5641,
+            0,
+            -2.9408
+          ],
+          "bounds_max_yup": [
+            3.5641,
+            5.8559,
+            2.9408
+          ],
+          "size_xyz_yup": [
+            7.1281,
+            5.8559,
+            5.8817
+          ],
+          "double_sided_mats": [
+            "mat_cloth_cream"
+          ]
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/outpost_hut_b.glb",
+        "bytes": 603432,
+        "tri_lod0": 6296,
+        "tri_lod1": 1390,
+        "materials": [
+          "mat_wood",
+          "mat_rock",
+          "mat_plank",
+          "mat_plank_dark",
+          "mat_roof",
+          "mat_metal",
+          "mat_brass",
+          "mat_rope",
+          "mat_cloth_red",
+          "mat_cloth_cream",
+          "mat_glow"
+        ],
+        "size_xyz_yup_lod0": [
+          7.1866,
+          5.9869,
+          5.8889
+        ]
+      },
+      "errors": []
+    },
+    "outpost_stall_a": {
+      "lods": {
+        "outpost_stall_a_lod0": {
+          "tris": 2294,
+          "verts": 1476,
+          "materials": [
+            "mat_brass",
+            "mat_cloth_cream",
+            "mat_cloth_red",
+            "mat_glow",
+            "mat_metal",
+            "mat_plank",
+            "mat_plank_dark",
+            "mat_rock",
+            "mat_rope",
+            "mat_wood"
+          ],
+          "boundary_edges": 102,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -1.62,
+            0,
+            -1.619
+          ],
+          "bounds_max_yup": [
+            1.62,
+            3.0597,
+            1.619
+          ],
+          "size_xyz_yup": [
+            3.24,
+            3.0597,
+            3.238
+          ],
+          "double_sided_mats": [
+            "mat_cloth_cream",
+            "mat_cloth_red"
+          ]
+        },
+        "outpost_stall_a_lod1": {
+          "tris": 802,
+          "verts": 556,
+          "materials": [
+            "mat_cloth_cream",
+            "mat_cloth_red",
+            "mat_glow",
+            "mat_metal",
+            "mat_plank",
+            "mat_plank_dark",
+            "mat_rock",
+            "mat_rope",
+            "mat_wood"
+          ],
+          "boundary_edges": 82,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -1.62,
+            0,
+            -1.591
+          ],
+          "bounds_max_yup": [
+            1.62,
+            2.9208,
+            1.591
+          ],
+          "size_xyz_yup": [
+            3.24,
+            2.9208,
+            3.1821
+          ],
+          "double_sided_mats": [
+            "mat_cloth_cream",
+            "mat_cloth_red"
+          ]
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/outpost_stall_a.glb",
+        "bytes": 261836,
+        "tri_lod0": 2294,
+        "tri_lod1": 802,
+        "materials": [
+          "mat_wood",
+          "mat_rock",
+          "mat_plank",
+          "mat_plank_dark",
+          "mat_metal",
+          "mat_brass",
+          "mat_rope",
+          "mat_cloth_red",
+          "mat_cloth_cream",
+          "mat_glow"
+        ],
+        "size_xyz_yup_lod0": [
+          3.24,
+          3.0597,
+          3.238
+        ]
+      },
+      "errors": []
+    },
+    "prop_lantern_post_a": {
+      "lods": {
+        "prop_lantern_post_a_lod0": {
+          "tris": 886,
+          "verts": 479,
+          "materials": [
+            "mat_glow",
+            "mat_metal",
+            "mat_rock",
+            "mat_rope",
+            "mat_wood"
+          ],
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -0.8253,
+            0,
+            -0.3171
+          ],
+          "bounds_max_yup": [
+            0.8253,
+            3.3422,
+            0.3171
+          ],
+          "size_xyz_yup": [
+            1.6505,
+            3.3422,
+            0.6343
+          ],
+          "double_sided_mats": []
+        },
+        "prop_lantern_post_a_lod1": {
+          "tris": 220,
+          "verts": 128,
+          "materials": [
+            "mat_glow",
+            "mat_metal",
+            "mat_rock",
+            "mat_rope",
+            "mat_wood"
+          ],
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -0.7974,
+            0,
+            -0.2977
+          ],
+          "bounds_max_yup": [
+            0.7974,
+            3.34,
+            0.2977
+          ],
+          "size_xyz_yup": [
+            1.5949,
+            3.34,
+            0.5954
+          ],
+          "double_sided_mats": []
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/prop_lantern_post_a.glb",
+        "bytes": 77956,
+        "tri_lod0": 886,
+        "tri_lod1": 220,
+        "materials": [
+          "mat_wood",
+          "mat_rock",
+          "mat_metal",
+          "mat_rope",
+          "mat_glow"
+        ],
+        "size_xyz_yup_lod0": [
+          1.6505,
+          3.3422,
+          0.6343
+        ]
+      },
+      "errors": []
+    },
+    "prop_signpost_a": {
+      "lods": {
+        "prop_signpost_a_lod0": {
+          "tris": 410,
+          "verts": 245,
+          "materials": [
+            "mat_brass",
+            "mat_cloth_red",
+            "mat_metal",
+            "mat_plank",
+            "mat_plank_dark",
+            "mat_rock",
+            "mat_rope",
+            "mat_wood"
+          ],
+          "boundary_edges": 16,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -0.5847,
+            0,
+            -0.4184
+          ],
+          "bounds_max_yup": [
+            0.5847,
+            2.6072,
+            0.4184
+          ],
+          "size_xyz_yup": [
+            1.1694,
+            2.6072,
+            0.8369
+          ],
+          "double_sided_mats": [
+            "mat_cloth_red"
+          ]
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/prop_signpost_a.glb",
+        "bytes": 40464,
+        "tri_lod0": 410,
+        "tri_lod1": null,
+        "materials": [
+          "mat_wood",
+          "mat_rock",
+          "mat_plank",
+          "mat_plank_dark",
+          "mat_metal",
+          "mat_brass",
+          "mat_rope",
+          "mat_cloth_red"
+        ],
+        "size_xyz_yup_lod0": [
+          1.1694,
+          2.6072,
+          0.8369
+        ]
+      },
+      "errors": []
+    },
+    "prop_barrel_a": {
+      "lods": {
+        "prop_barrel_a_lod0": {
+          "tris": 716,
+          "verts": 442,
+          "materials": [
+            "mat_metal",
+            "mat_plank",
+            "mat_plank_dark",
+            "mat_wood"
+          ],
+          "boundary_edges": 192,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -0.415,
+            0,
+            -0.415
+          ],
+          "bounds_max_yup": [
+            0.415,
+            1.043,
+            0.415
+          ],
+          "size_xyz_yup": [
+            0.83,
+            1.043,
+            0.83
+          ],
+          "double_sided_mats": []
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/prop_barrel_a.glb",
+        "bytes": 39976,
+        "tri_lod0": 716,
+        "tri_lod1": null,
+        "materials": [
+          "mat_wood",
+          "mat_plank",
+          "mat_plank_dark",
+          "mat_metal"
+        ],
+        "size_xyz_yup_lod0": [
+          0.83,
+          1.043,
+          0.83
+        ]
+      },
+      "errors": []
+    },
+    "prop_crate_a": {
+      "lods": {
+        "prop_crate_a_lod0": {
+          "tris": 544,
+          "verts": 352,
+          "materials": [
+            "mat_metal",
+            "mat_plank",
+            "mat_plank_dark"
+          ],
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -0.435,
+            0,
+            -0.4191
+          ],
+          "bounds_max_yup": [
+            0.435,
+            0.83,
+            0.4191
+          ],
+          "size_xyz_yup": [
+            0.87,
+            0.83,
+            0.8382
+          ],
+          "double_sided_mats": []
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/prop_crate_a.glb",
+        "bytes": 51396,
+        "tri_lod0": 544,
+        "tri_lod1": null,
+        "materials": [
+          "mat_plank",
+          "mat_plank_dark",
+          "mat_metal"
+        ],
+        "size_xyz_yup_lod0": [
+          0.87,
+          0.83,
+          0.8382
+        ]
+      },
+      "errors": []
+    },
+    "prop_crate_stack_a": {
+      "lods": {
+        "prop_crate_stack_a_lod0": {
+          "tris": 804,
+          "verts": 530,
+          "materials": [
+            "mat_plank",
+            "mat_plank_dark",
+            "mat_rope"
+          ],
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -0.9529,
+            0,
+            -0.5942
+          ],
+          "bounds_max_yup": [
+            0.9529,
+            1.4107,
+            0.5942
+          ],
+          "size_xyz_yup": [
+            1.9058,
+            1.4107,
+            1.1883
+          ],
+          "double_sided_mats": []
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/prop_crate_stack_a.glb",
+        "bytes": 71820,
+        "tri_lod0": 804,
+        "tri_lod1": null,
+        "materials": [
+          "mat_plank",
+          "mat_plank_dark",
+          "mat_rope"
+        ],
+        "size_xyz_yup_lod0": [
+          1.9058,
+          1.4107,
+          1.1883
+        ]
+      },
+      "errors": []
+    },
+    "prop_rope_coil_a": {
+      "lods": {
+        "prop_rope_coil_a_lod0": {
+          "tris": 480,
+          "verts": 242,
+          "materials": [
+            "mat_rope"
+          ],
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -0.4228,
+            0,
+            -0.3192
+          ],
+          "bounds_max_yup": [
+            0.4228,
+            0.3317,
+            0.3192
+          ],
+          "size_xyz_yup": [
+            0.8456,
+            0.3317,
+            0.6384
+          ],
+          "double_sided_mats": []
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/prop_rope_coil_a.glb",
+        "bytes": 24196,
+        "tri_lod0": 480,
+        "tri_lod1": null,
+        "materials": [
+          "mat_rope"
+        ],
+        "size_xyz_yup_lod0": [
+          0.8456,
+          0.3317,
+          0.6384
+        ]
+      },
+      "errors": []
+    },
+    "prop_vanity_chest_a": {
+      "lods": {
+        "prop_vanity_chest_a_lod0": {
+          "tris": 1108,
+          "verts": 689,
+          "materials": [
+            "mat_brass",
+            "mat_metal",
+            "mat_plank",
+            "mat_plank_dark"
+          ],
+          "boundary_edges": 62,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -0.659,
+            0,
+            -0.4155
+          ],
+          "bounds_max_yup": [
+            0.659,
+            0.821,
+            0.4155
+          ],
+          "size_xyz_yup": [
+            1.3179,
+            0.821,
+            0.831
+          ],
+          "double_sided_mats": []
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/prop_vanity_chest_a.glb",
+        "bytes": 83568,
+        "tri_lod0": 1108,
+        "tri_lod1": null,
+        "materials": [
+          "mat_plank",
+          "mat_plank_dark",
+          "mat_metal",
+          "mat_brass"
+        ],
+        "size_xyz_yup_lod0": [
+          1.3179,
+          0.821,
+          0.831
+        ]
+      },
+      "errors": []
+    },
+    "prop_cannon_a": {
+      "lods": {
+        "prop_cannon_a_lod0": {
+          "tris": 2892,
+          "verts": 1576,
+          "materials": [
+            "mat_brass",
+            "mat_metal",
+            "mat_plank",
+            "mat_plank_dark",
+            "mat_rope",
+            "mat_wood"
+          ],
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -0.535,
+            0,
+            -1.2675
+          ],
+          "bounds_max_yup": [
+            0.535,
+            1.3085,
+            1.2675
+          ],
+          "size_xyz_yup": [
+            1.07,
+            1.3085,
+            2.535
+          ],
+          "double_sided_mats": []
+        },
+        "prop_cannon_a_lod1": {
+          "tris": 656,
+          "verts": 378,
+          "materials": [
+            "mat_brass",
+            "mat_metal",
+            "mat_plank_dark",
+            "mat_wood"
+          ],
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -0.535,
+            0,
+            -1.26
+          ],
+          "bounds_max_yup": [
+            0.535,
+            1.195,
+            1.26
+          ],
+          "size_xyz_yup": [
+            1.07,
+            1.195,
+            2.5201
+          ],
+          "double_sided_mats": []
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/prop_cannon_a.glb",
+        "bytes": 220176,
+        "tri_lod0": 2892,
+        "tri_lod1": 656,
+        "materials": [
+          "mat_wood",
+          "mat_plank",
+          "mat_plank_dark",
+          "mat_metal",
+          "mat_brass",
+          "mat_rope"
+        ],
+        "size_xyz_yup_lod0": [
+          1.07,
+          1.3085,
+          2.535
+        ]
+      },
+      "errors": []
+    },
+    "plant_bush_a": {
+      "lods": {
+        "plant_bush_a_lod0": {
+          "tris": 869,
+          "verts": 801,
+          "materials": [
+            "mat_bark",
+            "mat_brass",
+            "mat_flower",
+            "mat_leaf",
+            "mat_leaf_alpha"
+          ],
+          "boundary_edges": 505,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -0.8396,
+            0,
+            -0.6854
+          ],
+          "bounds_max_yup": [
+            0.8396,
+            1.6274,
+            0.6854
+          ],
+          "size_xyz_yup": [
+            1.6792,
+            1.6274,
+            1.3708
+          ],
+          "double_sided_mats": [
+            "mat_flower",
+            "mat_leaf",
+            "mat_leaf_alpha"
+          ]
+        },
+        "plant_bush_a_lod1": {
+          "tris": 165,
+          "verts": 167,
+          "materials": [
+            "mat_bark",
+            "mat_brass",
+            "mat_flower",
+            "mat_leaf",
+            "mat_leaf_alpha"
+          ],
+          "boundary_edges": 107,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -0.8187,
+            0,
+            -0.5794
+          ],
+          "bounds_max_yup": [
+            0.8187,
+            1.3556,
+            0.5794
+          ],
+          "size_xyz_yup": [
+            1.6375,
+            1.3556,
+            1.1588
+          ],
+          "double_sided_mats": [
+            "mat_flower",
+            "mat_leaf",
+            "mat_leaf_alpha"
+          ]
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/plant_bush_a.glb",
+        "bytes": 76392,
+        "tri_lod0": 869,
+        "tri_lod1": 165,
+        "materials": [
+          "mat_bark",
+          "mat_leaf",
+          "mat_leaf_alpha",
+          "mat_brass",
+          "mat_flower"
+        ],
+        "size_xyz_yup_lod0": [
+          1.6792,
+          1.6274,
+          1.3708
+        ]
+      },
+      "errors": []
+    },
+    "plant_bush_b": {
+      "lods": {
+        "plant_bush_b_lod0": {
+          "tris": 1047,
+          "verts": 961,
+          "materials": [
+            "mat_bark",
+            "mat_brass",
+            "mat_flower",
+            "mat_leaf",
+            "mat_leaf_alpha"
+          ],
+          "boundary_edges": 599,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -0.7527,
+            0,
+            -1.0233
+          ],
+          "bounds_max_yup": [
+            0.7527,
+            1.8033,
+            1.0233
+          ],
+          "size_xyz_yup": [
+            1.5054,
+            1.8033,
+            2.0465
+          ],
+          "double_sided_mats": [
+            "mat_flower",
+            "mat_leaf",
+            "mat_leaf_alpha"
+          ]
+        },
+        "plant_bush_b_lod1": {
+          "tris": 165,
+          "verts": 167,
+          "materials": [
+            "mat_bark",
+            "mat_brass",
+            "mat_flower",
+            "mat_leaf",
+            "mat_leaf_alpha"
+          ],
+          "boundary_edges": 107,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -0.9331,
+            0,
+            -0.7938
+          ],
+          "bounds_max_yup": [
+            0.9331,
+            1.8252,
+            0.7938
+          ],
+          "size_xyz_yup": [
+            1.8662,
+            1.8252,
+            1.5876
+          ],
+          "double_sided_mats": [
+            "mat_flower",
+            "mat_leaf",
+            "mat_leaf_alpha"
+          ]
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/plant_bush_b.glb",
+        "bytes": 87860,
+        "tri_lod0": 1047,
+        "tri_lod1": 165,
+        "materials": [
+          "mat_bark",
+          "mat_leaf",
+          "mat_leaf_alpha",
+          "mat_brass",
+          "mat_flower"
+        ],
+        "size_xyz_yup_lod0": [
+          1.5054,
+          1.8033,
+          2.0465
+        ]
+      },
+      "errors": []
+    },
+    "grass_tall_a": {
+      "lods": {
+        "grass_tall_a_lod0": {
+          "tris": 332,
+          "verts": 432,
+          "materials": [
+            "mat_grass"
+          ],
+          "boundary_edges": 432,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -0.4472,
+            0,
+            -0.4478
+          ],
+          "bounds_max_yup": [
+            0.4472,
+            0.9127,
+            0.4478
+          ],
+          "size_xyz_yup": [
+            0.8945,
+            0.9127,
+            0.8956
+          ],
+          "double_sided_mats": [
+            "mat_grass"
+          ]
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/grass_tall_a.glb",
+        "bytes": 20676,
+        "tri_lod0": 332,
+        "tri_lod1": null,
+        "materials": [
+          "mat_grass"
+        ],
+        "size_xyz_yup_lod0": [
+          0.8945,
+          0.9127,
+          0.8956
+        ]
+      },
+      "errors": []
+    }
+  },
+  "reimport_check": {
+    "outpost_hut_a": {
+      "outpost_hut_a_lod0": {
+        "tris": 5374,
+        "ymin": 0.0,
+        "ymax": 4.9635,
+        "materials": [
+          "mat_wood",
+          "mat_rock",
+          "mat_plank",
+          "mat_plank_dark",
+          "mat_roof",
+          "mat_metal",
+          "mat_brass",
+          "mat_rope",
+          "mat_cloth_red",
+          "mat_cloth_cream",
+          "mat_glow"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      },
+      "outpost_hut_a_lod1": {
+        "tris": 1366,
+        "ymin": 0.0,
+        "ymax": 4.8675,
+        "materials": [
+          "mat_wood",
+          "mat_rock",
+          "mat_plank",
+          "mat_plank_dark",
+          "mat_roof",
+          "mat_metal",
+          "mat_cloth_red",
+          "mat_glow"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    },
+    "outpost_hut_b": {
+      "outpost_hut_b_lod0": {
+        "tris": 6296,
+        "ymin": 0.0,
+        "ymax": 5.9869,
+        "materials": [
+          "mat_wood",
+          "mat_rock",
+          "mat_plank",
+          "mat_plank_dark",
+          "mat_roof",
+          "mat_metal",
+          "mat_brass",
+          "mat_rope",
+          "mat_cloth_red",
+          "mat_cloth_cream",
+          "mat_glow"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      },
+      "outpost_hut_b_lod1": {
+        "tris": 1390,
+        "ymin": 0.0,
+        "ymax": 5.8559,
+        "materials": [
+          "mat_wood",
+          "mat_rock",
+          "mat_plank",
+          "mat_plank_dark",
+          "mat_roof",
+          "mat_metal",
+          "mat_cloth_cream",
+          "mat_glow"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    },
+    "outpost_stall_a": {
+      "outpost_stall_a_lod0": {
+        "tris": 2294,
+        "ymin": 0.0,
+        "ymax": 3.0597,
+        "materials": [
+          "mat_wood",
+          "mat_rock",
+          "mat_plank",
+          "mat_plank_dark",
+          "mat_metal",
+          "mat_brass",
+          "mat_rope",
+          "mat_cloth_red",
+          "mat_cloth_cream",
+          "mat_glow"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      },
+      "outpost_stall_a_lod1": {
+        "tris": 802,
+        "ymin": 0.0,
+        "ymax": 2.9208,
+        "materials": [
+          "mat_wood",
+          "mat_rock",
+          "mat_plank",
+          "mat_plank_dark",
+          "mat_metal",
+          "mat_rope",
+          "mat_cloth_red",
+          "mat_cloth_cream",
+          "mat_glow"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    },
+    "prop_lantern_post_a": {
+      "prop_lantern_post_a_lod0": {
+        "tris": 886,
+        "ymin": 0.0,
+        "ymax": 3.3422,
+        "materials": [
+          "mat_wood",
+          "mat_rock",
+          "mat_metal",
+          "mat_rope",
+          "mat_glow"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      },
+      "prop_lantern_post_a_lod1": {
+        "tris": 220,
+        "ymin": 0.0,
+        "ymax": 3.34,
+        "materials": [
+          "mat_wood",
+          "mat_rock",
+          "mat_metal",
+          "mat_rope",
+          "mat_glow"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    },
+    "prop_signpost_a": {
+      "prop_signpost_a_lod0": {
+        "tris": 410,
+        "ymin": 0.0,
+        "ymax": 2.6072,
+        "materials": [
+          "mat_wood",
+          "mat_rock",
+          "mat_plank",
+          "mat_plank_dark",
+          "mat_metal",
+          "mat_brass",
+          "mat_rope",
+          "mat_cloth_red"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    },
+    "prop_barrel_a": {
+      "prop_barrel_a_lod0": {
+        "tris": 716,
+        "ymin": 0.0,
+        "ymax": 1.043,
+        "materials": [
+          "mat_wood",
+          "mat_plank",
+          "mat_plank_dark",
+          "mat_metal"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    },
+    "prop_crate_a": {
+      "prop_crate_a_lod0": {
+        "tris": 544,
+        "ymin": 0.0,
+        "ymax": 0.83,
+        "materials": [
+          "mat_plank",
+          "mat_plank_dark",
+          "mat_metal"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    },
+    "prop_crate_stack_a": {
+      "prop_crate_stack_a_lod0": {
+        "tris": 804,
+        "ymin": 0.0,
+        "ymax": 1.4107,
+        "materials": [
+          "mat_plank",
+          "mat_plank_dark",
+          "mat_rope"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    },
+    "prop_rope_coil_a": {
+      "prop_rope_coil_a_lod0": {
+        "tris": 480,
+        "ymin": 0.0,
+        "ymax": 0.3317,
+        "materials": [
+          "mat_rope"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    },
+    "prop_vanity_chest_a": {
+      "prop_vanity_chest_a_lod0": {
+        "tris": 1108,
+        "ymin": 0.0,
+        "ymax": 0.821,
+        "materials": [
+          "mat_plank",
+          "mat_plank_dark",
+          "mat_metal",
+          "mat_brass"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    },
+    "prop_cannon_a": {
+      "prop_cannon_a_lod0": {
+        "tris": 2892,
+        "ymin": 0.0,
+        "ymax": 1.3085,
+        "materials": [
+          "mat_wood",
+          "mat_plank",
+          "mat_plank_dark",
+          "mat_metal",
+          "mat_brass",
+          "mat_rope"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      },
+      "prop_cannon_a_lod1": {
+        "tris": 656,
+        "ymin": 0.0,
+        "ymax": 1.195,
+        "materials": [
+          "mat_wood",
+          "mat_plank_dark",
+          "mat_metal",
+          "mat_brass"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    },
+    "plant_bush_a": {
+      "plant_bush_a_lod0": {
+        "tris": 869,
+        "ymin": 0.0,
+        "ymax": 1.6274,
+        "materials": [
+          "mat_bark",
+          "mat_leaf",
+          "mat_leaf_alpha",
+          "mat_brass",
+          "mat_flower"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      },
+      "plant_bush_a_lod1": {
+        "tris": 165,
+        "ymin": 0.0,
+        "ymax": 1.3556,
+        "materials": [
+          "mat_bark",
+          "mat_leaf",
+          "mat_leaf_alpha",
+          "mat_brass",
+          "mat_flower"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    },
+    "plant_bush_b": {
+      "plant_bush_b_lod0": {
+        "tris": 1047,
+        "ymin": 0.0,
+        "ymax": 1.8033,
+        "materials": [
+          "mat_bark",
+          "mat_leaf",
+          "mat_leaf_alpha",
+          "mat_brass",
+          "mat_flower"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      },
+      "plant_bush_b_lod1": {
+        "tris": 165,
+        "ymin": 0.0,
+        "ymax": 1.8252,
+        "materials": [
+          "mat_bark",
+          "mat_leaf",
+          "mat_leaf_alpha",
+          "mat_brass",
+          "mat_flower"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    },
+    "grass_tall_a": {
+      "grass_tall_a_lod0": {
+        "tris": 332,
+        "ymin": 0.0,
+        "ymax": 0.9127,
+        "materials": [
+          "mat_grass"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    }
+  },
+  "budget_check": {
+    "errors": [],
+    "all_ok": true,
+    "budgets": {
+      "outpost_hut_a": [
+        [
+          3500,
+          6000
+        ],
+        [
+          800,
+          1500
+        ]
+      ],
+      "outpost_hut_b": [
+        [
+          4500,
+          7000
+        ],
+        [
+          1000,
+          1800
+        ]
+      ],
+      "outpost_stall_a": [
+        [
+          1800,
+          3000
+        ],
+        [
+          500,
+          900
+        ]
+      ],
+      "prop_lantern_post_a": [
+        [
+          400,
+          900
+        ],
+        [
+          120,
+          250
+        ]
+      ],
+      "prop_signpost_a": [
+        [
+          300,
+          600
+        ],
+        null
+      ],
+      "prop_barrel_a": [
+        [
+          500,
+          900
+        ],
+        null
+      ],
+      "prop_crate_a": [
+        [
+          250,
+          600
+        ],
+        null
+      ],
+      "prop_crate_stack_a": [
+        [
+          400,
+          900
+        ],
+        null
+      ],
+      "prop_rope_coil_a": [
+        [
+          300,
+          500
+        ],
+        null
+      ],
+      "prop_vanity_chest_a": [
+        [
+          800,
+          1400
+        ],
+        null
+      ],
+      "prop_cannon_a": [
+        [
+          1800,
+          3000
+        ],
+        [
+          500,
+          800
+        ]
+      ],
+      "plant_bush_a": [
+        [
+          600,
+          1400
+        ],
+        [
+          150,
+          350
+        ]
+      ],
+      "plant_bush_b": [
+        [
+          600,
+          1400
+        ],
+        [
+          150,
+          350
+        ]
+      ],
+      "grass_tall_a": [
+        [
+          200,
+          350
+        ],
+        null
+      ]
+    }
+  }
+}

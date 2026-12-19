@@ -105,12 +105,28 @@ export function updateGameHud(game, dt) {
   if (beacon) world.setBeacon(beacon.pos, beacon.color, true);
   else world.setBeacon(null, '#ffd166', false);
 
-  // ---- Nearby enemies ----
+  // ---- Nearby enemies & nameplates ----
   let enemiesNear = 0;
+  const plateCandidates = [];
   for (const e of game.combat.enemies) {
     if (!e.alive || e.removed) continue;
     const dx = e.pos.x - px, dz = e.pos.z - pz;
-    if (dx * dx + dz * dz < 26 * 26) enemiesNear++;
+    const d2 = dx * dx + dz * dz;
+    if (d2 < 26 * 26) enemiesNear++;
+    if (!e.isBoss && d2 < 28 * 28) plateCandidates.push({ e, d2 });
+  }
+  plateCandidates.sort((a, b) => a.d2 - b.d2);
+  const enemyPlates = [];
+  for (let i = 0; i < plateCandidates.length && i < 5; i++) {
+    const e = plateCandidates[i].e;
+    enemyPlates.push({
+      e,
+      kind: e.kind,
+      pos: { x: e.pos.x, y: e.pos.y + 2.05 * (e.scale || 1), z: e.pos.z },
+      label: e.name || (e.kind === 'gunner' ? 'Скелет-мушкетёр' : 'Скелет-пират'),
+      hpFrac: clamp(e.hp / Math.max(1, e.maxHp), 0, 1),
+      dist: Math.sqrt(plateCandidates[i].d2),
+    });
   }
 
   // ---- Underwater ----
@@ -143,6 +159,7 @@ export function updateGameHud(game, dt) {
     rum: p.rum, maxRum: p.maxRum,
     alive: p.alive,
     hurtFlash: p.hurtFlash || 0,
+    curse: clamp(Number(p.curse) || 0, 0, 1),
     underwater,
     weapon: game.weaponSystem.getHudState(),
     mode: p.mode,
@@ -167,5 +184,6 @@ export function updateGameHud(game, dt) {
   game.camera.updateMatrixWorld();
   game.camera.matrixWorldInverse.copy(game.camera.matrixWorld).invert();
   ui.updateMarkers(game.camera, markers);
+  ui.updateEnemyPlates?.(game.camera, enemyPlates);
   ui.updateHUD(dt, d);
 }

@@ -11,6 +11,9 @@ playwright/.cache/
 
 # large Blender sources (kept locally; runtime GLB is tracked)
 assets/models/*.blend/
+assets/blender/*.blend1
+__pycache__/
+*.pyc
 
 # logs & local junk
 *.log

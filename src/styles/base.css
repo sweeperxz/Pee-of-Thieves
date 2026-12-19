@@ -88,6 +88,71 @@ input, select { font-family: inherit; }
   background: linear-gradient(180deg, rgba(10, 70, 72, 0.25), rgba(4, 38, 42, 0.62));
   transition: opacity 0.25s ease;
 }
+/* Underwater overlay: turquoise tint + caustics + bubbles + vignette */
+#fx-underwater { position: absolute; inset: 0; pointer-events: none; z-index: 10; opacity: 0; transition: opacity 0.45s ease; overflow: hidden; }
+#fx-underwater.on { opacity: 1; }
+#fx-underwater .uw-caustics {
+  position: absolute; inset: -12%; opacity: 0.55; mix-blend-mode: screen; will-change: transform;
+  background:
+    radial-gradient(ellipse 42% 26% at 22% 28%, rgba(190, 255, 248, 0.32), transparent 65%),
+    radial-gradient(ellipse 36% 22% at 72% 18%, rgba(160, 250, 240, 0.24), transparent 62%),
+    radial-gradient(ellipse 54% 30% at 58% 74%, rgba(130, 240, 232, 0.2), transparent 66%),
+    radial-gradient(ellipse 28% 44% at 12% 78%, rgba(190, 255, 250, 0.16), transparent 60%);
+  filter: blur(2px);
+  animation: uwCaustics 9s ease-in-out infinite alternate;
+}
+@keyframes uwCaustics {
+  0% { transform: translate3d(-2%, -1%, 0) scale(1.02) rotate(-1.5deg); opacity: 0.42; }
+  100% { transform: translate3d(2%, 2%, 0) scale(1.08) rotate(1.5deg); opacity: 0.65; }
+}
+#fx-underwater .uw-bubbles {
+  position: absolute; inset: -20% 0 -10%; opacity: 0.5; will-change: transform;
+  background-image:
+    radial-gradient(circle at 8% 92%, rgba(230, 255, 252, 0.55) 0 2px, transparent 3px),
+    radial-gradient(circle at 15% 68%, rgba(230, 255, 252, 0.4) 0 3px, transparent 4px),
+    radial-gradient(circle at 24% 84%, rgba(230, 255, 252, 0.35) 0 2px, transparent 3px),
+    radial-gradient(circle at 37% 76%, rgba(230, 255, 252, 0.45) 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 49% 90%, rgba(230, 255, 252, 0.35) 0 2px, transparent 3px),
+    radial-gradient(circle at 61% 70%, rgba(230, 255, 252, 0.42) 0 3px, transparent 4px),
+    radial-gradient(circle at 73% 86%, rgba(230, 255, 252, 0.36) 0 2px, transparent 3px),
+    radial-gradient(circle at 84% 74%, rgba(230, 255, 252, 0.46) 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 93% 90%, rgba(230, 255, 252, 0.36) 0 2px, transparent 3px);
+  background-size: 420px 420px, 460px 460px, 380px 380px, 440px 440px, 400px 400px, 480px 480px, 360px 360px, 450px 450px, 410px 410px;
+  background-position: 12px 120px, 60px 240px, 140px 60px, 200px 180px, 30px 320px, 260px 90px, 320px 260px, 90px 40px, 350px 150px;
+  animation: uwBubbles 16s linear infinite;
+}
+@keyframes uwBubbles { 0% { transform: translate3d(0, 6%, 0); } 100% { transform: translate3d(0, -14%, 0); } }
+#fx-underwater .uw-vignette {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(180deg, rgba(120, 240, 232, 0.22) 0%, rgba(20, 140, 148, 0.12) 30%, rgba(4, 60, 70, 0.32) 100%),
+    radial-gradient(ellipse at 50% 46%, rgba(40, 200, 200, 0.06) 34%, rgba(2, 40, 48, 0.62) 100%);
+}
+/* Curse overlay: violet-magenta cloud with orange-pink edges */
+#fx-curse { position: absolute; inset: 0; pointer-events: none; z-index: 13; opacity: 0; overflow: hidden; will-change: opacity; }
+#fx-curse .fxc-cloud {
+  position: absolute; inset: -18%; will-change: transform, opacity;
+  background:
+    radial-gradient(ellipse 32% 30% at 12% 80%, rgba(255, 132, 80, 0.62), rgba(200, 60, 150, 0.28) 42%, transparent 72%),
+    radial-gradient(ellipse 30% 32% at 90% 22%, rgba(255, 118, 92, 0.55), rgba(160, 50, 170, 0.26) 44%, transparent 74%),
+    radial-gradient(ellipse 40% 34% at 82% 88%, rgba(238, 96, 128, 0.5), rgba(130, 46, 180, 0.24) 46%, transparent 74%),
+    radial-gradient(ellipse 44% 38% at 34% 22%, rgba(186, 80, 214, 0.42), rgba(110, 40, 170, 0.22) 48%, transparent 76%),
+    radial-gradient(ellipse 36% 44% at 54% 54%, rgba(126, 46, 178, 0.4), rgba(70, 24, 120, 0.2) 50%, transparent 78%);
+  filter: blur(6px);
+  animation: curseDrift 8s ease-in-out infinite alternate;
+}
+#fx-curse .fxc-cloud.b {
+  transform: scaleX(-1) rotate(8deg); opacity: 0.72; filter: blur(14px);
+  animation-duration: 11s; animation-direction: alternate-reverse;
+}
+#fx-curse .fxc-grain {
+  position: absolute; inset: 0; opacity: 0.5; mix-blend-mode: overlay;
+  background-image: var(--grain); background-size: 220px 220px;
+}
+@keyframes curseDrift {
+  0% { transform: translate3d(-2.5%, -1.5%, 0) scale(1.02); opacity: 0.82; }
+  100% { transform: translate3d(2.5%, 2%, 0) scale(1.08); opacity: 1; }
+}
 #cinema-bars { position: absolute; inset: 0; pointer-events: none; z-index: 40; opacity: 0; transition: opacity 0.5s ease; }
 #cinema-bars span { position: absolute; left: 0; right: 0; height: 9vh; background: #020a0b; }
 #cinema-bars span:first-child { top: 0; }
@@ -295,19 +360,117 @@ kbd {
 .prologue-actions .btn-ghost::before { border-color: rgba(92, 58, 12, 0.18); }
 .prologue-actions .btn-ghost:hover { color: #221406; border-color: #5c3a14; background: linear-gradient(180deg, rgba(255, 250, 234, 0.7), rgba(198, 164, 106, 0.5)); }
 
-/* ---------------- Death & Ending screens ---------------- */
+/* ---------------- Death (Ferry of the Damned) & Ending screens ---------------- */
 #screen-dead, #screen-ending {
   position: absolute; inset: 0; z-index: 72; display: flex; align-items: center; justify-content: center;
   animation: menuReveal 0.8s ease both;
 }
-#screen-dead { background: radial-gradient(ellipse at 50% 40%, rgba(62, 16, 12, 0.72), rgba(4, 10, 10, 0.95)); backdrop-filter: blur(4px) saturate(0.65); }
+#screen-dead {
+  background:
+    radial-gradient(ellipse 80% 62% at 50% 24%, rgba(28, 128, 112, 0.34), transparent 66%),
+    radial-gradient(ellipse at 50% 108%, rgba(6, 62, 58, 0.65), transparent 60%),
+    linear-gradient(180deg, #06191c 0%, #04141a 42%, #020b0c 100%);
+  overflow: hidden;
+}
+.ferry-bg { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.ferry-fog, .ferry-mist {
+  position: absolute; left: -20%; right: -20%; height: 46%; border-radius: 50%;
+  background: radial-gradient(ellipse 60% 55% at 50% 55%, rgba(78, 224, 198, 0.16), transparent 72%);
+  filter: blur(18px); will-change: transform;
+}
+.ferry-mist.m1 { top: 8%; animation: ferryFog 18s ease-in-out infinite alternate; }
+.ferry-mist.m2 { top: 38%; opacity: 0.8; animation: ferryFog 24s ease-in-out infinite alternate-reverse; }
+.ferry-mist.m3 { bottom: -8%; height: 55%; background: radial-gradient(ellipse 66% 55% at 50% 60%, rgba(34, 150, 138, 0.24), transparent 72%); animation: ferryFog 21s ease-in-out infinite alternate; }
+@keyframes ferryFog {
+  0% { transform: translate3d(-5%, 0, 0) scale(1); opacity: 0.55; }
+  100% { transform: translate3d(5%, -2%, 0) scale(1.08); opacity: 0.9; }
+}
+.ferry-hull {
+  position: absolute; left: 50%; bottom: 14%; width: min(980px, 94vw); height: 34vh; transform: translateX(-50%);
+  background:
+    radial-gradient(ellipse 42% 34% at 50% 18%, rgba(86, 232, 204, 0.12), transparent 70%),
+    linear-gradient(180deg, transparent 0%, rgba(4, 24, 24, 0.55) 42%, rgba(2, 12, 13, 0.9) 100%);
+  clip-path: polygon(0 60%, 6% 44%, 12% 50%, 20% 34%, 28% 46%, 38% 30%, 46% 44%, 54% 26%, 62% 44%, 72% 32%, 80% 48%, 88% 40%, 94% 52%, 100% 56%, 100% 100%, 0 100%);
+  opacity: 0.8; filter: blur(1px);
+}
+.ferry-glow {
+  position: absolute; left: 50%; top: 12%; width: min(620px, 80vw); height: 56vh; transform: translateX(-50%);
+  background: radial-gradient(ellipse at 50% 30%, rgba(111, 255, 224, 0.22), rgba(59, 224, 184, 0.08) 45%, transparent 72%);
+  filter: blur(10px);
+}
+.ferry-lantern {
+  position: absolute; width: 10px; height: 10px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 45%, #eafff8, #6fffe0 48%, rgba(59, 224, 184, 0) 74%);
+  box-shadow: 0 0 26px 8px rgba(111, 255, 224, 0.55), 0 0 70px 24px rgba(59, 224, 184, 0.22);
+  animation: lanternFlicker 3.6s ease-in-out infinite;
+}
+.ferry-lantern.l1 { left: 14%; top: 42%; animation-delay: -0.6s; }
+.ferry-lantern.l2 { left: 84%; top: 38%; animation-delay: -1.8s; }
+.ferry-lantern.l3 { left: 76%; top: 62%; animation-delay: -2.6s; width: 7px; height: 7px; }
+@keyframes lanternFlicker { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
 .dead-shade, .ending-shade { position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(ellipse at center, transparent 34%, rgba(0, 0, 0, 0.74) 100%); }
+#screen-dead .dead-shade { background: radial-gradient(ellipse at 50% 42%, transparent 26%, rgba(0, 8, 10, 0.78) 100%); }
 .dead-inner, .ending-inner { position: relative; width: min(700px, 90vw); text-align: center; animation: riseIn 0.7s 0.1s ease both; }
-.dead-skull { font-size: 76px; color: #ff7a6a; text-shadow: 0 0 44px rgba(229, 87, 74, 0.65); margin-bottom: 8px; animation: emblemFloat 3s ease-in-out infinite; }
-.dead-title { font-family: var(--font-head); font-size: clamp(36px, 5vw, 56px); margin: 0 0 12px; color: #ffe0d6; }
+#screen-dead .dead-inner { width: min(760px, 92vw); display: flex; flex-direction: column; align-items: center; }
+.ferry-crest {
+  width: 78px; height: 78px; margin-bottom: 6px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 38px; color: #c9fff4;
+  background: radial-gradient(circle at 50% 38%, rgba(111, 255, 224, 0.34), rgba(6, 38, 40, 0.92) 72%);
+  border: 1.5px solid rgba(111, 255, 224, 0.62);
+  box-shadow: 0 0 42px rgba(78, 232, 204, 0.45), inset 0 0 22px rgba(78, 232, 204, 0.28);
+  text-shadow: 0 0 22px rgba(111, 255, 224, 0.95);
+  animation: emblemFloat 3.4s ease-in-out infinite;
+}
+.ferry-kicker { font-size: 11px; letter-spacing: 0.36em; color: #8ff3e0; font-weight: 800; text-transform: uppercase; text-shadow: 0 0 16px rgba(78, 232, 204, 0.55); }
+.dead-title {
+  font-family: var(--font-head); font-size: clamp(34px, 4.8vw, 54px); margin: 2px 0 14px; line-height: 1.05;
+  color: #eafff8; letter-spacing: 0.03em;
+  text-shadow: 0 4px 26px rgba(0, 0, 0, 0.75), 0 0 34px rgba(78, 232, 204, 0.35);
+}
 .dead-text, .ending-text { font-size: 16.5px; line-height: 1.7; color: #cfdad4; margin: 0 auto 22px; max-width: 600px; font-family: var(--font-head); }
-.dead-stats, .ending-stats, #ending-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 auto 26px; max-width: 580px; }
+#screen-dead .dead-text { margin: 0; font-size: 14.5px; line-height: 1.55; color: #b9d6d1; text-align: left; font-family: var(--font-body); }
+.dead-stats, .ending-stats, #ending-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 auto 20px; max-width: 580px; }
+#screen-dead .dead-stats { width: 100%; margin-bottom: 16px; }
+#screen-dead .end-stat {
+  background: linear-gradient(180deg, rgba(10, 44, 44, 0.78), rgba(4, 22, 24, 0.84));
+  border-color: rgba(111, 255, 224, 0.24); box-shadow: inset 0 1px 0 rgba(160, 255, 238, 0.1), 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+#screen-dead .end-stat b { color: #d6fff6; text-shadow: 0 0 16px rgba(78, 232, 204, 0.35); }
+.ferry-dialog {
+  width: 100%; padding: 14px 16px 16px; text-align: left;
+  background: linear-gradient(180deg, rgba(8, 30, 32, 0.94), rgba(3, 14, 16, 0.97));
+  border: 1px solid rgba(111, 255, 224, 0.22); border-top-color: rgba(111, 255, 224, 0.42);
+  border-radius: 6px; box-shadow: 0 26px 60px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(160, 255, 238, 0.08), 0 0 44px rgba(59, 224, 184, 0.1);
+  backdrop-filter: blur(8px);
+}
+.ferry-dialog .fd-q {
+  display: flex; align-items: center; gap: 10px; padding: 10px 10px 12px; margin-bottom: 8px;
+  font-family: var(--font-head); font-size: 19px; color: #e6f7f3; letter-spacing: 0.01em;
+  border-bottom: 1px solid rgba(111, 255, 224, 0.14);
+}
+.ferry-dialog .fd-mark { width: 26px; height: 26px; flex: 0 0 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; color: #06201e; background: linear-gradient(180deg, #b8fff2, #4fd6c4); box-shadow: 0 0 14px rgba(79, 214, 196, 0.45); }
+.ferry-dialog .dead-text { margin-bottom: 12px; padding: 0 4px; }
+.ferry-dialog .fd-options { display: flex; flex-direction: column; gap: 7px; margin-top: 4px; }
+.ferry-opt {
+  display: flex; align-items: center; gap: 11px; width: 100%; padding: 10px 12px; text-align: left; cursor: pointer;
+  border-radius: 5px; border: 1px solid rgba(111, 255, 224, 0.14);
+  background: rgba(10, 38, 40, 0.65); color: #d9efea; font-family: var(--font-body); font-size: 14.5px; font-weight: 700;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+.ferry-opt .fo-icon { width: 26px; height: 26px; flex: 0 0 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; color: #9ff5e6; background: rgba(79, 214, 196, 0.12); border: 1px solid rgba(79, 214, 196, 0.3); }
+.ferry-opt .fo-label { flex: 1; display: flex; flex-direction: column; line-height: 1.25; }
+.ferry-opt .fo-label small { font-size: 11.5px; font-weight: 600; color: #8fb4ae; margin-top: 2px; }
+.ferry-opt .fo-hint { font-size: 12px; color: #7fb3ac; border: 1px solid rgba(111, 255, 224, 0.22); border-radius: 3px; padding: 1px 6px; }
+.ferry-opt:hover, .ferry-opt:focus-visible { outline: none; border-color: rgba(143, 243, 228, 0.75); background: rgba(20, 72, 70, 0.82); transform: translateX(3px); box-shadow: 0 0 22px rgba(79, 214, 196, 0.16); }
+.ferry-opt.primary {
+  border-color: rgba(143, 243, 228, 0.62); color: #f2fffb;
+  background: linear-gradient(180deg, rgba(26, 104, 96, 0.88), rgba(10, 48, 46, 0.94));
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(180, 255, 240, 0.18), 0 0 26px rgba(59, 224, 184, 0.14);
+}
+.ferry-opt.primary .fo-icon { color: #04201c; background: linear-gradient(180deg, #c8fff4, #4fd6c4); border-color: #d6fff8; box-shadow: 0 0 14px rgba(111, 255, 224, 0.55); }
+.ferry-opt.primary .fo-label small { color: #a9d6cf; }
+.ferry-foot { margin-top: 14px; font-size: 12px; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(154, 206, 198, 0.62); }
 .end-stat { background: rgba(10, 38, 41, 0.78); border: 1px solid var(--line-soft); border-radius: 4px; padding: 10px 8px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); }
 .end-stat b { display: block; font-family: var(--font-head); font-size: 23px; color: var(--gold-200); line-height: 1.2; }
 .end-stat span { font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); }

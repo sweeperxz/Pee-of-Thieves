@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Builder } from '../world/Structures.js';
 import { canvasTexture, getTextures } from '../world/textures.js';
+import { makeBillboard } from '../world/Billboard.js';
 import { clamp, lerp, TAU } from '../core/utils.js';
 
 // Hull cross-sections from stern (+) to bow (-). forward = -Z
@@ -720,10 +721,9 @@ export function buildShipModel(mats) {
       b.cyl('rope', 0.02, 0.02, 0.34, 4, x, y + 0.48, z);
     }
     b.build(root, true, true);
-    const glowMat = new THREE.SpriteMaterial({ map: T.glow, color: 0xffb060, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
     for (const [x, y, z] of lanternPositions) {
-      const s = new THREE.Sprite(glowMat.clone());
-      s.position.set(x, y + 0.04, z); s.scale.setScalar(2.2);
+      const s = makeBillboard(T.glow, { color: 0xffb060, opacity: 0.55, scale: 2.2 });
+      s.position.set(x, y + 0.04, z);
       root.add(s); refs.lanternGlows.push(s);
     }
   }

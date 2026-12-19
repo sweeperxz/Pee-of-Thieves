@@ -1,0 +1,1876 @@
+{
+  "title": "Island terrain PBR texture sets (Poly Haven, CC0)",
+  "manifest_version": 1,
+  "source": "Poly Haven (https://polyhaven.com) — CC0 1.0 Universal",
+  "source_resolution": 2048,
+  "source_format": "JPEG (Poly Haven 2k JPG maps, unmodified)",
+  "updated": "2026-12-19",
+  "layers": {
+    "sand": {
+      "polyhaven_id": "coast_sand_02",
+      "name": "Coast Sand 02",
+      "page": "https://polyhaven.com/a/coast_sand_02",
+      "license": "CC0-1.0",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "description": "Free 8K texture of coarse coastal sand: compacted brown grains, rough uneven surface with small stones and dirt clumps, high-detail surface relief.",
+      "source_resolution": 2048,
+      "downloaded": "2026-12-18",
+      "maps": {
+        "albedo": {
+          "source_map": "Diffuse",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/coast_sand_02/coast_sand_02_diff_2k.jpg",
+          "path": "source/sand/sand_albedo.jpg",
+          "resolution": 2048,
+          "size": 3381179,
+          "sha256": "3dba77f23cecaa8ab16889fe9b30f2018a24f2afb002d1c046143b9a5e097946",
+          "polyhaven_md5": "0e757f90192c825c536cb8cfcaa137a0"
+        },
+        "normal": {
+          "source_map": "nor_gl",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/coast_sand_02/coast_sand_02_nor_gl_2k.jpg",
+          "path": "source/sand/sand_normal.jpg",
+          "resolution": 2048,
+          "size": 4376434,
+          "sha256": "abe4db0d3dd5a5166550905e54bb0ee94d7c3e8e1e5e25116b1042a2748874a3",
+          "polyhaven_md5": "ddff7abb6a5d1dc5ff5ff351f8949c87"
+        },
+        "roughness": {
+          "source_map": "Rough",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/coast_sand_02/coast_sand_02_rough_2k.jpg",
+          "path": "source/sand/sand_roughness.jpg",
+          "resolution": 2048,
+          "size": 1749937,
+          "sha256": "66203bbaec57fe19248d039dc5e58573509bde9eff74c80125fbee13528112a2",
+          "polyhaven_md5": "e748b4a52ba8db67c7d6c237e506dfb3"
+        },
+        "ao": {
+          "source_map": "AO",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/coast_sand_02/coast_sand_02_ao_2k.jpg",
+          "path": "source/sand/sand_ao.jpg",
+          "resolution": 2048,
+          "size": 2627482,
+          "sha256": "9d288e609142122a3d0fd41e7fdef765c46e9facdb549a505c15a4094abe45d5",
+          "polyhaven_md5": "450c5a09c9ea0f63dc47b4ceeaa2c251"
+        },
+        "height": {
+          "source_map": "Displacement",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/coast_sand_02/coast_sand_02_disp_2k.jpg",
+          "path": "source/sand/sand_height.jpg",
+          "resolution": 2048,
+          "size": 1166011,
+          "sha256": "a234465bba347b08539552a53fb26b09086690cb73ac3233c186f5f3e62b7c9b",
+          "polyhaven_md5": "0c64fff0db3698b0ecd329c83c061a6f"
+        },
+        "arm": {
+          "source_map": "arm",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/coast_sand_02/coast_sand_02_arm_2k.jpg",
+          "path": "source/sand/sand_arm.jpg",
+          "resolution": 2048,
+          "size": 2701132,
+          "sha256": "60c3f0eacf014277e039fc66f42beacaf58f6ed9ba421ffcd7884171b6167fb3",
+          "polyhaven_md5": "ee8922b51f4e96c255acf1f0366a852a"
+        }
+      },
+      "runtime": {
+        "albedo_rough": {
+          "path": "runtime/sand_albedo_rough.webp",
+          "size": 3052308,
+          "sha256": "2f24d7247c42d53547041bc3eceb739e3af0649a81fcbd3ec2f2c8e98676ad20",
+          "width": 2048,
+          "height": 2048,
+          "pix_fmt": "yuva420p",
+          "alpha_min": 208,
+          "alpha_max": 254,
+          "alpha_mean": 237.81,
+          "rgb_mean": [
+            127.2,
+            111.8,
+            88.6
+          ]
+        },
+        "normal_ao": {
+          "path": "runtime/sand_normal_ao.webp",
+          "size": 4006692,
+          "sha256": "b0f0f8fc6a89cb2aab6628213471d17d18bf8381ded92a1ba6e198ea56f3bf7a",
+          "width": 2048,
+          "height": 2048,
+          "pix_fmt": "yuva420p",
+          "alpha_min": 3,
+          "alpha_max": 255,
+          "alpha_mean": 243.08,
+          "rgb_mean": [
+            126.4,
+            125.3,
+            244.7
+          ]
+        }
+      }
+    },
+    "wet_sand": {
+      "polyhaven_id": "damp_beach_sand_02",
+      "name": "Damp Beach Sand 02",
+      "page": "https://polyhaven.com/a/damp_beach_sand_02",
+      "license": "CC0-1.0",
+      "authors": {
+        "Dimitrios Savva": "All"
+      },
+      "description": "Free 8K damp beach sand texture with compacted, slightly glossy wet grit, subtle striations, small pits and dark speckling in a muted brown tone.",
+      "source_resolution": 2048,
+      "downloaded": "2026-12-18",
+      "maps": {
+        "albedo": {
+          "source_map": "Diffuse",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/damp_beach_sand_02/damp_beach_sand_02_diff_2k.jpg",
+          "path": "source/wet_sand/wet_sand_albedo.jpg",
+          "resolution": 2048,
+          "size": 3384840,
+          "sha256": "9c502efd588ac0d89d4b983a3287e88a7d627d85407729a6a08f9e259cef19e7",
+          "polyhaven_md5": "e8130af1d5af486472a859058ec8318a"
+        },
+        "normal": {
+          "source_map": "nor_gl",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/damp_beach_sand_02/damp_beach_sand_02_nor_gl_2k.jpg",
+          "path": "source/wet_sand/wet_sand_normal.jpg",
+          "resolution": 2048,
+          "size": 3253130,
+          "sha256": "5ccb06ef5c6b3695d91c250fb4393aac414f25a428e5445a217240bde5397cfe",
+          "polyhaven_md5": "7bae886c5695bb414daa48d37d4eac50"
+        },
+        "roughness": {
+          "source_map": "Rough",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/damp_beach_sand_02/damp_beach_sand_02_rough_2k.jpg",
+          "path": "source/wet_sand/wet_sand_roughness.jpg",
+          "resolution": 2048,
+          "size": 2974814,
+          "sha256": "5829bc673e3ac1725aaf8d17e01aa367a72adb001fc56e1e4cbd9fb5e3551009",
+          "polyhaven_md5": "30c5bcace04d587f77e4c741db802f70"
+        },
+        "ao": {
+          "source_map": "AO",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/damp_beach_sand_02/damp_beach_sand_02_ao_2k.jpg",
+          "path": "source/wet_sand/wet_sand_ao.jpg",
+          "resolution": 2048,
+          "size": 2959590,
+          "sha256": "61400433bcd64655fc7cae6e8ed0407545c705fb2edccfa7cf7788fcadafa514",
+          "polyhaven_md5": "349a939ab5b56d7133cde8bc1237ea21"
+        },
+        "height": {
+          "source_map": "Displacement",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/damp_beach_sand_02/damp_beach_sand_02_disp_2k.jpg",
+          "path": "source/wet_sand/wet_sand_height.jpg",
+          "resolution": 2048,
+          "size": 882410,
+          "sha256": "b2ca0040a3ff72928d5ef1f7945a514b4f04cb817da7ce8efc86e22d5ddc4e7f",
+          "polyhaven_md5": "6300d17021fd424bf2784a5e94795376"
+        },
+        "arm": {
+          "source_map": "arm",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/damp_beach_sand_02/damp_beach_sand_02_arm_2k.jpg",
+          "path": "source/wet_sand/wet_sand_arm.jpg",
+          "resolution": 2048,
+          "size": 3581252,
+          "sha256": "43c608b8bd48e95045c3cab22ba421397a65ac889288fdf3fb95dd72f18a1505",
+          "polyhaven_md5": "01ca8a13d3c7a96f6c793b97af7bc43c"
+        }
+      },
+      "runtime": {
+        "albedo_rough": {
+          "path": "runtime/wet_sand_albedo_rough.webp",
+          "size": 4036914,
+          "sha256": "ff44c9a9c87b7611ac87b7a37608cab126b12785ef29d4de01774803c3710231",
+          "width": 2048,
+          "height": 2048,
+          "pix_fmt": "yuva420p",
+          "alpha_min": 1,
+          "alpha_max": 255,
+          "alpha_mean": 233.97,
+          "rgb_mean": [
+            90.2,
+            82.5,
+            66.8
+          ]
+        },
+        "normal_ao": {
+          "path": "runtime/wet_sand_normal_ao.webp",
+          "size": 3751928,
+          "sha256": "5c40a4b310d05aaddacdd3bf1fe1b3c41be721c4018b2314aa270751bea610bb",
+          "width": 2048,
+          "height": 2048,
+          "pix_fmt": "yuva420p",
+          "alpha_min": 7,
+          "alpha_max": 255,
+          "alpha_mean": 239.9,
+          "rgb_mean": [
+            126.1,
+            124.9,
+            250.0
+          ]
+        }
+      }
+    },
+    "grass": {
+      "polyhaven_id": "rocky_terrain_02",
+      "name": "Rocky Terrain 02",
+      "page": "https://polyhaven.com/a/rocky_terrain_02",
+      "license": "CC0-1.0",
+      "authors": {
+        "Amal Kumar": "All"
+      },
+      "description": "Free, 8K terrain texture of uneven grassy ground with scattered rocks and boulder clusters, subtle height variation and soil patches",
+      "source_resolution": 2048,
+      "downloaded": "2026-12-19",
+      "maps": {
+        "albedo": {
+          "source_map": "Diffuse",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rocky_terrain_02/rocky_terrain_02_diff_2k.jpg",
+          "path": "source/grass/grass_albedo.jpg",
+          "resolution": 2048,
+          "size": 3232826,
+          "sha256": "9b042fe0618ffbc3650592456d7d8d265ba9a1cb5ce802f5f1d86b7ee79508a1",
+          "polyhaven_md5": "68f9c94575ff3c3512be9b010eb03f0e"
+        },
+        "normal": {
+          "source_map": "nor_gl",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rocky_terrain_02/rocky_terrain_02_nor_gl_2k.jpg",
+          "path": "source/grass/grass_normal.jpg",
+          "resolution": 2048,
+          "size": 4149208,
+          "sha256": "556ed903180a9431b253fc1c334c769dc4615c5c0f4ef1cedf20533ae8409ce8",
+          "polyhaven_md5": "672bfdf5e7835fa369da6a5d1209026a"
+        },
+        "roughness": {
+          "source_map": "Rough",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rocky_terrain_02/rocky_terrain_02_rough_2k.jpg",
+          "path": "source/grass/grass_roughness.jpg",
+          "resolution": 2048,
+          "size": 1589303,
+          "sha256": "89f3c7b9e467160a821cbac32a1fdfd75f13cb87c9deeb22099d16677a711126",
+          "polyhaven_md5": "eb3ca6990da229305918c08980ceb66f"
+        },
+        "ao": {
+          "source_map": "AO",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rocky_terrain_02/rocky_terrain_02_ao_2k.jpg",
+          "path": "source/grass/grass_ao.jpg",
+          "resolution": 2048,
+          "size": 1767074,
+          "sha256": "30a581b6d3f11db1f5f4f5bd3cbe89695d94042455311bb44a54f6691743a648",
+          "polyhaven_md5": "1b502baf775dc25086a169f3ed117070"
+        },
+        "height": {
+          "source_map": "Displacement",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rocky_terrain_02/rocky_terrain_02_disp_2k.jpg",
+          "path": "source/grass/grass_height.jpg",
+          "resolution": 2048,
+          "size": 759583,
+          "sha256": "84a544dad4d12da56962297dbc7c64813c918ca4942cc8b71b5a18799e454c24",
+          "polyhaven_md5": "1965b895b166c1aa2c0a2628b8111ba8"
+        },
+        "arm": {
+          "source_map": "arm",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rocky_terrain_02/rocky_terrain_02_arm_2k.jpg",
+          "path": "source/grass/grass_arm.jpg",
+          "resolution": 2048,
+          "size": 1960945,
+          "sha256": "8d658c2836ca4b8e436b29cc4b909ac273289f689cd064c459d7e9ae0d554789",
+          "polyhaven_md5": "d86dcfb1f4dcd8bc2c49f5cf28dd6cce"
+        }
+      },
+      "runtime": {
+        "albedo_rough": {
+          "path": "runtime/grass_albedo_rough.webp",
+          "size": 4188266,
+          "sha256": "e1465a44ae97775e5020f993c4ce7c982c56cdf2b26d6e090c5fb9d62e552438",
+          "width": 2048,
+          "height": 2048,
+          "pix_fmt": "yuva420p",
+          "alpha_min": 148,
+          "alpha_max": 205,
+          "alpha_mean": 175.67,
+          "rgb_mean": [
+            149.3,
+            129.1,
+            87.2
+          ]
+        },
+        "normal_ao": {
+          "path": "runtime/grass_normal_ao.webp",
+          "size": 6025008,
+          "sha256": "3d87f20c1fd963bbc22c00fdd4a364594166f97a4346d9a0ea60097bccea0786",
+          "width": 2048,
+          "height": 2048,
+          "pix_fmt": "yuva420p",
+          "alpha_min": 24,
+          "alpha_max": 255,
+          "alpha_mean": 189.55,
+          "rgb_mean": [
+            125.7,
+            125.3,
+            223.2
+          ]
+        }
+      }
+    },
+    "dirt": {
+      "polyhaven_id": "dirt_aerial_03",
+      "name": "Dirt Aerial 03",
+      "page": "https://polyhaven.com/a/dirt_aerial_03",
+      "license": "CC0-1.0",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "description": "Free 8K texture of dry, compacted dirt with scattered gravel and small stone fragments, dusty surface with subtle erosion streaks and organic color variation.",
+      "source_resolution": 2048,
+      "downloaded": "2026-12-18",
+      "maps": {
+        "albedo": {
+          "source_map": "Diffuse",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dirt_aerial_03/dirt_aerial_03_diff_2k.jpg",
+          "path": "source/dirt/dirt_albedo.jpg",
+          "resolution": 2048,
+          "size": 1115831,
+          "sha256": "ababa6da0b641cc44c54837c5166fd0ed37eb5408013a9d339b84b2d958a8822",
+          "polyhaven_md5": "d67e26f08c08aa095235d49015e48baf"
+        },
+        "normal": {
+          "source_map": "nor_gl",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dirt_aerial_03/dirt_aerial_03_nor_gl_2k.jpg",
+          "path": "source/dirt/dirt_normal.jpg",
+          "resolution": 2048,
+          "size": 1325847,
+          "sha256": "0145bb07748fce16bc7fd59ec1a6c68de50777c4c3af7bab983f35d263efc3df",
+          "polyhaven_md5": "cd63c161d01134e90cedda32367a675e"
+        },
+        "roughness": {
+          "source_map": "Rough",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dirt_aerial_03/dirt_aerial_03_rough_2k.jpg",
+          "path": "source/dirt/dirt_roughness.jpg",
+          "resolution": 2048,
+          "size": 802443,
+          "sha256": "3077539edf223fb13994992992a1ad0959d02ff229bbde1efc3e8920e768e5bc",
+          "polyhaven_md5": "1afbf952422c8023bcfc47c4a48c24c5"
+        },
+        "ao": {
+          "source_map": "AO",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dirt_aerial_03/dirt_aerial_03_ao_2k.jpg",
+          "path": "source/dirt/dirt_ao.jpg",
+          "resolution": 2048,
+          "size": 1093789,
+          "sha256": "43f8faf8777c3a4e7f30a122eef82eda1bdf0ec6aba757b2b103b20316b71f42",
+          "polyhaven_md5": "068e044dfc5f3b56d53b6ad59a4c73e1"
+        },
+        "height": {
+          "source_map": "Displacement",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dirt_aerial_03/dirt_aerial_03_disp_2k.jpg",
+          "path": "source/dirt/dirt_height.jpg",
+          "resolution": 2048,
+          "size": 269813,
+          "sha256": "f084a53df501320d560d8bb60173d2d7933301e4e6dd43a43a4538e150877e95",
+          "polyhaven_md5": "1bec32ac53a23e469bcb0b5467db1606"
+        },
+        "arm": {
+          "source_map": "arm",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dirt_aerial_03/dirt_aerial_03_arm_2k.jpg",
+          "path": "source/dirt/dirt_arm.jpg",
+          "resolution": 2048,
+          "size": 409667,
+          "sha256": "5a1fdf3ea87ec0e169d1897b258c194e3768a315761d5e120ad1c98b9130f98e",
+          "polyhaven_md5": "62b39016198708fa276edf2b94da764b"
+        }
+      },
+      "runtime": {
+        "albedo_rough": {
+          "path": "runtime/dirt_albedo_rough.webp",
+          "size": 1852920,
+          "sha256": "378d08bbd6895b5ece14f0883728c3c029b7778b8b36cd3445230320f94c2e23",
+          "width": 2048,
+          "height": 2048,
+          "pix_fmt": "yuva420p",
+          "alpha_min": 86,
+          "alpha_max": 250,
+          "alpha_mean": 205.95,
+          "rgb_mean": [
+            120.1,
+            98.5,
+            76.2
+          ]
+        },
+        "normal_ao": {
+          "path": "runtime/dirt_normal_ao.webp",
+          "size": 2309334,
+          "sha256": "6597e5e8530ad9dfd763f8b9dacfc0ede1a54a69cbc6c697d7be46587b2e5370",
+          "width": 2048,
+          "height": 2048,
+          "pix_fmt": "yuva420p",
+          "alpha_min": 0,
+          "alpha_max": 193,
+          "alpha_mean": 125.72,
+          "rgb_mean": [
+            121.2,
+            121.5,
+            252.2
+          ]
+        }
+      }
+    },
+    "rock": {
+      "polyhaven_id": "cliff_side",
+      "name": "Cliff Side",
+      "page": "https://polyhaven.com/a/cliff_side",
+      "license": "CC0-1.0",
+      "authors": {
+        "James Ray Cock": "Photography",
+        "Jenelle van Heerden": "Processing",
+        "Dario Barresi": "Photography"
+      },
+      "description": "Free 16K texture of a rugged, eroded orange sedimentary cliff face - layered rock, boulders and weathered surfaces for mountain and canyon terrain.",
+      "source_resolution": 2048,
+      "downloaded": "2026-12-18",
+      "maps": {
+        "albedo": {
+          "source_map": "Diffuse",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cliff_side/cliff_side_diff_2k.jpg",
+          "path": "source/rock/rock_albedo.jpg",
+          "resolution": 2048,
+          "size": 3387348,
+          "sha256": "bc6f92d72eb6383ecc3a1094ed9f5b37efb36ccf83cf29699bb5990e6775afee",
+          "polyhaven_md5": "6d129836144e271b30071281241e237d"
+        },
+        "normal": {
+          "source_map": "nor_gl",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cliff_side/cliff_side_nor_gl_2k.jpg",
+          "path": "source/rock/rock_normal.jpg",
+          "resolution": 2048,
+          "size": 3585856,
+          "sha256": "eec5c0bb3daa1ad72f0f9c1d19caf78e84dfedcf3283b35b5a5dcf163718025f",
+          "polyhaven_md5": "8209033c3ad15185977d91c92cf5866f"
+        },
+        "roughness": {
+          "source_map": "Rough",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cliff_side/cliff_side_rough_2k.jpg",
+          "path": "source/rock/rock_roughness.jpg",
+          "resolution": 2048,
+          "size": 1765122,
+          "sha256": "7fd4f6d289b1b44c812533eaea7802e640dda55070b9746025a9d33117a1bd1f",
+          "polyhaven_md5": "44abb195b6c4c7b6da902e97e5bbbef2"
+        },
+        "ao": {
+          "source_map": "AO",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cliff_side/cliff_side_ao_2k.jpg",
+          "path": "source/rock/rock_ao.jpg",
+          "resolution": 2048,
+          "size": 1248581,
+          "sha256": "1eece16c4b89c4acc5e2d3e66cf1b34403e8404f75630df227a854f735c495cd",
+          "polyhaven_md5": "2872dca209647f5723418eddbf63e059"
+        },
+        "height": {
+          "source_map": "Displacement",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cliff_side/cliff_side_disp_2k.jpg",
+          "path": "source/rock/rock_height.jpg",
+          "resolution": 2048,
+          "size": 628945,
+          "sha256": "33ee73491688bccbdf6c23098c6357c1fa866007859e31a708aa50e1b70e1b7a",
+          "polyhaven_md5": "0cff18e450837d68f545e011aa8a84fa"
+        },
+        "arm": {
+          "source_map": "arm",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cliff_side/cliff_side_arm_2k.jpg",
+          "path": "source/rock/rock_arm.jpg",
+          "resolution": 2048,
+          "size": 2130381,
+          "sha256": "4c7eda3983f14892717baea852690840e6b4f6e7f30fb95f4f2c7c25b1856230",
+          "polyhaven_md5": "124bf28fe0bb3733901c7d4bfcf7a13d"
+        }
+      },
+      "runtime": {
+        "albedo_rough": {
+          "path": "runtime/rock_albedo_rough.webp",
+          "size": 2916466,
+          "sha256": "b7b4aff75e6abff6481134bb9cf0898cb593aeda6aced0c655b89d06aead408a",
+          "width": 2048,
+          "height": 2048,
+          "pix_fmt": "yuva420p",
+          "alpha_min": 175,
+          "alpha_max": 244,
+          "alpha_mean": 220.65,
+          "rgb_mean": [
+            122.2,
+            80.3,
+            47.4
+          ]
+        },
+        "normal_ao": {
+          "path": "runtime/rock_normal_ao.webp",
+          "size": 2254126,
+          "sha256": "07b675e229ad919a3e76b381ee648c565e85af2254106fb9102bab33dfc1b34f",
+          "width": 2048,
+          "height": 2048,
+          "pix_fmt": "yuva420p",
+          "alpha_min": 14,
+          "alpha_max": 255,
+          "alpha_mean": 245.87,
+          "rgb_mean": [
+            126.3,
+            116.0,
+            235.1
+          ]
+        }
+      }
+    },
+    "moss": {
+      "polyhaven_id": "aerial_grass_rock",
+      "name": "Aerial Grass Rock",
+      "page": "https://polyhaven.com/a/aerial_grass_rock",
+      "license": "CC0-1.0",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "description": "Free 8K aerial rock texture with moss and grass, rough weathered stone with fine gravel and earthy green-brown tones.",
+      "source_resolution": 2048,
+      "downloaded": "2026-12-18",
+      "maps": {
+        "albedo": {
+          "source_map": "Diffuse",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_grass_rock/aerial_grass_rock_diff_2k.jpg",
+          "path": "source/moss/moss_albedo.jpg",
+          "resolution": 2048,
+          "size": 2624635,
+          "sha256": "1a2ddfa4652adbe00447b940c40019d46f4b88245bc1b341cdf622c2110b7bc5",
+          "polyhaven_md5": "024018554c0002620127749d1f585f3d"
+        },
+        "normal": {
+          "source_map": "nor_gl",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_grass_rock/aerial_grass_rock_nor_gl_2k.jpg",
+          "path": "source/moss/moss_normal.jpg",
+          "resolution": 2048,
+          "size": 3799025,
+          "sha256": "c6aa14b042ce243f93a6ca807f46a085711c23ad316b104578e92df7770ee285",
+          "polyhaven_md5": "0c5423ce365169df7c242933b5137696"
+        },
+        "roughness": {
+          "source_map": "Rough",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_grass_rock/aerial_grass_rock_rough_2k.jpg",
+          "path": "source/moss/moss_roughness.jpg",
+          "resolution": 2048,
+          "size": 1495844,
+          "sha256": "fc0fff40e3378f2f54d225db6e3e566a8563bb2c143eef0f09b543c9d4698776",
+          "polyhaven_md5": "8d181000237d420a73f99dfc260dab17"
+        },
+        "ao": {
+          "source_map": "AO",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_grass_rock/aerial_grass_rock_ao_2k.jpg",
+          "path": "source/moss/moss_ao.jpg",
+          "resolution": 2048,
+          "size": 2162395,
+          "sha256": "2eb11d2282c78126dff97697ae87a35ac5c1e2b7a3aa0b1c67473a0ae0621d03",
+          "polyhaven_md5": "9af2f43497a01ddd406f7b36d718fca4"
+        },
+        "height": {
+          "source_map": "Displacement",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_grass_rock/aerial_grass_rock_disp_2k.jpg",
+          "path": "source/moss/moss_height.jpg",
+          "resolution": 2048,
+          "size": 530342,
+          "sha256": "402db9334208ac6b505e4aa955ee9564d04073e5507b49adfc84282c26181dc8",
+          "polyhaven_md5": "a02fe96ebd14dabd8fc7a829f4a77bac"
+        },
+        "arm": {
+          "source_map": "arm",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_grass_rock/aerial_grass_rock_arm_2k.jpg",
+          "path": "source/moss/moss_arm.jpg",
+          "resolution": 2048,
+          "size": 945301,
+          "sha256": "a7daabd9aa877f861ced2830b792709f31a399324db47df2bdac256c0414fc14",
+          "polyhaven_md5": "1491ee517b5cf713639f3add1b91c933"
+        }
+      },
+      "runtime": {
+        "albedo_rough": {
+          "path": "runtime/moss_albedo_rough.webp",
+          "size": 3766144,
+          "sha256": "f94353478fdac137f89142a8c52536c60fe9440837824cdb66eed7fc20e46a87",
+          "width": 2048,
+          "height": 2048,
+          "pix_fmt": "yuva420p",
+          "alpha_min": 51,
+          "alpha_max": 248,
+          "alpha_mean": 207.19,
+          "rgb_mean": [
+            112.5,
+            95.9,
+            35.6
+          ]
+        },
+        "normal_ao": {
+          "path": "runtime/moss_normal_ao.webp",
+          "size": 4485622,
+          "sha256": "00c256695957df8478fda36eb97fa4bdaadb46e6870ffca9fc4328863240ef04",
+          "width": 2048,
+          "height": 2048,
+          "pix_fmt": "yuva420p",
+          "alpha_min": 0,
+          "alpha_max": 237,
+          "alpha_mean": 137.15,
+          "rgb_mean": [
+            126.2,
+            126.4,
+            243.4
+          ]
+        }
+      }
+    },
+    "gravel": {
+      "polyhaven_id": "clean_pebbles",
+      "name": "Clean Pebbles",
+      "page": "https://polyhaven.com/a/clean_pebbles",
+      "license": "CC0-1.0",
+      "authors": {
+        "Dario Barresi": "Processing ",
+        "Charlotte Baglioni": "Photography"
+      },
+      "description": "Free 8K texture of clean pebble gravel - small rounded stones in earthy brown-gray tones, uneven packed surface with subtle dry sheen and crisp surface detail.",
+      "source_resolution": 2048,
+      "downloaded": "2026-12-18",
+      "maps": {
+        "albedo": {
+          "source_map": "Diffuse",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/clean_pebbles/clean_pebbles_diff_2k.jpg",
+          "path": "source/gravel/gravel_albedo.jpg",
+          "resolution": 2048,
+          "size": 3028597,
+          "sha256": "c895ca99e4dceb9d307acd0a9b502b06936f37382e032a0681c8bf14ff405904",
+          "polyhaven_md5": "6fa01d208cfe5c44303379438cb73a0b"
+        },
+        "normal": {
+          "source_map": "nor_gl",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/clean_pebbles/clean_pebbles_nor_gl_2k.jpg",
+          "path": "source/gravel/gravel_normal.jpg",
+          "resolution": 2048,
+          "size": 4871205,
+          "sha256": "118dbd1ce5875cd0a681a5120b63b4aba8468ad06c62b90107ae23a9654f295e",
+          "polyhaven_md5": "87c1fd460be950ef7e8f323086433126"
+        },
+        "roughness": {
+          "source_map": "Rough",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/clean_pebbles/clean_pebbles_rough_2k.jpg",
+          "path": "source/gravel/gravel_roughness.jpg",
+          "resolution": 2048,
+          "size": 2611761,
+          "sha256": "c1b5f444f1f7c7d833be4394c261449c34d4a95394fa34f522662550cce7a35f",
+          "polyhaven_md5": "94991048cc324ee901cb64210f4e1d95"
+        },
+        "ao": {
+          "source_map": "AO",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/clean_pebbles/clean_pebbles_ao_2k.jpg",
+          "path": "source/gravel/gravel_ao.jpg",
+          "resolution": 2048,
+          "size": 3089973,
+          "sha256": "345e10f756134bf9aa73be84d68c5f262ed91bfabf0494bec36cc17be84f991c",
+          "polyhaven_md5": "0e93aebf4f68af5b61db495c47118ccf"
+        },
+        "height": {
+          "source_map": "Displacement",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/clean_pebbles/clean_pebbles_disp_2k.jpg",
+          "path": "source/gravel/gravel_height.jpg",
+          "resolution": 2048,
+          "size": 1753300,
+          "sha256": "952d415f4cce08d8afcdf2ca74eef4cbee3304d0583e787fbf4a7742b3708452",
+          "polyhaven_md5": "0187f6af7339d13931a1962eadd67bb2"
+        },
+        "arm": {
+          "source_map": "arm",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/clean_pebbles/clean_pebbles_arm_2k.jpg",
+          "path": "source/gravel/gravel_arm.jpg",
+          "resolution": 2048,
+          "size": 3625632,
+          "sha256": "b4f624e638fb416936dbc820f411fca146834ddbb4986c6c1797f8638cdaaa6d",
+          "polyhaven_md5": "a667d7ce1b213470c74a808b6d76fccc"
+        }
+      },
+      "runtime": {
+        "albedo_rough": {
+          "path": "runtime/gravel_albedo_rough.webp",
+          "size": 3435414,
+          "sha256": "8a08da3ed284ea0335d4017fb162c2922e08f0830bf4df56ca96ec85d51ccb86",
+          "width": 2048,
+          "height": 2048,
+          "pix_fmt": "yuva420p",
+          "alpha_min": 153,
+          "alpha_max": 255,
+          "alpha_mean": 196.72,
+          "rgb_mean": [
+            145.9,
+            133.5,
+            123.1
+          ]
+        },
+        "normal_ao": {
+          "path": "runtime/gravel_normal_ao.webp",
+          "size": 4470938,
+          "sha256": "2de0f37404bb44abb4ac7d581f1f730f53bd735e7fd68ae1283cc061fa5e7be7",
+          "width": 2048,
+          "height": 2048,
+          "pix_fmt": "yuva420p",
+          "alpha_min": 18,
+          "alpha_max": 255,
+          "alpha_mean": 183.46,
+          "rgb_mean": [
+            126.0,
+            126.2,
+            218.4
+          ]
+        }
+      }
+    },
+    "palm_bark": {
+      "polyhaven_id": "palm_bark",
+      "name": "Palm Bark",
+      "page": "https://polyhaven.com/a/palm_bark",
+      "license": "CC0-1.0",
+      "authors": {
+        "Charlotte Baglioni": "All"
+      },
+      "description": "Free 8K palm bark texture: dark, fibrous, horizontally ridged surface with layered cracks and subtle mossy tones, rough weathered trunk detail.",
+      "source_resolution": 2048,
+      "downloaded": "2026-12-18",
+      "maps": {
+        "albedo": {
+          "source_map": "Diffuse",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/palm_bark/palm_bark_diff_2k.jpg",
+          "path": "source/palm_bark/palm_bark_albedo.jpg",
+          "resolution": 2048,
+          "size": 2942835,
+          "sha256": "5be19ff60fef0cbddb4381e345a76fdeabcc184d643efbf55f0b34ec687cf480",
+          "polyhaven_md5": "5a32fc35df11b7f2f9e5bb7eb69a61f1"
+        },
+        "normal": {
+          "source_map": "nor_gl",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/palm_bark/palm_bark_nor_gl_2k.jpg",
+          "path": "source/palm_bark/palm_bark_normal.jpg",
+          "resolution": 2048,
+          "size": 5285941,
+          "sha256": "03aec0241647d43f3d14a7596bb54ba2d43d1f4cd3a28b5a880b4abd9bf08161",
+          "polyhaven_md5": "995b7fe587a33e92f8732d6ae54cd11f"
+        },
+        "roughness": {
+          "source_map": "Rough",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/palm_bark/palm_bark_rough_2k.jpg",
+          "path": "source/palm_bark/palm_bark_roughness.jpg",
+          "resolution": 2048,
+          "size": 1144620,
+          "sha256": "385d843d72193f1039fe9fa5ca521c0cc8ad335c9e456cff21beb727a36896cf",
+          "polyhaven_md5": "476c6f9b14f0484291044ae0ea3cc055"
+        },
+        "ao": {
+          "source_map": "AO",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/palm_bark/palm_bark_ao_2k.jpg",
+          "path": "source/palm_bark/palm_bark_ao.jpg",
+          "resolution": 2048,
+          "size": 3043841,
+          "sha256": "edc4378451b28f9e1a8d8582341b61e9b1922f609ad1ee327aabbc177e8073f5",
+          "polyhaven_md5": "fb9e17bc7a10065b4db6a2040372ceb2"
+        },
+        "height": {
+          "source_map": "Displacement",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/palm_bark/palm_bark_disp_2k.jpg",
+          "path": "source/palm_bark/palm_bark_height.jpg",
+          "resolution": 2048,
+          "size": 1590552,
+          "sha256": "15717e8751e4f32949bb5a8916a47655016fff80ff767e8f1973abe8c9420558",
+          "polyhaven_md5": "2cbe32f30aa5a5a31fd5d252461ddb38"
+        },
+        "arm": {
+          "source_map": "arm",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/palm_bark/palm_bark_arm_2k.jpg",
+          "path": "source/palm_bark/palm_bark_arm.jpg",
+          "resolution": 2048,
+          "size": 2906081,
+          "sha256": "656708dc3a5c7c6551240252c116cda5d9be3e9a52ce08c5f34cc8e88a67e484",
+          "polyhaven_md5": "de66ceeb2eaf0c1b6567c0f13e4f23d5"
+        }
+      },
+      "runtime": {
+        "albedo_rough": {
+          "path": "runtime/palm_bark_albedo_rough.webp",
+          "size": 464994,
+          "sha256": "62b126d97da56e4a52be381f0bcfdd25b2d3c10f25d7b5be1bf603ea9314de8f",
+          "width": 1024,
+          "height": 1024,
+          "pix_fmt": "yuva420p",
+          "alpha_min": 232,
+          "alpha_max": 242,
+          "alpha_mean": 237.97,
+          "rgb_mean": [
+            86.7,
+            76.9,
+            67.4
+          ]
+        },
+        "normal_ao": {
+          "path": "runtime/palm_bark_normal_ao.webp",
+          "size": 1319216,
+          "sha256": "51d3e478f6c4ce1df16cb9b107f2c13d3ff750fb1abef011f6c4d4fb55a26a3b",
+          "width": 1024,
+          "height": 1024,
+          "pix_fmt": "yuva420p",
+          "alpha_min": 69,
+          "alpha_max": 255,
+          "alpha_mean": 225.16,
+          "rgb_mean": [
+            126.1,
+            125.4,
+            234.2
+          ]
+        }
+      }
+    },
+    "bark": {
+      "polyhaven_id": "bark_brown_02",
+      "name": "Bark Brown 02",
+      "page": "https://polyhaven.com/a/bark_brown_02",
+      "license": "CC0-1.0",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "description": "Free 8K bark texture showing rough brown tree bark with deep vertical furrows, wooden knots and subtle mossy green patches, high-detail surface relief.",
+      "source_resolution": 2048,
+      "downloaded": "2026-12-18",
+      "maps": {
+        "albedo": {
+          "source_map": "Diffuse",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_brown_02/bark_brown_02_diff_2k.jpg",
+          "path": "source/bark/bark_albedo.jpg",
+          "resolution": 2048,
+          "size": 2356592,
+          "sha256": "285051e34826ace29f4ab438ad35cc1201b2aae0a6157a5f3c0bf6667bbc539e",
+          "polyhaven_md5": "11a2a6039bb5b93f12dcf1689838545b"
+        },
+        "normal": {
+          "source_map": "nor_gl",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_brown_02/bark_brown_02_nor_gl_2k.jpg",
+          "path": "source/bark/bark_normal.jpg",
+          "resolution": 2048,
+          "size": 3707907,
+          "sha256": "aaba4529c3167a7811b4dbf5b4327d054a166c2fc8ea08ebd249a2692adace41",
+          "polyhaven_md5": "39db6c4574fb58de1ad164442e9d6287"
+        },
+        "roughness": {
+          "source_map": "Rough",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_brown_02/bark_brown_02_rough_2k.jpg",
+          "path": "source/bark/bark_roughness.jpg",
+          "resolution": 2048,
+          "size": 1236654,
+          "sha256": "adafcab150c1ca99150c77198329e251437dc00fa1f66019f75624366926996e",
+          "polyhaven_md5": "1c17004a7262d26d3867198a8fd0e8c1"
+        },
+        "ao": {
+          "source_map": "AO",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_brown_02/bark_brown_02_ao_2k.jpg",
+          "path": "source/bark/bark_ao.jpg",
+          "resolution": 2048,
+          "size": 1919982,
+          "sha256": "7efd7e23faf79d17cd906e542028020fac0aed0e0ef7f7b996ab3f980a417951",
+          "polyhaven_md5": "17656666d7bc41f21899e710007101c3"
+        },
+        "height": {
+          "source_map": "Displacement",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_brown_02/bark_brown_02_disp_2k.jpg",
+          "path": "source/bark/bark_height.jpg",
+          "resolution": 2048,
+          "size": 534990,
+          "sha256": "bbcbba94be86527048d658974e43046a53bf2ada01aa8dd991c85d5069b48b23",
+          "polyhaven_md5": "03119b2b95dc7e8e8821cbccc2d1e5e4"
+        },
+        "arm": {
+          "source_map": "arm",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_brown_02/bark_brown_02_arm_2k.jpg",
+          "path": "source/bark/bark_arm.jpg",
+          "resolution": 2048,
+          "size": 849538,
+          "sha256": "d04abcb75755426cb9ae4f3190d5149f631ac35d100b921caeb565e44cd7365a",
+          "polyhaven_md5": "5ff81ced228cdbf328a603263ab6d76d"
+        }
+      },
+      "runtime": {
+        "albedo_rough": {
+          "path": "runtime/bark_albedo_rough.webp",
+          "size": 1025046,
+          "sha256": "094858984dcf8f793c30884516f21468619a946870f9e1bd628987ad7a1b1861",
+          "width": 1024,
+          "height": 1024,
+          "pix_fmt": "yuva420p",
+          "alpha_min": 31,
+          "alpha_max": 255,
+          "alpha_mean": 230.98,
+          "rgb_mean": [
+            93.4,
+            84.6,
+            62.1
+          ]
+        },
+        "normal_ao": {
+          "path": "runtime/bark_normal_ao.webp",
+          "size": 1224620,
+          "sha256": "f3fce93c959cef9fc1dc70c2b94931a37d8356938caba278e8230da69afd4bad",
+          "width": 1024,
+          "height": 1024,
+          "pix_fmt": "yuva420p",
+          "alpha_min": 0,
+          "alpha_max": 241,
+          "alpha_mean": 150.53,
+          "rgb_mean": [
+            126.7,
+            126.6,
+            234.4
+          ]
+        }
+      }
+    }
+  },
+  "leaf_textures": {
+    "generated": "2026-12-18",
+    "generator": "assets/blender/scripts/generate_leaf_textures.py (procedural, original, CC0)",
+    "source": {
+      "leaf_albedo": {
+        "path": "source/leaf/leaf_albedo.png",
+        "resolution": 1024,
+        "size": 1385915,
+        "sha256": "81f9bd256ac77f8e2c56e3bf83fada06f5178e91b03c727bc3e1ead40ca1b1b9",
+        "description": "tileable tropical leaf sheet, RGB sRGB"
+      },
+      "leaf_normal": {
+        "path": "source/leaf/leaf_normal.png",
+        "resolution": 1024,
+        "size": 3022737,
+        "sha256": "b5983a3d66849bf2852d6bd01d52e85d73714f16eb6f8b8dec774153c62398bb",
+        "description": "tileable tangent normal, OpenGL +Y up, linear"
+      },
+      "leaf_roughness": {
+        "path": "source/leaf/leaf_roughness.png",
+        "resolution": 1024,
+        "size": 577688,
+        "sha256": "65fea4c465a8a54f9a0c868ba95c21fca950afcdf9d9299b98f8e6cdc0b7bb28",
+        "description": "tileable grayscale roughness"
+      },
+      "leaf_cluster_albedo": {
+        "path": "source/leaf/leaf_cluster_albedo.png",
+        "resolution": 1024,
+        "size": 635904,
+        "sha256": "8f900535612cd1c829bbbab0e43f8bc5bb26f0fbbab1da33a8f51dc3895527f3",
+        "description": "2x2 sprig atlas RGBA, alpha-test friendly"
+      },
+      "leaf_cluster_normal": {
+        "path": "source/leaf/leaf_cluster_normal.png",
+        "resolution": 1024,
+        "size": 863060,
+        "sha256": "5217bcb5d994e13debda039b689680207971e232ad902af45d1c71361bb792c9",
+        "description": "atlas normal map, OpenGL +Y up"
+      }
+    },
+    "runtime": {
+      "leaf_albedo": {
+        "path": "runtime/leaf_albedo.webp",
+        "resolution": 1024,
+        "size": 161870,
+        "sha256": "4f65042540658eb1e33ca835a372bb57718601cae8f73806913633d018d704c7",
+        "description": "sRGB albedo for palm/fern/grass geometry (opaque)"
+      },
+      "leaf_normal": {
+        "path": "runtime/leaf_normal.webp",
+        "resolution": 1024,
+        "size": 485294,
+        "sha256": "d46d693f9e1c86a1954355b22d26682f7e938c60d9ae90d60a46339f253478cc",
+        "description": "linear tangent normal (OpenGL +Y up)"
+      },
+      "leaf_roughness": {
+        "path": "runtime/leaf_roughness.webp",
+        "resolution": 1024,
+        "size": 158800,
+        "sha256": "5b269f8449d5ac89042d368625a7023e7eb6b3d3e2ac50c1535980dede85bccd",
+        "description": "linear grayscale roughness (decode R channel)"
+      },
+      "leaf_cluster_albedo": {
+        "path": "runtime/leaf_cluster_albedo.webp",
+        "resolution": 1024,
+        "size": 112400,
+        "sha256": "42fb21065bb93a351aefcc342ebec9f6b57b9921d3630579773d55d6c759ef24",
+        "description": "RGBA 2x2 sprig atlas, alphaTest ~0.4-0.5, DoubleSide, sRGB"
+      },
+      "leaf_cluster_normal": {
+        "path": "runtime/leaf_cluster_normal.webp",
+        "resolution": 1024,
+        "size": 166114,
+        "sha256": "7853a353844a1f9ed08e8c3af14f3eddd1a32d3b990f5461f7fc9d327f5534b4",
+        "description": "linear tangent normal for sprig cards (optional)"
+      }
+    },
+    "atlas_layout": "2x2 cells, 512x512 px each, row-major: cell index = row*2 + col (0=top-left). Card UVs map a quad to [col/2..(col+1)/2] x [1-(row+1)/2..1-row/2] (v up).",
+    "notes": "leaf_albedo/normal/roughness tile seamlessly (wrap RepeatWrapping). Atlas has bleed-extended RGB in transparent texels; alpha is crisp binary-like (alphaTest friendly)."
+  },
+  "runtime_packing": {
+    "format": "WebP lossy (libwebp), 4 channels (alpha preserved)",
+    "quality": 90,
+    "resolution": {
+      "sand": 2048,
+      "wet_sand": 2048,
+      "grass": 2048,
+      "dirt": 2048,
+      "rock": 2048,
+      "moss": 2048,
+      "gravel": 2048,
+      "palm_bark": 1024,
+      "bark": 1024
+    },
+    "albedo_rough": "RGB = sRGB albedo (import as SRGBColorSpace); A = linear roughness (do not color-manage)",
+    "normal_ao": "RGB = tangent-space normal map, OpenGL +Y up (linear); A = linear AO (do not color-manage)",
+    "threejs_hint": "texture.colorSpace = THREE.SRGBColorSpace for albedo_rough, THREE.NoColorSpace for normal_ao; sample A via texture sampler in custom shader or split channel in JS."
+  },
+  "standard_textures": {
+    "generated": "2026-12-18",
+    "generator": "assets/blender/scripts/build_standard_textures.py",
+    "format": "1024x1024 WebP for Three.js MeshStandardMaterial: <layer>_albedo.webp (sRGB), <layer>_normal.webp (OpenGL +Y, linear), <layer>_rough.webp (grayscale in G, linear); leaf_* and leaf_cluster_* (albedo RGBA atlas with alpha)",
+    "layers": [
+      "rock",
+      "moss",
+      "bark",
+      "palm_bark",
+      "gravel"
+    ],
+    "files": {
+      "rock_albedo": {
+        "path": "runtime/standard/rock_albedo.webp",
+        "resolution": 1024,
+        "size": 314554,
+        "sha256": "d0053e290ae4c11d2a8d7460511e20fd0506d222392d1357c08fe5dace63dddd",
+        "description": "rock albedo 1024 sRGB"
+      },
+      "rock_normal": {
+        "path": "runtime/standard/rock_normal.webp",
+        "resolution": 1024,
+        "size": 389764,
+        "sha256": "82343a9079b312b2d5e1ae7c10ff275f58191597c06119f267518ae11fc5d850",
+        "description": "rock normal map 1024 OpenGL +Y (linear)"
+      },
+      "rock_rough": {
+        "path": "runtime/standard/rock_rough.webp",
+        "resolution": 1024,
+        "size": 72214,
+        "sha256": "b89b9b60ea77f4b11343abf235996837d7dc0089771f71d78970c6d00433da99",
+        "description": "rock roughness 1024 grayscale in G (linear)"
+      },
+      "moss_albedo": {
+        "path": "runtime/standard/moss_albedo.webp",
+        "resolution": 1024,
+        "size": 393464,
+        "sha256": "940f91a80564ed65de671f7a98b4c17139b49e03c95b45cf53c4c804e4d5b2e6",
+        "description": "moss albedo 1024 sRGB"
+      },
+      "moss_normal": {
+        "path": "runtime/standard/moss_normal.webp",
+        "resolution": 1024,
+        "size": 476192,
+        "sha256": "0a2ba4d29de1f4f639c2f8da66a369f1f5b551ae4d7ae88daffa3a12f3394767",
+        "description": "moss normal map 1024 OpenGL +Y (linear)"
+      },
+      "moss_rough": {
+        "path": "runtime/standard/moss_rough.webp",
+        "resolution": 1024,
+        "size": 272262,
+        "sha256": "05e12b365b08adf964ffda09d107f3742b2ecb4813904286e1f11cd9a47e4b8c",
+        "description": "moss roughness 1024 grayscale in G (linear)"
+      },
+      "bark_albedo": {
+        "path": "runtime/standard/bark_albedo.webp",
+        "resolution": 1024,
+        "size": 441030,
+        "sha256": "b3fce4f9c665b5e18c7597503ef2a7272c62fafaefc3e1b902e194597234c15e",
+        "description": "bark albedo 1024 sRGB"
+      },
+      "bark_normal": {
+        "path": "runtime/standard/bark_normal.webp",
+        "resolution": 1024,
+        "size": 515476,
+        "sha256": "cba1b13d5a5fa96af07c8970eb4b928f01f08856746102c531aa4787af357318",
+        "description": "bark normal map 1024 OpenGL +Y (linear)"
+      },
+      "bark_rough": {
+        "path": "runtime/standard/bark_rough.webp",
+        "resolution": 1024,
+        "size": 237226,
+        "sha256": "5f35c12f83b848835e54112967d1f06240ad97cdee1f4d4c535eaa3913a28f21",
+        "description": "bark roughness 1024 grayscale in G (linear)"
+      },
+      "palm_bark_albedo": {
+        "path": "runtime/standard/palm_bark_albedo.webp",
+        "resolution": 1024,
+        "size": 242752,
+        "sha256": "53f223221554207f3fedf8e88844bff81d9fbe6b032eb36b6ebbef4a5a607653",
+        "description": "palm_bark albedo 1024 sRGB"
+      },
+      "palm_bark_normal": {
+        "path": "runtime/standard/palm_bark_normal.webp",
+        "resolution": 1024,
+        "size": 602584,
+        "sha256": "095abb5c13f673bda61e3d4b24dd39d803245a08fd0f85505a014d3b07e1eca1",
+        "description": "palm_bark normal map 1024 OpenGL +Y (linear)"
+      },
+      "palm_bark_rough": {
+        "path": "runtime/standard/palm_bark_rough.webp",
+        "resolution": 1024,
+        "size": 3958,
+        "sha256": "751e70cb288167ac6031127797baa62c7e8753d3f33f18493fa2005a866e5602",
+        "description": "palm_bark roughness 1024 grayscale in G (linear)"
+      },
+      "gravel_albedo": {
+        "path": "runtime/standard/gravel_albedo.webp",
+        "resolution": 1024,
+        "size": 290642,
+        "sha256": "d20217be58e8a75e9ee30fac964fb18761913aecf47e136bb94d1d841d63d5e4",
+        "description": "gravel albedo 1024 sRGB"
+      },
+      "gravel_normal": {
+        "path": "runtime/standard/gravel_normal.webp",
+        "resolution": 1024,
+        "size": 641206,
+        "sha256": "6e86662892dea25574a704df92868dd76a378f429a6ee5ce5ac803dc6425be00",
+        "description": "gravel normal map 1024 OpenGL +Y (linear)"
+      },
+      "gravel_rough": {
+        "path": "runtime/standard/gravel_rough.webp",
+        "resolution": 1024,
+        "size": 228582,
+        "sha256": "eacc07f1c1aab916c6a95e9f988c666c159a5424a7eaea8a60b8706f161b921a",
+        "description": "gravel roughness 1024 grayscale in G (linear)"
+      },
+      "leaf_albedo": {
+        "path": "runtime/standard/leaf_albedo.webp",
+        "resolution": 1024,
+        "size": 161870,
+        "sha256": "4f65042540658eb1e33ca835a372bb57718601cae8f73806913633d018d704c7",
+        "description": "leaf sheet albedo 1024 sRGB"
+      },
+      "leaf_normal": {
+        "path": "runtime/standard/leaf_normal.webp",
+        "resolution": 1024,
+        "size": 485294,
+        "sha256": "d46d693f9e1c86a1954355b22d26682f7e938c60d9ae90d60a46339f253478cc",
+        "description": "leaf sheet normal 1024 OpenGL +Y"
+      },
+      "leaf_rough": {
+        "path": "runtime/standard/leaf_rough.webp",
+        "resolution": 1024,
+        "size": 158800,
+        "sha256": "5b269f8449d5ac89042d368625a7023e7eb6b3d3e2ac50c1535980dede85bccd",
+        "description": "leaf sheet roughness 1024 grayscale in G"
+      },
+      "leaf_cluster_albedo": {
+        "path": "runtime/standard/leaf_cluster_albedo.webp",
+        "resolution": 1024,
+        "size": 112400,
+        "sha256": "42fb21065bb93a351aefcc342ebec9f6b57b9921d3630579773d55d6c759ef24",
+        "description": "2x2 sprig atlas 1024 RGBA (alpha-test), sRGB"
+      },
+      "leaf_cluster_normal": {
+        "path": "runtime/standard/leaf_cluster_normal.webp",
+        "resolution": 1024,
+        "size": 180618,
+        "sha256": "b8f7c602798b84151b25d5b527a19a68d8e2eb87ece9356dbcdb603ba91094c8",
+        "description": "sprig atlas normal 1024 OpenGL +Y"
+      }
+    },
+    "verification": {
+      "rock": {
+        "albedo_mae": 2.69,
+        "rough_g_mae": 1.27,
+        "normal_mean_rgb": [
+          126.8,
+          117.6,
+          236.0
+        ]
+      },
+      "moss": {
+        "albedo_mae": 3.45,
+        "rough_g_mae": 1.63,
+        "normal_mean_rgb": [
+          126.1,
+          126.4,
+          243.7
+        ]
+      },
+      "bark": {
+        "albedo_mae": 2.62,
+        "rough_g_mae": 1.58,
+        "normal_mean_rgb": [
+          126.7,
+          126.6,
+          234.6
+        ]
+      },
+      "palm_bark": {
+        "albedo_mae": 2.26,
+        "rough_g_mae": 0.57,
+        "normal_mean_rgb": [
+          126.1,
+          125.4,
+          234.4
+        ]
+      },
+      "gravel": {
+        "albedo_mae": 2.43,
+        "rough_g_mae": 1.63,
+        "normal_mean_rgb": [
+          126.5,
+          127.7,
+          219.1
+        ]
+      }
+    }
+  },
+  "island_terrain": {
+    "generated": "2026-12-19",
+    "generator": "assets/blender/scripts/build_island_terrain.py",
+    "docs": "islands/README.md",
+    "report": "assets/blender/island_terrain_report.json",
+    "inputs": "assets/source/islands/islands.json + island_<id>_height.bin (513x513 float32 LE meters)",
+    "exported_so_far": {
+      "black_sand": {
+        "biome": "black_sand",
+        "R": 98,
+        "peak": 13,
+        "terrain_glb": "assets/models/islands/island_black_sand_terrain.glb",
+        "terrain_tris": 43082,
+        "splat": {
+          "path": "assets/textures/terrain/islands/island_black_sand_splat.webp",
+          "bytes": 542596,
+          "channel_mean": {
+            "grass": 0.1631,
+            "rock": 0.057,
+            "dirt": 0.0161,
+            "moss": 0.0772,
+            "sand": 0.6867
+          },
+          "format": "2048x2048 RGBA lossless WebP; R=grass G=rock B=dirt A=moss (A=round(moss*254/255*255? see README; bias<=1/255)), sand=1-sum; top row=lz=+half"
+        },
+        "normal_ao": {
+          "path": "assets/textures/terrain/islands/island_black_sand_normal_ao.webp",
+          "bytes": 337964,
+          "resolution": 2048,
+          "ao_mean": 0.984,
+          "normal_xy_p99": 0.232,
+          "format": "RGBA WebP q90: RGB tangent normal OpenGL +Y up, A AO; top row=lz=+half"
+        },
+        "height_png": {
+          "path": "assets/textures/terrain/islands/height/island_black_sand_height.png",
+          "bytes": 1736455,
+          "resolution": 1024,
+          "range_m": [
+            -25.0,
+            15.0
+          ],
+          "format": "1024x1024 16-bit grayscale PNG normalized to range_m; top row=lz=+half"
+        },
+        "scatter": {
+          "path": "assets/models/islands/scatter/island_black_sand_scatter.json",
+          "total": 850,
+          "counts": {
+            "grass_clump_a": 215,
+            "grass_clump_b": 238,
+            "grass_tall_a": 119,
+            "plant_bush_a": 24,
+            "plant_bush_b": 22,
+            "plant_fern_a": 30,
+            "plant_fern_b": 28,
+            "prop_driftwood_a": 6,
+            "prop_driftwood_b": 5,
+            "prop_pebbles_a": 14,
+            "prop_pebbles_b": 20,
+            "prop_shell_a": 6,
+            "prop_shell_b": 17,
+            "rock_boulder_a": 16,
+            "rock_boulder_b": 12,
+            "rock_cliff_slab_a": 7,
+            "rock_cluster_a": 14,
+            "tree_broadleaf_a": 12,
+            "tree_broadleaf_b": 9,
+            "tree_palm_a": 15,
+            "tree_palm_b": 9,
+            "tree_palm_c": 12
+          }
+        }
+      },
+      "quiet_cove": {
+        "biome": "lush",
+        "R": 108,
+        "peak": 19,
+        "terrain_glb": "assets/models/islands/island_quiet_cove_terrain.glb",
+        "terrain_tris": 41396,
+        "splat": {
+          "path": "assets/textures/terrain/islands/island_quiet_cove_splat.webp",
+          "bytes": 594550,
+          "channel_mean": {
+            "grass": 0.1562,
+            "rock": 0.048,
+            "dirt": 0.0174,
+            "moss": 0.0864,
+            "sand": 0.692
+          },
+          "format": "2048x2048 RGBA lossless WebP; R=grass G=rock B=dirt A=moss (A=round(moss*254/255*255? see README; bias<=1/255)), sand=1-sum; top row=lz=+half"
+        },
+        "normal_ao": {
+          "path": "assets/textures/terrain/islands/island_quiet_cove_normal_ao.webp",
+          "bytes": 378182,
+          "resolution": 2048,
+          "ao_mean": 0.975,
+          "normal_xy_p99": 0.308,
+          "format": "RGBA WebP q90: RGB tangent normal OpenGL +Y up, A AO; top row=lz=+half"
+        },
+        "height_png": {
+          "path": "assets/textures/terrain/islands/height/island_quiet_cove_height.png",
+          "bytes": 1741792,
+          "resolution": 1024,
+          "range_m": [
+            -25.0,
+            20.0
+          ],
+          "format": "1024x1024 16-bit grayscale PNG normalized to range_m; top row=lz=+half"
+        },
+        "scatter": {
+          "path": "assets/models/islands/scatter/island_quiet_cove_scatter.json",
+          "total": 839,
+          "counts": {
+            "grass_clump_a": 235,
+            "grass_clump_b": 251,
+            "grass_tall_a": 105,
+            "plant_bush_a": 28,
+            "plant_bush_b": 17,
+            "plant_fern_a": 25,
+            "plant_fern_b": 19,
+            "prop_driftwood_a": 5,
+            "prop_driftwood_b": 1,
+            "prop_pebbles_a": 16,
+            "prop_pebbles_b": 14,
+            "prop_shell_a": 15,
+            "prop_shell_b": 15,
+            "rock_boulder_a": 11,
+            "rock_boulder_b": 14,
+            "rock_cliff_slab_a": 6,
+            "rock_cluster_a": 13,
+            "tree_broadleaf_a": 8,
+            "tree_broadleaf_b": 6,
+            "tree_palm_a": 14,
+            "tree_palm_b": 8,
+            "tree_palm_c": 13
+          }
+        }
+      },
+      "rotten_fort": {
+        "biome": "swamp",
+        "R": 124,
+        "peak": 17,
+        "terrain_glb": "assets/models/islands/island_rotten_fort_terrain.glb",
+        "terrain_tris": 42658,
+        "splat": {
+          "path": "assets/textures/terrain/islands/island_rotten_fort_splat.webp",
+          "bytes": 766790,
+          "channel_mean": {
+            "grass": 0.1603,
+            "rock": 0.0371,
+            "dirt": 0.0287,
+            "moss": 0.1093,
+            "sand": 0.6645
+          },
+          "format": "2048x2048 RGBA lossless WebP; R=grass G=rock B=dirt A=moss (A=round(moss*254/255*255? see README; bias<=1/255)), sand=1-sum; top row=lz=+half"
+        },
+        "normal_ao": {
+          "path": "assets/textures/terrain/islands/island_rotten_fort_normal_ao.webp",
+          "bytes": 391598,
+          "resolution": 2048,
+          "ao_mean": 0.965,
+          "normal_xy_p99": 0.305,
+          "format": "RGBA WebP q90: RGB tangent normal OpenGL +Y up, A AO; top row=lz=+half"
+        },
+        "height_png": {
+          "path": "assets/textures/terrain/islands/height/island_rotten_fort_height.png",
+          "bytes": 1708476,
+          "resolution": 1024,
+          "range_m": [
+            -25.0,
+            25.0
+          ],
+          "format": "1024x1024 16-bit grayscale PNG normalized to range_m; top row=lz=+half"
+        },
+        "scatter": {
+          "path": "assets/models/islands/scatter/island_rotten_fort_scatter.json",
+          "total": 412,
+          "counts": {
+            "grass_clump_a": 83,
+            "grass_clump_b": 88,
+            "grass_tall_a": 74,
+            "plant_bush_a": 15,
+            "plant_bush_b": 19,
+            "plant_fern_a": 27,
+            "plant_fern_b": 20,
+            "prop_driftwood_a": 7,
+            "prop_driftwood_b": 6,
+            "prop_pebbles_a": 1,
+            "prop_pebbles_b": 6,
+            "prop_shell_a": 4,
+            "prop_shell_b": 4,
+            "rock_boulder_a": 11,
+            "rock_boulder_b": 12,
+            "rock_cliff_slab_a": 3,
+            "rock_cluster_a": 6,
+            "tree_broadleaf_a": 5,
+            "tree_broadleaf_b": 5,
+            "tree_dead_a": 4,
+            "tree_dead_b": 8,
+            "tree_palm_b": 2,
+            "tree_palm_c": 2
+          }
+        }
+      },
+      "ashen_peak": {
+        "biome": "volcanic",
+        "R": 136,
+        "peak": 52,
+        "terrain_glb": "assets/models/islands/island_ashen_peak_terrain.glb",
+        "terrain_tris": 45364,
+        "splat": {
+          "path": "assets/textures/terrain/islands/island_ashen_peak_splat.webp",
+          "bytes": 1030684,
+          "channel_mean": {
+            "grass": 0.0959,
+            "rock": 0.14,
+            "dirt": 0.0218,
+            "moss": 0.1112,
+            "sand": 0.631
+          },
+          "format": "2048x2048 RGBA lossless WebP; R=grass G=rock B=dirt A=moss (A=round(moss*254/255*255? see README; bias<=1/255)), sand=1-sum; top row=lz=+half"
+        },
+        "normal_ao": {
+          "path": "assets/textures/terrain/islands/island_ashen_peak_normal_ao.webp",
+          "bytes": 747510,
+          "resolution": 2048,
+          "ao_mean": 0.858,
+          "normal_xy_p99": 0.448,
+          "format": "RGBA WebP q90: RGB tangent normal OpenGL +Y up, A AO; top row=lz=+half"
+        },
+        "height_png": {
+          "path": "assets/textures/terrain/islands/height/island_ashen_peak_height.png",
+          "bytes": 1696109,
+          "resolution": 1024,
+          "range_m": [
+            -25.0,
+            60.0
+          ],
+          "format": "1024x1024 16-bit grayscale PNG normalized to range_m; top row=lz=+half"
+        },
+        "scatter": {
+          "path": "assets/models/islands/scatter/island_ashen_peak_scatter.json",
+          "total": 295,
+          "counts": {
+            "prop_driftwood_a": 3,
+            "prop_driftwood_b": 6,
+            "prop_pebbles_a": 61,
+            "prop_pebbles_b": 58,
+            "prop_shell_a": 4,
+            "prop_shell_b": 6,
+            "rock_boulder_a": 46,
+            "rock_boulder_b": 52,
+            "rock_cliff_slab_a": 18,
+            "rock_cluster_a": 28,
+            "tree_dead_a": 7,
+            "tree_dead_b": 6
+          }
+        }
+      },
+      "sunken_temple": {
+        "biome": "cursed",
+        "R": 120,
+        "peak": 26,
+        "terrain_glb": "assets/models/islands/island_sunken_temple_terrain.glb",
+        "terrain_tris": 41634,
+        "splat": {
+          "path": "assets/textures/terrain/islands/island_sunken_temple_splat.webp",
+          "bytes": 834922,
+          "channel_mean": {
+            "grass": 0.1361,
+            "rock": 0.0596,
+            "dirt": 0.0303,
+            "moss": 0.1176,
+            "sand": 0.6563
+          },
+          "format": "2048x2048 RGBA lossless WebP; R=grass G=rock B=dirt A=moss (A=round(moss*254/255*255? see README; bias<=1/255)), sand=1-sum; top row=lz=+half"
+        },
+        "normal_ao": {
+          "path": "assets/textures/terrain/islands/island_sunken_temple_normal_ao.webp",
+          "bytes": 512856,
+          "resolution": 2048,
+          "ao_mean": 0.939,
+          "normal_xy_p99": 0.369,
+          "format": "RGBA WebP q90: RGB tangent normal OpenGL +Y up, A AO; top row=lz=+half"
+        },
+        "height_png": {
+          "path": "assets/textures/terrain/islands/height/island_sunken_temple_height.png",
+          "bytes": 1700626,
+          "resolution": 1024,
+          "range_m": [
+            -25.0,
+            35.0
+          ],
+          "format": "1024x1024 16-bit grayscale PNG normalized to range_m; top row=lz=+half"
+        },
+        "scatter": {
+          "path": "assets/models/islands/scatter/island_sunken_temple_scatter.json",
+          "total": 385,
+          "counts": {
+            "grass_clump_a": 68,
+            "grass_clump_b": 57,
+            "grass_tall_a": 57,
+            "plant_bush_a": 24,
+            "plant_bush_b": 19,
+            "plant_fern_a": 15,
+            "plant_fern_b": 25,
+            "prop_driftwood_a": 4,
+            "prop_driftwood_b": 5,
+            "prop_pebbles_a": 9,
+            "prop_pebbles_b": 8,
+            "prop_shell_a": 5,
+            "prop_shell_b": 8,
+            "rock_boulder_a": 20,
+            "rock_boulder_b": 21,
+            "rock_cliff_slab_a": 6,
+            "rock_cluster_a": 16,
+            "tree_broadleaf_a": 4,
+            "tree_broadleaf_b": 6,
+            "tree_dead_a": 3,
+            "tree_dead_b": 5
+          }
+        }
+      },
+      "skull_island": {
+        "biome": "skull",
+        "R": 142,
+        "peak": 38,
+        "terrain_glb": "assets/models/islands/island_skull_island_terrain.glb",
+        "terrain_tris": 45308,
+        "splat": {
+          "path": "assets/textures/terrain/islands/island_skull_island_splat.webp",
+          "bytes": 1079808,
+          "channel_mean": {
+            "grass": 0.093,
+            "rock": 0.1178,
+            "dirt": 0.038,
+            "moss": 0.1192,
+            "sand": 0.632
+          },
+          "format": "2048x2048 RGBA lossless WebP; R=grass G=rock B=dirt A=moss (A=round(moss*254/255*255? see README; bias<=1/255)), sand=1-sum; top row=lz=+half"
+        },
+        "normal_ao": {
+          "path": "assets/textures/terrain/islands/island_skull_island_normal_ao.webp",
+          "bytes": 689380,
+          "resolution": 2048,
+          "ao_mean": 0.878,
+          "normal_xy_p99": 0.42,
+          "format": "RGBA WebP q90: RGB tangent normal OpenGL +Y up, A AO; top row=lz=+half"
+        },
+        "height_png": {
+          "path": "assets/textures/terrain/islands/height/island_skull_island_height.png",
+          "bytes": 1719857,
+          "resolution": 1024,
+          "range_m": [
+            -25.0,
+            40.0
+          ],
+          "format": "1024x1024 16-bit grayscale PNG normalized to range_m; top row=lz=+half"
+        },
+        "scatter": {
+          "path": "assets/models/islands/scatter/island_skull_island_scatter.json",
+          "total": 310,
+          "counts": {
+            "prop_driftwood_a": 4,
+            "prop_driftwood_b": 4,
+            "prop_pebbles_a": 60,
+            "prop_pebbles_b": 56,
+            "prop_shell_a": 3,
+            "prop_shell_b": 10,
+            "rock_boulder_a": 54,
+            "rock_boulder_b": 51,
+            "rock_cliff_slab_a": 21,
+            "rock_cluster_a": 29,
+            "tree_dead_a": 10,
+            "tree_dead_b": 8
+          }
+        }
+      },
+      "blood_reef": {
+        "biome": "rocky",
+        "R": 78,
+        "peak": 15,
+        "terrain_glb": "assets/models/islands/island_blood_reef_terrain.glb",
+        "terrain_tris": 38598,
+        "splat": {
+          "path": "assets/textures/terrain/islands/island_blood_reef_splat.webp",
+          "bytes": 1067128,
+          "channel_mean": {
+            "grass": 0.1508,
+            "rock": 0.1082,
+            "dirt": 0.0265,
+            "moss": 0.082,
+            "sand": 0.6324
+          },
+          "format": "2048x2048 RGBA lossless WebP; R=grass G=rock B=dirt A=moss (A=round(moss*254/255*255? see README; bias<=1/255)), sand=1-sum; top row=lz=+half"
+        },
+        "normal_ao": {
+          "path": "assets/textures/terrain/islands/island_blood_reef_normal_ao.webp",
+          "bytes": 831320,
+          "resolution": 2048,
+          "ao_mean": 0.85,
+          "normal_xy_p99": 0.522,
+          "format": "RGBA WebP q90: RGB tangent normal OpenGL +Y up, A AO; top row=lz=+half"
+        },
+        "height_png": {
+          "path": "assets/textures/terrain/islands/height/island_blood_reef_height.png",
+          "bytes": 1728463,
+          "resolution": 1024,
+          "range_m": [
+            -25.0,
+            20.0
+          ],
+          "format": "1024x1024 16-bit grayscale PNG normalized to range_m; top row=lz=+half"
+        },
+        "scatter": {
+          "path": "assets/models/islands/scatter/island_blood_reef_scatter.json",
+          "total": 442,
+          "counts": {
+            "grass_clump_a": 77,
+            "grass_clump_b": 53,
+            "grass_tall_a": 76,
+            "plant_bush_a": 25,
+            "plant_bush_b": 20,
+            "plant_fern_a": 11,
+            "plant_fern_b": 20,
+            "prop_driftwood_a": 3,
+            "prop_driftwood_b": 4,
+            "prop_pebbles_a": 16,
+            "prop_pebbles_b": 11,
+            "prop_shell_a": 6,
+            "prop_shell_b": 5,
+            "rock_boulder_a": 18,
+            "rock_boulder_b": 27,
+            "rock_cliff_slab_a": 15,
+            "rock_cluster_a": 15,
+            "tree_broadleaf_a": 6,
+            "tree_broadleaf_b": 3,
+            "tree_dead_a": 2,
+            "tree_dead_b": 1,
+            "tree_palm_a": 2,
+            "tree_palm_b": 6,
+            "tree_palm_c": 6,
+            "tree_pine_a": 7,
+            "tree_pine_b": 7
+          }
+        }
+      },
+      "emerald_atoll": {
+        "biome": "lush",
+        "R": 96,
+        "peak": 12,
+        "terrain_glb": "assets/models/islands/island_emerald_atoll_terrain.glb",
+        "terrain_tris": 42374,
+        "splat": {
+          "path": "assets/textures/terrain/islands/island_emerald_atoll_splat.webp",
+          "bytes": 669662,
+          "channel_mean": {
+            "grass": 0.1694,
+            "rock": 0.0496,
+            "dirt": 0.0267,
+            "moss": 0.0823,
+            "sand": 0.6719
+          },
+          "format": "2048x2048 RGBA lossless WebP; R=grass G=rock B=dirt A=moss (A=round(moss*254/255*255? see README; bias<=1/255)), sand=1-sum; top row=lz=+half"
+        },
+        "normal_ao": {
+          "path": "assets/textures/terrain/islands/island_emerald_atoll_normal_ao.webp",
+          "bytes": 413052,
+          "resolution": 2048,
+          "ao_mean": 0.972,
+          "normal_xy_p99": 0.322,
+          "format": "RGBA WebP q90: RGB tangent normal OpenGL +Y up, A AO; top row=lz=+half"
+        },
+        "height_png": {
+          "path": "assets/textures/terrain/islands/height/island_emerald_atoll_height.png",
+          "bytes": 1730152,
+          "resolution": 1024,
+          "range_m": [
+            -25.0,
+            15.0
+          ],
+          "format": "1024x1024 16-bit grayscale PNG normalized to range_m; top row=lz=+half"
+        },
+        "scatter": {
+          "path": "assets/models/islands/scatter/island_emerald_atoll_scatter.json",
+          "total": 933,
+          "counts": {
+            "grass_clump_a": 237,
+            "grass_clump_b": 257,
+            "grass_tall_a": 173,
+            "plant_bush_a": 16,
+            "plant_bush_b": 24,
+            "plant_fern_a": 30,
+            "plant_fern_b": 35,
+            "prop_driftwood_a": 3,
+            "prop_driftwood_b": 3,
+            "prop_pebbles_a": 15,
+            "prop_pebbles_b": 12,
+            "prop_shell_a": 15,
+            "prop_shell_b": 15,
+            "rock_boulder_a": 12,
+            "rock_boulder_b": 10,
+            "rock_cliff_slab_a": 9,
+            "rock_cluster_a": 10,
+            "tree_broadleaf_a": 6,
+            "tree_broadleaf_b": 10,
+            "tree_palm_a": 15,
+            "tree_palm_b": 17,
+            "tree_palm_c": 9
+          }
+        }
+      },
+      "outcast_lighthouse": {
+        "biome": "rocky",
+        "R": 92,
+        "peak": 27,
+        "terrain_glb": "assets/models/islands/island_outcast_lighthouse_terrain.glb",
+        "terrain_tris": 42336,
+        "splat": {
+          "path": "assets/textures/terrain/islands/island_outcast_lighthouse_splat.webp",
+          "bytes": 1066966,
+          "channel_mean": {
+            "grass": 0.1473,
+            "rock": 0.125,
+            "dirt": 0.0206,
+            "moss": 0.0828,
+            "sand": 0.6243
+          },
+          "format": "2048x2048 RGBA lossless WebP; R=grass G=rock B=dirt A=moss (A=round(moss*254/255*255? see README; bias<=1/255)), sand=1-sum; top row=lz=+half"
+        },
+        "normal_ao": {
+          "path": "assets/textures/terrain/islands/island_outcast_lighthouse_normal_ao.webp",
+          "bytes": 872140,
+          "resolution": 2048,
+          "ao_mean": 0.834,
+          "normal_xy_p99": 0.502,
+          "format": "RGBA WebP q90: RGB tangent normal OpenGL +Y up, A AO; top row=lz=+half"
+        },
+        "height_png": {
+          "path": "assets/textures/terrain/islands/height/island_outcast_lighthouse_height.png",
+          "bytes": 1720112,
+          "resolution": 1024,
+          "range_m": [
+            -25.0,
+            30.0
+          ],
+          "format": "1024x1024 16-bit grayscale PNG normalized to range_m; top row=lz=+half"
+        },
+        "scatter": {
+          "path": "assets/models/islands/scatter/island_outcast_lighthouse_scatter.json",
+          "total": 430,
+          "counts": {
+            "grass_clump_a": 77,
+            "grass_clump_b": 62,
+            "grass_tall_a": 71,
+            "plant_bush_a": 20,
+            "plant_bush_b": 20,
+            "plant_fern_a": 13,
+            "plant_fern_b": 7,
+            "prop_driftwood_a": 4,
+            "prop_driftwood_b": 3,
+            "prop_pebbles_a": 16,
+            "prop_pebbles_b": 9,
+            "prop_shell_a": 1,
+            "prop_shell_b": 4,
+            "rock_boulder_a": 31,
+            "rock_boulder_b": 21,
+            "rock_cliff_slab_a": 16,
+            "rock_cluster_a": 23,
+            "tree_broadleaf_a": 5,
+            "tree_broadleaf_b": 6,
+            "tree_dead_a": 2,
+            "tree_dead_b": 2,
+            "tree_palm_a": 3,
+            "tree_palm_b": 2,
+            "tree_palm_c": 1,
+            "tree_pine_a": 10,
+            "tree_pine_b": 1
+          }
+        }
+      },
+      "frost_fang": {
+        "biome": "frost",
+        "R": 106,
+        "peak": 34,
+        "terrain_glb": "assets/models/islands/island_frost_fang_terrain.glb",
+        "terrain_tris": 42186,
+        "splat": {
+          "path": "assets/textures/terrain/islands/island_frost_fang_splat.webp",
+          "bytes": 1083490,
+          "channel_mean": {
+            "grass": 0.1535,
+            "rock": 0.1288,
+            "dirt": 0.0204,
+            "moss": 0.0807,
+            "sand": 0.6167
+          },
+          "format": "2048x2048 RGBA lossless WebP; R=grass G=rock B=dirt A=moss (A=round(moss*254/255*255? see README; bias<=1/255)), sand=1-sum; top row=lz=+half"
+        },
+        "normal_ao": {
+          "path": "assets/textures/terrain/islands/island_frost_fang_normal_ao.webp",
+          "bytes": 827054,
+          "resolution": 2048,
+          "ao_mean": 0.831,
+          "normal_xy_p99": 0.492,
+          "format": "RGBA WebP q90: RGB tangent normal OpenGL +Y up, A AO; top row=lz=+half"
+        },
+        "height_png": {
+          "path": "assets/textures/terrain/islands/height/island_frost_fang_height.png",
+          "bytes": 1717675,
+          "resolution": 1024,
+          "range_m": [
+            -25.0,
+            40.0
+          ],
+          "format": "1024x1024 16-bit grayscale PNG normalized to range_m; top row=lz=+half"
+        },
+        "scatter": {
+          "path": "assets/models/islands/scatter/island_frost_fang_scatter.json",
+          "total": 299,
+          "counts": {
+            "grass_clump_a": 31,
+            "grass_clump_b": 50,
+            "grass_tall_a": 15,
+            "plant_bush_a": 5,
+            "plant_bush_b": 9,
+            "plant_fern_a": 10,
+            "plant_fern_b": 6,
+            "prop_driftwood_a": 1,
+            "prop_driftwood_b": 6,
+            "prop_pebbles_a": 26,
+            "prop_pebbles_b": 16,
+            "prop_shell_a": 2,
+            "prop_shell_b": 1,
+            "rock_boulder_a": 31,
+            "rock_boulder_b": 26,
+            "rock_cliff_slab_a": 13,
+            "rock_cluster_a": 18,
+            "tree_dead_a": 1,
+            "tree_dead_b": 7,
+            "tree_pine_a": 12,
+            "tree_pine_b": 13
+          }
+        }
+      }
+    }
+  }
+}

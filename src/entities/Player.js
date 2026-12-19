@@ -18,12 +18,15 @@ export class Player {
     this.rum = 3; this.maxRum = 3;
     this.invuln = 0;
     this.hurtFlash = 0;
+    this.curse = 0;
 
     // foot state
     this.px = 0; this.py = 0; this.pz = 0;
     this.vx = 0; this.vy = 0; this.vz = 0;
     this.yaw = 0; this.pitch = 0;
     this.onGround = true; this.swimming = false;
+    this.diving = false; this.diveDepth = 0; this.submerged = false;
+    this._bubbleT = 0;
     this.wading = 0;
     this.surface = 'terrain';
     this.currentIsland = null;
@@ -76,8 +79,13 @@ export class Player {
     this.vx = this.vy = this.vz = 0;
     this.yaw = yaw; this.pitch = 0;
     this.onGround = true; this.swimming = false;
+    this._clearWaterState();
     this.currentIsland = gi?.island || this.world.islandForPoint(x, z);
     this.syncFoot(0.016);
+  }
+
+  _clearWaterState() {
+    this.diving = false; this.diveDepth = 0; this.submerged = false; this._bubbleT = 0;
   }
 
   placeAtIsland(isl, which = 'spawn') {
@@ -105,6 +113,7 @@ export class Player {
     }
     this.yaw = yaw; this.pitch = -0.05;
     this.onGround = true; this.swimming = false;
+    this._clearWaterState();
     this.syncFoot(0.016);
   }
 
@@ -118,6 +127,8 @@ export class Player {
     this.yaw = 0; this.pitch = -0.04;
     this.jumpReq = false;
     this.jumpPressed = false;
+    this._clearWaterState();
+    this.swimming = false;
     this.refillRum();
   }
 
@@ -156,6 +167,8 @@ export class Player {
     this.yaw = 0; this.pitch = -0.04;
     this.jumpReq = false;
     this.jumpPressed = false;
+    this._clearWaterState();
+    this.swimming = false;
     ship.capstanHold = false;
     this.refillRum();
   }
@@ -206,6 +219,7 @@ export class Player {
     if (info) this.ly = info.y;
     this.lvx = 0; this.lvz = 0;
     this.yaw = 0; this.pitch = -0.05;
+    this._clearWaterState();
     ship.capstanHold = false;
     ship.sailTarget = this._capstanSail ?? ship.sailTarget;
     ship.steerInput = 0;
@@ -224,6 +238,7 @@ export class Player {
     const h = ship.model.helm;
     this.mode = 'ship';
     this.helmStation = 'wheel';
+    this._clearWaterState();
     ship.capstanHold = false;
     this.lx = 0; this.lz = h ? h.exitLz : 7.05; this.ly = h ? h.deckY : 3.05;
     this.yaw = 0; this.pitch = -0.05;
@@ -265,6 +280,9 @@ export class Player {
     this.hp = Math.max(0, this.hp - dmg);
     this.invuln = 0.32;
     this.hurtFlash = 1;
+    if (kind !== 'fall' && kind !== 'drown') {
+      this.curse = Math.max(this.curse, clamp(0.85 + dmg * 0.003, 0.85, 1));
+    }
     this.addShake(clamp(0.3 + dmg * 0.02, 0.3, 0.9));
     const fx = this.game.effects;
     const audio = this.game.audio;
@@ -291,6 +309,8 @@ export class Player {
   die(fromPos) {
     if (!this.alive) return;
     this.alive = false;
+    this.curse = 0;
+    this._clearWaterState();
     this.game.audio?.play('death');
     this.game.onPlayerDied?.(fromPos);
   }
@@ -299,6 +319,8 @@ export class Player {
     this.alive = true;
     this.hp = this.maxHp; this.rum = this.maxRum;
     this.invuln = 1.2;
+    this.curse = 0;
+    this._clearWaterState();
     this.placeAtIsland(isl, 'spawn');
   }
 
@@ -336,6 +358,8 @@ export class Player {
     return {
       bobAmp: this.bobAmp, bobPhase: this.bobPhase, sprinting,
       lookDX: lx, lookDY: ly, steering: this.mode === 'helm',
+      swimming: this.swimming, submerged: this.submerged, diveDepth: this.diveDepth,
+      falling: this.mode === 'foot' && !this.onGround && !this.swimming,
     };
   }
 
@@ -345,6 +369,7 @@ export class Player {
   update(dt, input) {
     this.invuln = Math.max(0, this.invuln - dt);
     this.hurtFlash = Math.max(0, this.hurtFlash - dt * 2.2);
+    if (this.curse > 0) this.curse = Math.max(0, this.curse - dt * 0.35);
     // recoil spring
     this.recoilVel += (-this.pitch * 0) * 0; // no-op keep simple
     this.shake = damp(this.shake, 0, 5.5, dt);
@@ -382,7 +407,7 @@ export class Player {
 
     const wantSprint = input.sprint && fwdIn > 0.1 && !this.swimming;
     let maxSp = wantSprint ? FOOT_SPRINT : FOOT_WALK;
-    if (this.swimming) maxSp = FOOT_SWIM;
+    if (this.swimming) maxSp = FOOT_SWIM * lerp(1, 0.85, clamp(this.diveDepth, 0, 1));
     else if (this.wading > 0.35) maxSp *= lerp(1, 0.62, clamp(this.wading, 0, 1));
     this.movingFast = wantSprint && wl > 0.1;
 
@@ -452,24 +477,43 @@ export class Player {
     }
 
     if (this.swimming) {
-      // float at water surface with gentle bob
-      const targetFeet = waterY - 1.22 + Math.sin(this.bobPhase * 0.6) * 0.05;
-      this.py = damp(this.py, targetFeet, 5.5, dt);
-      this.vy = 0; this.onGround = false; this.airTime = 0;
+      // Shift held: dive smoothly; released: float back up. Seabed stops the descent.
+      this.diving = !!input.sprint;
+      this.diveDepth = damp(this.diveDepth, this.diving ? 1 : 0, this.diving ? 0.85 : 1.3, dt);
+      const surfaceBob = Math.sin(this.bobPhase * 0.6) * 0.05 * (1 - this.diveDepth);
+      const targetFeet = Math.max(waterY - 1.22 - 4.5 * this.diveDepth + surfaceBob, groundY + 0.72);
+      const vTarget = clamp((targetFeet - this.py) * 3.2, -2.4, 2.4);
+      this.vy = damp(this.vy, vTarget, 6, dt);
+      this.py += this.vy * dt;
+      this.onGround = false; this.airTime = 0;
       this.wading = 1;
-      this.bobPhase += dt * 2.2 * (Math.hypot(this.vx, this.vz) > 0.4 ? 1 : 0.35);
-      // splash sounds while swimming
+      this.bobPhase += dt * 2.2 * (Math.hypot(this.vx, this.vz) > 0.4 ? 1 : 0.35) * (1 - this.diveDepth * 0.5);
+      // bubbles / small swirl while submerged
+      if (this.submerged || this.diveDepth > 0.35) {
+        this._bubbleT -= dt;
+        if (this._bubbleT <= 0) {
+          this._bubbleT = 0.42 + Math.random() * 0.35;
+          if (fx) {
+            const bx = this.px - Math.sin(this.yaw) * 1.0 + (Math.random() - 0.5) * 0.8;
+            const bz = this.pz - Math.cos(this.yaw) * 1.0 + (Math.random() - 0.5) * 0.8;
+            fx.foamBurst(bx, this.py + 1.5, bz, 4, 0.4, [0.78, 0.97, 1.0], 1.5);
+          }
+        }
+      } else this._bubbleT = 0;
+      // surface splashes & sounds while swimming
       this.stepDist += Math.hypot(this.vx, this.vz) * dt;
       if (this.stepDist > 2.2) {
         this.stepDist = 0;
         audio?.play('stepWater');
-        if (fx) fx.footstepSplash(this.px, waterY, this.pz, 0.9);
+        if (fx && this.diveDepth < 0.25) fx.footstepSplash(this.px, waterY, this.pz, 0.9);
       }
       if (!wasSwimming) {
         audio?.play('splash', { power: 0.8 });
         if (fx) fx.splash(this.px, waterY, this.pz, 14, 1.1);
       }
     } else {
+      if (wasSwimming) { this.vy = Math.min(this.vy, 0); this.diving = false; }
+      this.diveDepth = damp(this.diveDepth, 0, 5, dt);
       // land / wading physics
       if (this.jumpPressed && this.onGround) {
         this.vy = 6.1; this.onGround = false; this.airTime = 0;
@@ -488,7 +532,7 @@ export class Player {
           if (fx) fx.dust(this.px, groundY + 0.1, this.pz, 4, [0.65, 0.58, 0.45]);
         }
         // wading splash on landing
-        if (!wasOnGround && this.vy < -2 && waterY > groundY + 0.15) {
+        if (!wasSwimming && !wasOnGround && this.vy < -2 && waterY > groundY + 0.15) {
           this.swimming = true;
         }
         this.py = groundY; this.vy = 0; this.onGround = true; this.airTime = 0;
@@ -528,6 +572,7 @@ export class Player {
 
     // staying on ship deck? (foot mode shouldn't happen on ship)
     this.syncFoot(dt);
+    this.submerged = this.eyePos.y < waterY - 0.05;
   }
 
   syncFoot(dt) {

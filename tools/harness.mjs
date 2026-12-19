@@ -6,12 +6,16 @@ fs.mkdirSync(OUT, { recursive: true });
 const URL = process.env.GAME_URL || 'http://127.0.0.1:5173/';
 
 export async function launch() {
+  // GPU_HARDWARE=1 uses the real GPU instead of SwiftShader (for FPS/visual QA on desktop GPUs).
+  const hw = process.env.GPU_HARDWARE === '1';
   const browser = await chromium.launch({
     executablePath: '/usr/bin/google-chrome-stable',
     headless: true,
     args: [
-      '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
-      '--ignore-gpu-blocklist', '--no-sandbox', '--disable-dev-shm-usage',
+      ...(hw
+        ? ['--enable-gpu', '--use-gl=angle', '--use-angle=gl', '--ignore-gpu-blocklist', '--no-sandbox']
+        : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox']),
+      '--disable-dev-shm-usage',
       '--autoplay-policy=no-user-gesture-required', '--window-size=1280,720',
     ],
   });

@@ -1,0 +1,2284 @@
+{
+  "units": "meters",
+  "up": "glTF +Y up (Blender Z up)",
+  "assets": {
+    "tree_palm_a": {
+      "lods": {
+        "tree_palm_a_lod0": {
+          "tris": 3320,
+          "verts": 3232,
+          "materials": [
+            "mat_bark",
+            "mat_coconut",
+            "mat_leaf"
+          ],
+          "boundary_edges": 2464,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -3.663,
+            0,
+            -4.0065
+          ],
+          "bounds_max_yup": [
+            3.6422,
+            8.594,
+            3.5482
+          ],
+          "size_xyz_yup": [
+            7.3052,
+            8.594,
+            7.5547
+          ],
+          "double_sided_mats": [
+            "mat_leaf"
+          ]
+        },
+        "tree_palm_a_lod1": {
+          "tris": 676,
+          "verts": 696,
+          "materials": [
+            "mat_bark",
+            "mat_coconut",
+            "mat_leaf"
+          ],
+          "boundary_edges": 448,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -2.9838,
+            0,
+            -3.925
+          ],
+          "bounds_max_yup": [
+            3.6124,
+            8.4871,
+            3.5009
+          ],
+          "size_xyz_yup": [
+            6.5962,
+            8.4871,
+            7.4259
+          ],
+          "double_sided_mats": [
+            "mat_leaf"
+          ]
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/tree_palm_a.glb",
+        "bytes": 222548,
+        "tri_lod0": 3320,
+        "tri_lod1": 676,
+        "materials": [
+          "mat_bark",
+          "mat_leaf",
+          "mat_coconut"
+        ],
+        "size_xyz_yup_lod0": [
+          7.3052,
+          8.594,
+          7.5547
+        ]
+      },
+      "errors": []
+    },
+    "tree_palm_b": {
+      "lods": {
+        "tree_palm_b_lod0": {
+          "tris": 3536,
+          "verts": 3364,
+          "materials": [
+            "mat_bark",
+            "mat_coconut",
+            "mat_leaf"
+          ],
+          "boundary_edges": 2496,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -3.7032,
+            0,
+            -3.9196
+          ],
+          "bounds_max_yup": [
+            3.0427,
+            7.1334,
+            2.7989
+          ],
+          "size_xyz_yup": [
+            6.7459,
+            7.1334,
+            6.7185
+          ],
+          "double_sided_mats": [
+            "mat_leaf"
+          ]
+        },
+        "tree_palm_b_lod1": {
+          "tris": 690,
+          "verts": 703,
+          "materials": [
+            "mat_bark",
+            "mat_coconut",
+            "mat_leaf"
+          ],
+          "boundary_edges": 448,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -3.6573,
+            0,
+            -3.7145
+          ],
+          "bounds_max_yup": [
+            2.9654,
+            6.7857,
+            2.7386
+          ],
+          "size_xyz_yup": [
+            6.6227,
+            6.7857,
+            6.4531
+          ],
+          "double_sided_mats": [
+            "mat_leaf"
+          ]
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/tree_palm_b.glb",
+        "bytes": 231768,
+        "tri_lod0": 3536,
+        "tri_lod1": 690,
+        "materials": [
+          "mat_bark",
+          "mat_leaf",
+          "mat_coconut"
+        ],
+        "size_xyz_yup_lod0": [
+          6.7459,
+          7.1334,
+          6.7185
+        ]
+      },
+      "errors": []
+    },
+    "tree_palm_c": {
+      "lods": {
+        "tree_palm_c_lod0": {
+          "tris": 3160,
+          "verts": 3108,
+          "materials": [
+            "mat_bark",
+            "mat_coconut",
+            "mat_leaf"
+          ],
+          "boundary_edges": 2400,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -3.848,
+            0,
+            -4.3374
+          ],
+          "bounds_max_yup": [
+            4.1926,
+            10.2531,
+            4.0705
+          ],
+          "size_xyz_yup": [
+            8.0407,
+            10.2531,
+            8.4078
+          ],
+          "double_sided_mats": [
+            "mat_leaf"
+          ]
+        },
+        "tree_palm_c_lod1": {
+          "tris": 690,
+          "verts": 703,
+          "materials": [
+            "mat_bark",
+            "mat_coconut",
+            "mat_leaf"
+          ],
+          "boundary_edges": 448,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -3.8833,
+            0,
+            -4.3877
+          ],
+          "bounds_max_yup": [
+            4.1326,
+            10.1153,
+            3.8547
+          ],
+          "size_xyz_yup": [
+            8.0159,
+            10.1153,
+            8.2424
+          ],
+          "double_sided_mats": [
+            "mat_leaf"
+          ]
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/tree_palm_c.glb",
+        "bytes": 215040,
+        "tri_lod0": 3160,
+        "tri_lod1": 690,
+        "materials": [
+          "mat_bark",
+          "mat_leaf",
+          "mat_coconut"
+        ],
+        "size_xyz_yup_lod0": [
+          8.0407,
+          10.2531,
+          8.4078
+        ]
+      },
+      "errors": []
+    },
+    "tree_broadleaf_a": {
+      "lods": {
+        "tree_broadleaf_a_lod0": {
+          "tris": 3144,
+          "verts": 2150,
+          "materials": [
+            "mat_bark",
+            "mat_leaf_alpha"
+          ],
+          "boundary_edges": 896,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -2.6509,
+            0,
+            -2.3735
+          ],
+          "bounds_max_yup": [
+            2.8854,
+            6.7806,
+            2.4085
+          ],
+          "size_xyz_yup": [
+            5.5363,
+            6.7806,
+            4.782
+          ],
+          "double_sided_mats": [
+            "mat_leaf_alpha"
+          ]
+        },
+        "tree_broadleaf_a_lod1": {
+          "tris": 678,
+          "verts": 585,
+          "materials": [
+            "mat_bark",
+            "mat_leaf_alpha"
+          ],
+          "boundary_edges": 352,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -2.3893,
+            0,
+            -2.5507
+          ],
+          "bounds_max_yup": [
+            2.8184,
+            6.8272,
+            2.4283
+          ],
+          "size_xyz_yup": [
+            5.2077,
+            6.8272,
+            4.979
+          ],
+          "double_sided_mats": [
+            "mat_leaf_alpha"
+          ]
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/tree_broadleaf_a.glb",
+        "bytes": 199720,
+        "tri_lod0": 3144,
+        "tri_lod1": 678,
+        "materials": [
+          "mat_bark",
+          "mat_leaf_alpha"
+        ],
+        "size_xyz_yup_lod0": [
+          5.5363,
+          6.7806,
+          4.782
+        ]
+      },
+      "errors": []
+    },
+    "tree_broadleaf_b": {
+      "lods": {
+        "tree_broadleaf_b_lod0": {
+          "tris": 3410,
+          "verts": 2267,
+          "materials": [
+            "mat_bark",
+            "mat_leaf_alpha"
+          ],
+          "boundary_edges": 840,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -3.1185,
+            0,
+            -3.2401
+          ],
+          "bounds_max_yup": [
+            3.1771,
+            6.1528,
+            2.5565
+          ],
+          "size_xyz_yup": [
+            6.2956,
+            6.1528,
+            5.7966
+          ],
+          "double_sided_mats": [
+            "mat_leaf_alpha"
+          ]
+        },
+        "tree_broadleaf_b_lod1": {
+          "tris": 662,
+          "verts": 567,
+          "materials": [
+            "mat_bark",
+            "mat_leaf_alpha"
+          ],
+          "boundary_edges": 336,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -3.6835,
+            0,
+            -3.1115
+          ],
+          "bounds_max_yup": [
+            3.2373,
+            6.1861,
+            2.7397
+          ],
+          "size_xyz_yup": [
+            6.9208,
+            6.1861,
+            5.8512
+          ],
+          "double_sided_mats": [
+            "mat_leaf_alpha"
+          ]
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/tree_broadleaf_b.glb",
+        "bytes": 216944,
+        "tri_lod0": 3410,
+        "tri_lod1": 662,
+        "materials": [
+          "mat_bark",
+          "mat_leaf_alpha"
+        ],
+        "size_xyz_yup_lod0": [
+          6.2956,
+          6.1528,
+          5.7966
+        ]
+      },
+      "errors": []
+    },
+    "tree_pine_a": {
+      "lods": {
+        "tree_pine_a_lod0": {
+          "tris": 2036,
+          "verts": 2210,
+          "materials": [
+            "mat_bark",
+            "mat_leaf"
+          ],
+          "boundary_edges": 2136,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -2.2998,
+            0,
+            -2.4433
+          ],
+          "bounds_max_yup": [
+            2.2823,
+            9.47,
+            2.589
+          ],
+          "size_xyz_yup": [
+            4.5821,
+            9.47,
+            5.0323
+          ],
+          "double_sided_mats": [
+            "mat_leaf"
+          ]
+        },
+        "tree_pine_a_lod1": {
+          "tris": 398,
+          "verts": 465,
+          "materials": [
+            "mat_bark",
+            "mat_leaf"
+          ],
+          "boundary_edges": 438,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -2.6482,
+            0,
+            -2.2311
+          ],
+          "bounds_max_yup": [
+            2.3618,
+            9.47,
+            2.2455
+          ],
+          "size_xyz_yup": [
+            5.01,
+            9.47,
+            4.4767
+          ],
+          "double_sided_mats": [
+            "mat_leaf"
+          ]
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/tree_pine_a.glb",
+        "bytes": 201984,
+        "tri_lod0": 2036,
+        "tri_lod1": 398,
+        "materials": [
+          "mat_bark",
+          "mat_leaf"
+        ],
+        "size_xyz_yup_lod0": [
+          4.5821,
+          9.47,
+          5.0323
+        ]
+      },
+      "errors": []
+    },
+    "tree_pine_b": {
+      "lods": {
+        "tree_pine_b_lod0": {
+          "tris": 1572,
+          "verts": 1688,
+          "materials": [
+            "mat_bark",
+            "mat_leaf"
+          ],
+          "boundary_edges": 1614,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -1.4878,
+            0,
+            -2.3565
+          ],
+          "bounds_max_yup": [
+            2.7858,
+            7.67,
+            2.1022
+          ],
+          "size_xyz_yup": [
+            4.2736,
+            7.67,
+            4.4587
+          ],
+          "double_sided_mats": [
+            "mat_leaf"
+          ]
+        },
+        "tree_pine_b_lod1": {
+          "tris": 398,
+          "verts": 465,
+          "materials": [
+            "mat_bark",
+            "mat_leaf"
+          ],
+          "boundary_edges": 438,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -1.4142,
+            0,
+            -1.9485
+          ],
+          "bounds_max_yup": [
+            2.6498,
+            7.67,
+            2.1441
+          ],
+          "size_xyz_yup": [
+            4.0639,
+            7.67,
+            4.0926
+          ],
+          "double_sided_mats": [
+            "mat_leaf"
+          ]
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/tree_pine_b.glb",
+        "bytes": 163240,
+        "tri_lod0": 1572,
+        "tri_lod1": 398,
+        "materials": [
+          "mat_bark",
+          "mat_leaf"
+        ],
+        "size_xyz_yup_lod0": [
+          4.2736,
+          7.67,
+          4.4587
+        ]
+      },
+      "errors": []
+    },
+    "tree_dead_a": {
+      "lods": {
+        "tree_dead_a_lod0": {
+          "tris": 964,
+          "verts": 522,
+          "materials": [
+            "mat_bark"
+          ],
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -1.5111,
+            0,
+            -2.4459
+          ],
+          "bounds_max_yup": [
+            1.7539,
+            5.8463,
+            1.8032
+          ],
+          "size_xyz_yup": [
+            3.2649,
+            5.8463,
+            4.2491
+          ],
+          "double_sided_mats": []
+        },
+        "tree_dead_a_lod1": {
+          "tris": 194,
+          "verts": 109,
+          "materials": [
+            "mat_bark"
+          ],
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -0.9203,
+            0,
+            -1.362
+          ],
+          "bounds_max_yup": [
+            0.9245,
+            5.9577,
+            0.8926
+          ],
+          "size_xyz_yup": [
+            1.8448,
+            5.9577,
+            2.2546
+          ],
+          "double_sided_mats": []
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/tree_dead_a.glb",
+        "bytes": 68688,
+        "tri_lod0": 964,
+        "tri_lod1": 194,
+        "materials": [
+          "mat_bark"
+        ],
+        "size_xyz_yup_lod0": [
+          3.2649,
+          5.8463,
+          4.2491
+        ]
+      },
+      "errors": []
+    },
+    "tree_dead_b": {
+      "lods": {
+        "tree_dead_b_lod0": {
+          "tris": 868,
+          "verts": 470,
+          "materials": [
+            "mat_bark"
+          ],
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -1.4891,
+            0,
+            -1.766
+          ],
+          "bounds_max_yup": [
+            1.6642,
+            4.0194,
+            1.679
+          ],
+          "size_xyz_yup": [
+            3.1534,
+            4.0194,
+            3.445
+          ],
+          "double_sided_mats": []
+        },
+        "tree_dead_b_lod1": {
+          "tris": 194,
+          "verts": 109,
+          "materials": [
+            "mat_bark"
+          ],
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -1.495,
+            0,
+            -0.6677
+          ],
+          "bounds_max_yup": [
+            0.7323,
+            3.898,
+            0.9949
+          ],
+          "size_xyz_yup": [
+            2.2273,
+            3.898,
+            1.6625
+          ],
+          "double_sided_mats": []
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/tree_dead_b.glb",
+        "bytes": 63872,
+        "tri_lod0": 868,
+        "tri_lod1": 194,
+        "materials": [
+          "mat_bark"
+        ],
+        "size_xyz_yup_lod0": [
+          3.1534,
+          4.0194,
+          3.445
+        ]
+      },
+      "errors": []
+    },
+    "plant_fern_a": {
+      "lods": {
+        "plant_fern_a_lod0": {
+          "tris": 674,
+          "verts": 955,
+          "materials": [
+            "mat_leaf"
+          ],
+          "boundary_edges": 938,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -0.9369,
+            0,
+            -0.815
+          ],
+          "bounds_max_yup": [
+            1.0213,
+            0.4413,
+            1.0653
+          ],
+          "size_xyz_yup": [
+            1.9583,
+            0.4413,
+            1.8804
+          ],
+          "double_sided_mats": [
+            "mat_leaf"
+          ]
+        },
+        "plant_fern_a_lod1": {
+          "tris": 166,
+          "verts": 273,
+          "materials": [
+            "mat_leaf"
+          ],
+          "boundary_edges": 256,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -0.9215,
+            0,
+            -0.9024
+          ],
+          "bounds_max_yup": [
+            1.0143,
+            0.4403,
+            0.2462
+          ],
+          "size_xyz_yup": [
+            1.9358,
+            0.4403,
+            1.1485
+          ],
+          "double_sided_mats": [
+            "mat_leaf"
+          ]
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/plant_fern_a.glb",
+        "bytes": 58360,
+        "tri_lod0": 674,
+        "tri_lod1": 166,
+        "materials": [
+          "mat_leaf"
+        ],
+        "size_xyz_yup_lod0": [
+          1.9583,
+          0.4413,
+          1.8804
+        ]
+      },
+      "errors": []
+    },
+    "plant_fern_b": {
+      "lods": {
+        "plant_fern_b_lod0": {
+          "tris": 332,
+          "verts": 344,
+          "materials": [
+            "mat_leaf"
+          ],
+          "boundary_edges": 272,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -0.4397,
+            -0.0097,
+            -0.4404
+          ],
+          "bounds_max_yup": [
+            0.4874,
+            0.8218,
+            0.4562
+          ],
+          "size_xyz_yup": [
+            0.9271,
+            0.8316,
+            0.8967
+          ],
+          "double_sided_mats": [
+            "mat_leaf"
+          ]
+        },
+        "plant_fern_b_lod1": {
+          "tris": 76,
+          "verts": 84,
+          "materials": [
+            "mat_leaf"
+          ],
+          "boundary_edges": 56,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -0.3753,
+            -0.0081,
+            -0.3398
+          ],
+          "bounds_max_yup": [
+            0.3794,
+            0.775,
+            0.464
+          ],
+          "size_xyz_yup": [
+            0.7546,
+            0.783,
+            0.8038
+          ],
+          "double_sided_mats": [
+            "mat_leaf"
+          ]
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/plant_fern_b.glb",
+        "bytes": 29008,
+        "tri_lod0": 332,
+        "tri_lod1": 76,
+        "materials": [
+          "mat_leaf"
+        ],
+        "size_xyz_yup_lod0": [
+          0.9271,
+          0.8316,
+          0.8967
+        ]
+      },
+      "errors": []
+    },
+    "grass_clump_a": {
+      "lods": {
+        "grass_clump_a_lod0": {
+          "tris": 272,
+          "verts": 340,
+          "materials": [
+            "mat_grass"
+          ],
+          "boundary_edges": 340,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -0.3044,
+            0,
+            -0.3172
+          ],
+          "bounds_max_yup": [
+            0.3692,
+            0.5465,
+            0.358
+          ],
+          "size_xyz_yup": [
+            0.6736,
+            0.5465,
+            0.6751
+          ],
+          "double_sided_mats": [
+            "mat_grass"
+          ]
+        },
+        "grass_clump_a_lod1": {
+          "tris": 48,
+          "verts": 72,
+          "materials": [
+            "mat_grass"
+          ],
+          "boundary_edges": 72,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -0.3152,
+            0,
+            -0.1949
+          ],
+          "bounds_max_yup": [
+            0.1898,
+            0.5616,
+            0.3065
+          ],
+          "size_xyz_yup": [
+            0.505,
+            0.5616,
+            0.5014
+          ],
+          "double_sided_mats": [
+            "mat_grass"
+          ]
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/grass_clump_a.glb",
+        "bytes": 20760,
+        "tri_lod0": 272,
+        "tri_lod1": 48,
+        "materials": [
+          "mat_grass"
+        ],
+        "size_xyz_yup_lod0": [
+          0.6736,
+          0.5465,
+          0.6751
+        ]
+      },
+      "errors": []
+    },
+    "grass_clump_b": {
+      "lods": {
+        "grass_clump_b_lod0": {
+          "tris": 208,
+          "verts": 280,
+          "materials": [
+            "mat_grass"
+          ],
+          "boundary_edges": 280,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -0.5304,
+            0,
+            -0.3652
+          ],
+          "bounds_max_yup": [
+            0.4446,
+            0.9917,
+            0.4078
+          ],
+          "size_xyz_yup": [
+            0.975,
+            0.9917,
+            0.773
+          ],
+          "double_sided_mats": [
+            "mat_grass"
+          ]
+        },
+        "grass_clump_b_lod1": {
+          "tris": 48,
+          "verts": 72,
+          "materials": [
+            "mat_grass"
+          ],
+          "boundary_edges": 72,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -0.3806,
+            0,
+            -0.4504
+          ],
+          "bounds_max_yup": [
+            0.2091,
+            0.7545,
+            0.4252
+          ],
+          "size_xyz_yup": [
+            0.5897,
+            0.7545,
+            0.8756
+          ],
+          "double_sided_mats": [
+            "mat_grass"
+          ]
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/grass_clump_b.glb",
+        "bytes": 17972,
+        "tri_lod0": 208,
+        "tri_lod1": 48,
+        "materials": [
+          "mat_grass"
+        ],
+        "size_xyz_yup_lod0": [
+          0.975,
+          0.9917,
+          0.773
+        ]
+      },
+      "errors": []
+    },
+    "rock_boulder_a": {
+      "lods": {
+        "rock_boulder_a_lod0": {
+          "tris": 1600,
+          "verts": 804,
+          "materials": [
+            "mat_rock"
+          ],
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -1.1323,
+            0,
+            -1.267
+          ],
+          "bounds_max_yup": [
+            1.3492,
+            1.8534,
+            1.1585
+          ],
+          "size_xyz_yup": [
+            2.4815,
+            1.8534,
+            2.4255
+          ],
+          "double_sided_mats": []
+        },
+        "rock_boulder_a_lod1": {
+          "tris": 320,
+          "verts": 162,
+          "materials": [
+            "mat_rock"
+          ],
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -1.1186,
+            0,
+            -1.2268
+          ],
+          "bounds_max_yup": [
+            1.3363,
+            1.7713,
+            1.0876
+          ],
+          "size_xyz_yup": [
+            2.4549,
+            1.7713,
+            2.3144
+          ],
+          "double_sided_mats": []
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/rock_boulder_a.glb",
+        "bytes": 79116,
+        "tri_lod0": 1600,
+        "tri_lod1": 320,
+        "materials": [
+          "mat_rock"
+        ],
+        "size_xyz_yup_lod0": [
+          2.4815,
+          1.8534,
+          2.4255
+        ]
+      },
+      "errors": []
+    },
+    "rock_boulder_b": {
+      "lods": {
+        "rock_boulder_b_lod0": {
+          "tris": 1600,
+          "verts": 804,
+          "materials": [
+            "mat_rock"
+          ],
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -0.6701,
+            0,
+            -1.0397
+          ],
+          "bounds_max_yup": [
+            0.9051,
+            1.8065,
+            0.7432
+          ],
+          "size_xyz_yup": [
+            1.5751,
+            1.8065,
+            1.7829
+          ],
+          "double_sided_mats": []
+        },
+        "rock_boulder_b_lod1": {
+          "tris": 320,
+          "verts": 162,
+          "materials": [
+            "mat_rock"
+          ],
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -0.6642,
+            0,
+            -1.0056
+          ],
+          "bounds_max_yup": [
+            0.7522,
+            1.8065,
+            0.7432
+          ],
+          "size_xyz_yup": [
+            1.4164,
+            1.8065,
+            1.7488
+          ],
+          "double_sided_mats": []
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/rock_boulder_b.glb",
+        "bytes": 75476,
+        "tri_lod0": 1600,
+        "tri_lod1": 320,
+        "materials": [
+          "mat_rock"
+        ],
+        "size_xyz_yup_lod0": [
+          1.5751,
+          1.8065,
+          1.7829
+        ]
+      },
+      "errors": []
+    },
+    "rock_cluster_a": {
+      "lods": {
+        "rock_cluster_a_lod0": {
+          "tris": 2960,
+          "verts": 1494,
+          "materials": [
+            "mat_rock"
+          ],
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -1.6968,
+            0,
+            -1.3729
+          ],
+          "bounds_max_yup": [
+            1.9583,
+            2.105,
+            1.5778
+          ],
+          "size_xyz_yup": [
+            3.6551,
+            2.105,
+            2.9507
+          ],
+          "double_sided_mats": []
+        },
+        "rock_cluster_a_lod1": {
+          "tris": 720,
+          "verts": 372,
+          "materials": [
+            "mat_rock"
+          ],
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -1.6198,
+            0,
+            -1.3655
+          ],
+          "bounds_max_yup": [
+            1.9222,
+            2.0302,
+            1.5277
+          ],
+          "size_xyz_yup": [
+            3.542,
+            2.0302,
+            2.8932
+          ],
+          "double_sided_mats": []
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/rock_cluster_a.glb",
+        "bytes": 151960,
+        "tri_lod0": 2960,
+        "tri_lod1": 720,
+        "materials": [
+          "mat_rock"
+        ],
+        "size_xyz_yup_lod0": [
+          3.6551,
+          2.105,
+          2.9507
+        ]
+      },
+      "errors": []
+    },
+    "rock_cliff_slab_a": {
+      "lods": {
+        "rock_cliff_slab_a_lod0": {
+          "tris": 1728,
+          "verts": 866,
+          "materials": [
+            "mat_rock",
+            "mat_rock_moss"
+          ],
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -2.5795,
+            0,
+            -1.3861
+          ],
+          "bounds_max_yup": [
+            2.5795,
+            3.5383,
+            1.3861
+          ],
+          "size_xyz_yup": [
+            5.159,
+            3.5383,
+            2.7722
+          ],
+          "double_sided_mats": []
+        },
+        "rock_cliff_slab_a_lod1": {
+          "tris": 432,
+          "verts": 218,
+          "materials": [
+            "mat_rock",
+            "mat_rock_moss"
+          ],
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -2.5445,
+            0,
+            -1.368
+          ],
+          "bounds_max_yup": [
+            2.5445,
+            3.5383,
+            1.368
+          ],
+          "size_xyz_yup": [
+            5.089,
+            3.5383,
+            2.736
+          ],
+          "double_sided_mats": []
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/rock_cliff_slab_a.glb",
+        "bytes": 96344,
+        "tri_lod0": 1728,
+        "tri_lod1": 432,
+        "materials": [
+          "mat_rock",
+          "mat_rock_moss"
+        ],
+        "size_xyz_yup_lod0": [
+          5.159,
+          3.5383,
+          2.7722
+        ]
+      },
+      "errors": []
+    },
+    "prop_driftwood_a": {
+      "lods": {
+        "prop_driftwood_a_lod0": {
+          "tris": 538,
+          "verts": 283,
+          "materials": [
+            "mat_bark"
+          ],
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -2.1768,
+            0.0031,
+            -0.5621
+          ],
+          "bounds_max_yup": [
+            1.6258,
+            0.8712,
+            0.5631
+          ],
+          "size_xyz_yup": [
+            3.8026,
+            0.8681,
+            1.1252
+          ],
+          "double_sided_mats": []
+        },
+        "prop_driftwood_a_lod1": {
+          "tris": 84,
+          "verts": 46,
+          "materials": [
+            "mat_bark"
+          ],
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -1.6411,
+            0.014,
+            -0.5817
+          ],
+          "bounds_max_yup": [
+            1.631,
+            0.828,
+            0.3264
+          ],
+          "size_xyz_yup": [
+            3.2721,
+            0.8139,
+            0.9082
+          ],
+          "double_sided_mats": []
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/prop_driftwood_a.glb",
+        "bytes": 33084,
+        "tri_lod0": 538,
+        "tri_lod1": 84,
+        "materials": [
+          "mat_bark"
+        ],
+        "size_xyz_yup_lod0": [
+          3.8026,
+          0.8681,
+          1.1252
+        ]
+      },
+      "errors": []
+    },
+    "prop_driftwood_b": {
+      "lods": {
+        "prop_driftwood_b_lod0": {
+          "tris": 528,
+          "verts": 278,
+          "materials": [
+            "mat_bark"
+          ],
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -1.228,
+            -0.002,
+            -0.4271
+          ],
+          "bounds_max_yup": [
+            0.9098,
+            0.951,
+            0.3216
+          ],
+          "size_xyz_yup": [
+            2.1377,
+            0.9531,
+            0.7487
+          ],
+          "double_sided_mats": []
+        },
+        "prop_driftwood_b_lod1": {
+          "tris": 84,
+          "verts": 46,
+          "materials": [
+            "mat_bark"
+          ],
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -0.9304,
+            0.0124,
+            -0.4423
+          ],
+          "bounds_max_yup": [
+            0.9168,
+            0.8622,
+            0.2647
+          ],
+          "size_xyz_yup": [
+            1.8472,
+            0.8499,
+            0.7069
+          ],
+          "double_sided_mats": []
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/prop_driftwood_b.glb",
+        "bytes": 33468,
+        "tri_lod0": 528,
+        "tri_lod1": 84,
+        "materials": [
+          "mat_bark"
+        ],
+        "size_xyz_yup_lod0": [
+          2.1377,
+          0.9531,
+          0.7487
+        ]
+      },
+      "errors": []
+    },
+    "prop_shell_a": {
+      "lods": {
+        "prop_shell_a_lod0": {
+          "tris": 400,
+          "verts": 202,
+          "materials": [
+            "mat_shell"
+          ],
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -0.0995,
+            0,
+            -0.0947
+          ],
+          "bounds_max_yup": [
+            0.0995,
+            0.1647,
+            0.0947
+          ],
+          "size_xyz_yup": [
+            0.199,
+            0.1647,
+            0.1895
+          ],
+          "double_sided_mats": []
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/prop_shell_a.glb",
+        "bytes": 15348,
+        "tri_lod0": 400,
+        "tri_lod1": null,
+        "materials": [
+          "mat_shell"
+        ],
+        "size_xyz_yup_lod0": [
+          0.199,
+          0.1647,
+          0.1895
+        ]
+      },
+      "errors": []
+    },
+    "prop_shell_b": {
+      "lods": {
+        "prop_shell_b_lod0": {
+          "tris": 304,
+          "verts": 154,
+          "materials": [
+            "mat_shell"
+          ],
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -0.1156,
+            0,
+            -0.0629
+          ],
+          "bounds_max_yup": [
+            0.1156,
+            0.063,
+            0.0621
+          ],
+          "size_xyz_yup": [
+            0.2312,
+            0.063,
+            0.125
+          ],
+          "double_sided_mats": []
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/prop_shell_b.glb",
+        "bytes": 10608,
+        "tri_lod0": 304,
+        "tri_lod1": null,
+        "materials": [
+          "mat_shell"
+        ],
+        "size_xyz_yup_lod0": [
+          0.2312,
+          0.063,
+          0.125
+        ]
+      },
+      "errors": []
+    },
+    "prop_pebbles_a": {
+      "lods": {
+        "prop_pebbles_a_lod0": {
+          "tris": 240,
+          "verts": 132,
+          "materials": [
+            "mat_rock"
+          ],
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -0.2231,
+            0,
+            -0.1692
+          ],
+          "bounds_max_yup": [
+            0.2941,
+            0.1616,
+            0.2449
+          ],
+          "size_xyz_yup": [
+            0.5171,
+            0.1616,
+            0.4141
+          ],
+          "double_sided_mats": []
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/prop_pebbles_a.glb",
+        "bytes": 13744,
+        "tri_lod0": 240,
+        "tri_lod1": null,
+        "materials": [
+          "mat_rock"
+        ],
+        "size_xyz_yup_lod0": [
+          0.5171,
+          0.1616,
+          0.4141
+        ]
+      },
+      "errors": []
+    },
+    "prop_pebbles_b": {
+      "lods": {
+        "prop_pebbles_b_lod0": {
+          "tris": 220,
+          "verts": 120,
+          "materials": [
+            "mat_rock"
+          ],
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "bounds_min_yup": [
+            -0.2779,
+            0,
+            -0.2737
+          ],
+          "bounds_max_yup": [
+            0.3197,
+            0.1709,
+            0.2719
+          ],
+          "size_xyz_yup": [
+            0.5976,
+            0.1709,
+            0.5456
+          ],
+          "double_sided_mats": []
+        }
+      },
+      "glb": {
+        "path": "assets/models/islands/props/prop_pebbles_b.glb",
+        "bytes": 12268,
+        "tri_lod0": 220,
+        "tri_lod1": null,
+        "materials": [
+          "mat_rock"
+        ],
+        "size_xyz_yup_lod0": [
+          0.5976,
+          0.1709,
+          0.5456
+        ]
+      },
+      "errors": []
+    }
+  },
+  "reimport_check": {
+    "tree_palm_a": {
+      "tree_palm_a_lod0": {
+        "tris": 3320,
+        "zmin": 0.0,
+        "zmax": 8.594,
+        "materials": [
+          "mat_bark",
+          "mat_leaf",
+          "mat_coconut"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      },
+      "tree_palm_a_lod1": {
+        "tris": 676,
+        "zmin": 0.0,
+        "zmax": 8.4871,
+        "materials": [
+          "mat_bark",
+          "mat_leaf",
+          "mat_coconut"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    },
+    "tree_palm_b": {
+      "tree_palm_b_lod0": {
+        "tris": 3536,
+        "zmin": 0.0,
+        "zmax": 7.1334,
+        "materials": [
+          "mat_bark",
+          "mat_leaf",
+          "mat_coconut"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      },
+      "tree_palm_b_lod1": {
+        "tris": 690,
+        "zmin": 0.0,
+        "zmax": 6.7857,
+        "materials": [
+          "mat_bark",
+          "mat_leaf",
+          "mat_coconut"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    },
+    "tree_palm_c": {
+      "tree_palm_c_lod0": {
+        "tris": 3160,
+        "zmin": 0.0,
+        "zmax": 10.2531,
+        "materials": [
+          "mat_bark",
+          "mat_leaf",
+          "mat_coconut"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      },
+      "tree_palm_c_lod1": {
+        "tris": 690,
+        "zmin": 0.0,
+        "zmax": 10.1153,
+        "materials": [
+          "mat_bark",
+          "mat_leaf",
+          "mat_coconut"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    },
+    "tree_broadleaf_a": {
+      "tree_broadleaf_a_lod0": {
+        "tris": 3144,
+        "zmin": 0.0,
+        "zmax": 6.7806,
+        "materials": [
+          "mat_bark",
+          "mat_leaf_alpha"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      },
+      "tree_broadleaf_a_lod1": {
+        "tris": 678,
+        "zmin": 0.0,
+        "zmax": 6.8272,
+        "materials": [
+          "mat_bark",
+          "mat_leaf_alpha"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    },
+    "tree_broadleaf_b": {
+      "tree_broadleaf_b_lod0": {
+        "tris": 3410,
+        "zmin": 0.0,
+        "zmax": 6.1528,
+        "materials": [
+          "mat_bark",
+          "mat_leaf_alpha"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      },
+      "tree_broadleaf_b_lod1": {
+        "tris": 662,
+        "zmin": 0.0,
+        "zmax": 6.1861,
+        "materials": [
+          "mat_bark",
+          "mat_leaf_alpha"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    },
+    "tree_pine_a": {
+      "tree_pine_a_lod0": {
+        "tris": 2036,
+        "zmin": 0.0,
+        "zmax": 9.47,
+        "materials": [
+          "mat_bark",
+          "mat_leaf"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      },
+      "tree_pine_a_lod1": {
+        "tris": 398,
+        "zmin": 0.0,
+        "zmax": 9.47,
+        "materials": [
+          "mat_bark",
+          "mat_leaf"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    },
+    "tree_pine_b": {
+      "tree_pine_b_lod0": {
+        "tris": 1572,
+        "zmin": 0.0,
+        "zmax": 7.67,
+        "materials": [
+          "mat_bark",
+          "mat_leaf"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      },
+      "tree_pine_b_lod1": {
+        "tris": 398,
+        "zmin": 0.0,
+        "zmax": 7.67,
+        "materials": [
+          "mat_bark",
+          "mat_leaf"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    },
+    "tree_dead_a": {
+      "tree_dead_a_lod0": {
+        "tris": 964,
+        "zmin": 0.0,
+        "zmax": 5.8463,
+        "materials": [
+          "mat_bark"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      },
+      "tree_dead_a_lod1": {
+        "tris": 194,
+        "zmin": 0.0,
+        "zmax": 5.9577,
+        "materials": [
+          "mat_bark"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    },
+    "tree_dead_b": {
+      "tree_dead_b_lod0": {
+        "tris": 868,
+        "zmin": 0.0,
+        "zmax": 4.0194,
+        "materials": [
+          "mat_bark"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      },
+      "tree_dead_b_lod1": {
+        "tris": 194,
+        "zmin": 0.0,
+        "zmax": 3.898,
+        "materials": [
+          "mat_bark"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    },
+    "plant_fern_a": {
+      "plant_fern_a_lod0": {
+        "tris": 674,
+        "zmin": 0.0,
+        "zmax": 0.4413,
+        "materials": [
+          "mat_leaf"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      },
+      "plant_fern_a_lod1": {
+        "tris": 166,
+        "zmin": 0.0,
+        "zmax": 0.4403,
+        "materials": [
+          "mat_leaf"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    },
+    "plant_fern_b": {
+      "plant_fern_b_lod0": {
+        "tris": 332,
+        "zmin": -0.0097,
+        "zmax": 0.8218,
+        "materials": [
+          "mat_leaf"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      },
+      "plant_fern_b_lod1": {
+        "tris": 76,
+        "zmin": -0.0081,
+        "zmax": 0.775,
+        "materials": [
+          "mat_leaf"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    },
+    "grass_clump_a": {
+      "grass_clump_a_lod0": {
+        "tris": 272,
+        "zmin": 0.0,
+        "zmax": 0.5465,
+        "materials": [
+          "mat_grass"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      },
+      "grass_clump_a_lod1": {
+        "tris": 48,
+        "zmin": 0.0,
+        "zmax": 0.5616,
+        "materials": [
+          "mat_grass"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    },
+    "grass_clump_b": {
+      "grass_clump_b_lod0": {
+        "tris": 208,
+        "zmin": 0.0,
+        "zmax": 0.9917,
+        "materials": [
+          "mat_grass"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      },
+      "grass_clump_b_lod1": {
+        "tris": 48,
+        "zmin": 0.0,
+        "zmax": 0.7545,
+        "materials": [
+          "mat_grass"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    },
+    "rock_boulder_a": {
+      "rock_boulder_a_lod0": {
+        "tris": 1600,
+        "zmin": 0.0,
+        "zmax": 1.8534,
+        "materials": [
+          "mat_rock"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      },
+      "rock_boulder_a_lod1": {
+        "tris": 320,
+        "zmin": 0.0,
+        "zmax": 1.7713,
+        "materials": [
+          "mat_rock"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    },
+    "rock_boulder_b": {
+      "rock_boulder_b_lod0": {
+        "tris": 1600,
+        "zmin": 0.0,
+        "zmax": 1.8065,
+        "materials": [
+          "mat_rock"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      },
+      "rock_boulder_b_lod1": {
+        "tris": 320,
+        "zmin": 0.0,
+        "zmax": 1.8065,
+        "materials": [
+          "mat_rock"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    },
+    "rock_cluster_a": {
+      "rock_cluster_a_lod0": {
+        "tris": 2960,
+        "zmin": 0.0,
+        "zmax": 2.105,
+        "materials": [
+          "mat_rock"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      },
+      "rock_cluster_a_lod1": {
+        "tris": 720,
+        "zmin": 0.0,
+        "zmax": 2.0302,
+        "materials": [
+          "mat_rock"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    },
+    "rock_cliff_slab_a": {
+      "rock_cliff_slab_a_lod0": {
+        "tris": 1728,
+        "zmin": 0.0,
+        "zmax": 3.5383,
+        "materials": [
+          "mat_rock",
+          "mat_rock_moss"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      },
+      "rock_cliff_slab_a_lod1": {
+        "tris": 432,
+        "zmin": 0.0,
+        "zmax": 3.5383,
+        "materials": [
+          "mat_rock",
+          "mat_rock_moss"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    },
+    "prop_driftwood_a": {
+      "prop_driftwood_a_lod0": {
+        "tris": 538,
+        "zmin": 0.0031,
+        "zmax": 0.8712,
+        "materials": [
+          "mat_bark"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      },
+      "prop_driftwood_a_lod1": {
+        "tris": 84,
+        "zmin": 0.014,
+        "zmax": 0.828,
+        "materials": [
+          "mat_bark"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    },
+    "prop_driftwood_b": {
+      "prop_driftwood_b_lod0": {
+        "tris": 528,
+        "zmin": -0.002,
+        "zmax": 0.951,
+        "materials": [
+          "mat_bark"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      },
+      "prop_driftwood_b_lod1": {
+        "tris": 84,
+        "zmin": 0.0124,
+        "zmax": 0.8622,
+        "materials": [
+          "mat_bark"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    },
+    "prop_shell_a": {
+      "prop_shell_a_lod0": {
+        "tris": 400,
+        "zmin": 0.0,
+        "zmax": 0.1647,
+        "materials": [
+          "mat_shell"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    },
+    "prop_shell_b": {
+      "prop_shell_b_lod0": {
+        "tris": 304,
+        "zmin": 0.0,
+        "zmax": 0.063,
+        "materials": [
+          "mat_shell"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    },
+    "prop_pebbles_a": {
+      "prop_pebbles_a_lod0": {
+        "tris": 240,
+        "zmin": 0.0,
+        "zmax": 0.1616,
+        "materials": [
+          "mat_rock"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    },
+    "prop_pebbles_b": {
+      "prop_pebbles_b_lod0": {
+        "tris": 220,
+        "zmin": 0.0,
+        "zmax": 0.1709,
+        "materials": [
+          "mat_rock"
+        ],
+        "uv_layers": 1,
+        "color_attrs": 1
+      }
+    }
+  },
+  "budget_check": {
+    "errors": [],
+    "all_ok": true,
+    "budgets": {
+      "tree_palm_a": [
+        [
+          2000,
+          3800
+        ],
+        [
+          500,
+          900
+        ]
+      ],
+      "tree_palm_b": [
+        [
+          2000,
+          3800
+        ],
+        [
+          500,
+          900
+        ]
+      ],
+      "tree_palm_c": [
+        [
+          2000,
+          3800
+        ],
+        [
+          500,
+          900
+        ]
+      ],
+      "tree_broadleaf_a": [
+        [
+          2500,
+          4500
+        ],
+        [
+          600,
+          1000
+        ]
+      ],
+      "tree_broadleaf_b": [
+        [
+          2500,
+          4500
+        ],
+        [
+          600,
+          1000
+        ]
+      ],
+      "tree_pine_a": [
+        [
+          1200,
+          2500
+        ],
+        [
+          300,
+          700
+        ]
+      ],
+      "tree_pine_b": [
+        [
+          1200,
+          2500
+        ],
+        [
+          300,
+          700
+        ]
+      ],
+      "tree_dead_a": [
+        [
+          500,
+          1400
+        ],
+        [
+          150,
+          400
+        ]
+      ],
+      "tree_dead_b": [
+        [
+          500,
+          1400
+        ],
+        [
+          150,
+          400
+        ]
+      ],
+      "plant_fern_a": [
+        [
+          300,
+          800
+        ],
+        [
+          60,
+          300
+        ]
+      ],
+      "plant_fern_b": [
+        [
+          300,
+          800
+        ],
+        [
+          60,
+          300
+        ]
+      ],
+      "grass_clump_a": [
+        [
+          80,
+          300
+        ],
+        [
+          20,
+          120
+        ]
+      ],
+      "grass_clump_b": [
+        [
+          80,
+          300
+        ],
+        [
+          20,
+          120
+        ]
+      ],
+      "rock_boulder_a": [
+        [
+          800,
+          2500
+        ],
+        [
+          200,
+          600
+        ]
+      ],
+      "rock_boulder_b": [
+        [
+          800,
+          2500
+        ],
+        [
+          200,
+          600
+        ]
+      ],
+      "rock_cluster_a": [
+        [
+          1200,
+          3500
+        ],
+        [
+          300,
+          800
+        ]
+      ],
+      "rock_cliff_slab_a": [
+        [
+          800,
+          2500
+        ],
+        [
+          200,
+          600
+        ]
+      ],
+      "prop_driftwood_a": [
+        [
+          300,
+          900
+        ],
+        [
+          80,
+          250
+        ]
+      ],
+      "prop_driftwood_b": [
+        [
+          300,
+          900
+        ],
+        [
+          80,
+          250
+        ]
+      ],
+      "prop_shell_a": [
+        [
+          150,
+          500
+        ],
+        null
+      ],
+      "prop_shell_b": [
+        [
+          150,
+          500
+        ],
+        null
+      ],
+      "prop_pebbles_a": [
+        [
+          100,
+          300
+        ],
+        null
+      ],
+      "prop_pebbles_b": [
+        [
+          100,
+          300
+        ],
+        null
+      ]
+    }
+  }
+}

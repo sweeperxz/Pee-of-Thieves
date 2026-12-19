@@ -12,6 +12,7 @@ import { Player } from '../entities/Player.js';
 import { WeaponSystem, WEAPONS } from '../entities/Weapons.js';
 import { SkeletonManager } from '../entities/SkeletonManager.js';
 import { Projectile } from '../entities/Skeleton.js';
+import { attachShipCrew } from '../entities/Crew.js';
 import { CombatSystem } from '../gameplay/Combat.js';
 import { Story, STAGE_TITLES, LORD_KEYS } from '../gameplay/Story.js';
 import { Contracts } from '../gameplay/Contracts.js';
@@ -184,6 +185,7 @@ export class GameBase {
     this.weaponSystem = new WeaponSystem(this, this.camera);
     this.combat = new CombatSystem(this);
     this.skeletonManager = new SkeletonManager(this);
+    this.crew = attachShipCrew(this.ship, this, this.mats);
     this._buildCarryCrate();
 
     await step(66, 'Будим боцмана Билла…');
@@ -209,6 +211,23 @@ export class GameBase {
     this.outputPass = this.graphics.post.outputPass;
     this._applyQuality();
     this.applySettings(false);
+    if (import.meta.env.DEV) {
+      import('../world/OceanDebug.js').then((m) => m.attachOceanDebug(this)).catch(() => {});
+    }
+
+    // Blender island terrain/props load asynchronously; stay on the loading screen briefly so
+    // the menu opens with final terrain. On timeout/failure the procedural fallback stays.
+    if (this.world?.assetsReady) {
+      let assetTimer = 0;
+      await Promise.race([
+        this.world.assetsReady,
+        new Promise((res) => { assetTimer = setTimeout(res, 15000); }),
+      ]);
+      clearTimeout(assetTimer);
+      const aniso = this.graphics?.textures?.anisotropy;
+      if (aniso) this.world.setIslandTextureAnisotropy?.(aniso);
+      this.graphics?.refreshTextures?.();
+    }
 
     await step(92, 'Сверяем карты и поднимаем флаг…');
     this.sky.updateEnvironment(true);
@@ -878,6 +897,7 @@ export class GameBase {
       lightIntensity: sky.sunLightIntensity,
     });
     this.world.update(dt, t, cam, sky.night);
+    this.crew?.update(dt, t);
     this.audio.updateAmbient(dt, {
       windStrength, seaState, speed: Math.abs(ship.speed),
       musicMood: this._musicMood(orbit), musicMute: !!this.settings.muteMusic,

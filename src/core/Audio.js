@@ -293,6 +293,17 @@ export class AudioEngine {
         this._tone({ freq: 120, freqEnd: 34, type: 'sine', dur: 0.34, gain: 0.5 });
         this._noise({ dur: 0.8, gain: 0.16, type: 'bandpass', freq: 700, freqEnd: 260, delay: 0.06 });
         break;
+      case 'cannon':
+        this._noise({ dur: 0.85, gain: 0.9, type: 'lowpass', freq: 1300, freqEnd: 70, q: 1.0 });
+        this._tone({ freq: 96, freqEnd: 26, type: 'sine', dur: 0.72, gain: 0.9 });
+        this._tone({ freq: 150, freqEnd: 42, type: 'triangle', dur: 0.3, gain: 0.38 });
+        this._noise({ dur: 2.0, gain: 0.22, type: 'lowpass', freq: 360, freqEnd: 90, delay: 0.06 });
+        break;
+      case 'cannonSplash':
+        this._noise({ dur: 1.0, gain: 0.5, type: 'bandpass', freq: 950, freqEnd: 170, q: 0.5 });
+        this._noise({ dur: 0.42, gain: 0.24, type: 'highpass', freq: 2200, delay: 0.04 });
+        this._tone({ freq: 88, freqEnd: 36, type: 'sine', dur: 0.42, gain: 0.36 });
+        break;
       case 'reload':
         this._noise({ dur: 0.05, gain: 0.15, type: 'bandpass', freq: 2200, q: 2 });
         this._noise({ dur: 0.06, gain: 0.18, type: 'bandpass', freq: 1400, q: 2, delay: 0.16 });

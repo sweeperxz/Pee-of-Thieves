@@ -1,0 +1,1576 @@
+{
+  "islands": {
+    "black_sand": {
+      "id": "black_sand",
+      "name": "Чёрная Отмель",
+      "biome": "black_sand",
+      "R": 98,
+      "peak": 13,
+      "span": 262.64,
+      "errors": [],
+      "low": {
+        "cells": 176,
+        "tris": 43082,
+        "verts": 21871,
+        "threshold_m": -11.0
+      },
+      "terrain_glb": {
+        "glb": {
+          "path": "assets/models/islands/island_black_sand_terrain.glb",
+          "bytes": 1309896
+        },
+        "nodes": {
+          "terrain_black_sand": {
+            "tris": 43082,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0",
+              "TEXCOORD_1"
+            ],
+            "min_yup": [
+              -120.874,
+              -13.194,
+              -123.859
+            ],
+            "max_yup": [
+              125.351,
+              14.435,
+              120.874
+            ]
+          }
+        },
+        "materials": [
+          "mat_terrain_black_sand"
+        ],
+        "images": 0,
+        "textures": 0
+      },
+      "splat": {
+        "path": "assets/textures/terrain/islands/island_black_sand_splat.webp",
+        "bytes": 542596,
+        "mean_weights": {
+          "grass": 0.1631,
+          "rock": 0.057,
+          "dirt": 0.0161,
+          "moss": 0.0772,
+          "sand": 0.6867
+        },
+        "pix_fmt": "argb",
+        "resolution": 2048,
+        "encode": "lossless WebP, bit-exact; A = moss*254/255 + 1/255 offset (A never 0)",
+        "raw_lossy_max_sum": null
+      },
+      "height_png": {
+        "path": "assets/textures/terrain/islands/height/island_black_sand_height.png",
+        "bytes": 1736455,
+        "range_m": [
+          -25.0,
+          15.0
+        ],
+        "resolution": 1024,
+        "bit_depth": 16,
+        "orientation": "top row = lz=+half"
+      },
+      "normal_ao": {
+        "path": "assets/textures/terrain/islands/island_black_sand_normal_ao.webp",
+        "bytes": 337964,
+        "normal_mean_rgb": [
+          0.497,
+          0.497,
+          0.995
+        ],
+        "normal_len_mean": 0.99,
+        "normal_xy_mean": 0.0262,
+        "normal_xy_p99": 0.232,
+        "ao_min": 0.051,
+        "ao_p05": 0.886,
+        "ao_mean": 0.984,
+        "ao_p95": 1.0,
+        "ao_max": 1.0,
+        "ao_cover_frac": 0.72,
+        "pix_fmt": "yuva420p",
+        "resolution": 2048
+      },
+      "scatter": {
+        "path": "assets/models/islands/scatter/island_black_sand_scatter.json",
+        "bytes": 48760,
+        "counts": {
+          "grass_clump_a": 215,
+          "grass_clump_b": 238,
+          "grass_tall_a": 119,
+          "plant_bush_a": 24,
+          "plant_bush_b": 22,
+          "plant_fern_a": 30,
+          "plant_fern_b": 28,
+          "prop_driftwood_a": 6,
+          "prop_driftwood_b": 5,
+          "prop_pebbles_a": 14,
+          "prop_pebbles_b": 20,
+          "prop_shell_a": 6,
+          "prop_shell_b": 17,
+          "rock_boulder_a": 16,
+          "rock_boulder_b": 12,
+          "rock_cliff_slab_a": 7,
+          "rock_cluster_a": 14,
+          "tree_broadleaf_a": 12,
+          "tree_broadleaf_b": 9,
+          "tree_palm_a": 15,
+          "tree_palm_b": 9,
+          "tree_palm_c": 12
+        },
+        "total": 850,
+        "targets": {
+          "palm": 38,
+          "broadleaf": 13,
+          "pine": 0,
+          "dead": 0,
+          "fern": 50,
+          "grass": 440,
+          "bush": 42,
+          "grass_tall": 140,
+          "boulder": 28,
+          "cluster": 12,
+          "cliff": 9,
+          "driftwood": 10,
+          "shell": 26,
+          "pebbles": 36
+        },
+        "raw_total": 850,
+        "filtered_out": 0,
+        "sum_by_category": {
+          "palm": 36,
+          "broadleaf": 21,
+          "fern": 58,
+          "grass": 453,
+          "bush": 46,
+          "grass_tall": 119,
+          "boulder": 28,
+          "cluster": 14,
+          "cliff": 7,
+          "driftwood": 11,
+          "shell": 23,
+          "pebbles": 34
+        }
+      },
+      "seconds": 0.9
+    },
+    "quiet_cove": {
+      "id": "quiet_cove",
+      "name": "Тихая Бухта",
+      "biome": "lush",
+      "R": 108,
+      "peak": 19,
+      "span": 289.44,
+      "errors": [],
+      "low": {
+        "cells": 176,
+        "tris": 41396,
+        "verts": 21022,
+        "threshold_m": -11.0
+      },
+      "terrain_glb": {
+        "glb": {
+          "path": "assets/models/islands/island_quiet_cove_terrain.glb",
+          "bytes": 1259024
+        },
+        "nodes": {
+          "terrain_quiet_cove": {
+            "tris": 41396,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0",
+              "TEXCOORD_1"
+            ],
+            "min_yup": [
+              -136.497,
+              -13.172,
+              -131.564
+            ],
+            "max_yup": [
+              134.853,
+              19.622,
+              128.275
+            ]
+          }
+        },
+        "materials": [
+          "mat_terrain_quiet_cove"
+        ],
+        "images": 0,
+        "textures": 0
+      },
+      "splat": {
+        "path": "assets/textures/terrain/islands/island_quiet_cove_splat.webp",
+        "bytes": 594550,
+        "mean_weights": {
+          "grass": 0.1562,
+          "rock": 0.048,
+          "dirt": 0.0174,
+          "moss": 0.0864,
+          "sand": 0.692
+        },
+        "pix_fmt": "argb",
+        "resolution": 2048,
+        "encode": "lossless WebP, bit-exact; A = moss*254/255 + 1/255 offset (A never 0)",
+        "raw_lossy_max_sum": null
+      },
+      "height_png": {
+        "path": "assets/textures/terrain/islands/height/island_quiet_cove_height.png",
+        "bytes": 1741792,
+        "range_m": [
+          -25.0,
+          20.0
+        ],
+        "resolution": 1024,
+        "bit_depth": 16,
+        "orientation": "top row = lz=+half"
+      },
+      "normal_ao": {
+        "path": "assets/textures/terrain/islands/island_quiet_cove_normal_ao.webp",
+        "bytes": 378182,
+        "normal_mean_rgb": [
+          0.497,
+          0.497,
+          0.994
+        ],
+        "normal_len_mean": 0.991,
+        "normal_xy_mean": 0.0303,
+        "normal_xy_p99": 0.308,
+        "ao_min": 0.051,
+        "ao_p05": 0.886,
+        "ao_mean": 0.975,
+        "ao_p95": 1.0,
+        "ao_max": 1.0,
+        "ao_cover_frac": 0.692,
+        "pix_fmt": "yuva420p",
+        "resolution": 2048
+      },
+      "scatter": {
+        "path": "assets/models/islands/scatter/island_quiet_cove_scatter.json",
+        "bytes": 48120,
+        "counts": {
+          "grass_clump_a": 235,
+          "grass_clump_b": 251,
+          "grass_tall_a": 105,
+          "plant_bush_a": 28,
+          "plant_bush_b": 17,
+          "plant_fern_a": 25,
+          "plant_fern_b": 19,
+          "prop_driftwood_a": 5,
+          "prop_driftwood_b": 1,
+          "prop_pebbles_a": 16,
+          "prop_pebbles_b": 14,
+          "prop_shell_a": 15,
+          "prop_shell_b": 15,
+          "rock_boulder_a": 11,
+          "rock_boulder_b": 14,
+          "rock_cliff_slab_a": 6,
+          "rock_cluster_a": 13,
+          "tree_broadleaf_a": 8,
+          "tree_broadleaf_b": 6,
+          "tree_palm_a": 14,
+          "tree_palm_b": 8,
+          "tree_palm_c": 13
+        },
+        "total": 839,
+        "targets": {
+          "palm": 35,
+          "broadleaf": 18,
+          "pine": 0,
+          "dead": 0,
+          "fern": 50,
+          "grass": 500,
+          "bush": 48,
+          "grass_tall": 150,
+          "boulder": 22,
+          "cluster": 11,
+          "cliff": 9,
+          "driftwood": 6,
+          "shell": 26,
+          "pebbles": 30
+        },
+        "raw_total": 840,
+        "filtered_out": 1,
+        "sum_by_category": {
+          "palm": 35,
+          "broadleaf": 14,
+          "fern": 44,
+          "grass": 486,
+          "bush": 45,
+          "grass_tall": 105,
+          "boulder": 25,
+          "cluster": 13,
+          "cliff": 6,
+          "driftwood": 6,
+          "shell": 30,
+          "pebbles": 30
+        }
+      },
+      "seconds": 0.9
+    },
+    "rotten_fort": {
+      "id": "rotten_fort",
+      "name": "Гнилой Форт",
+      "biome": "swamp",
+      "R": 124,
+      "peak": 17,
+      "span": 332.32,
+      "errors": [],
+      "low": {
+        "cells": 176,
+        "tris": 42658,
+        "verts": 21658,
+        "threshold_m": -11.0
+      },
+      "terrain_glb": {
+        "glb": {
+          "path": "assets/models/islands/island_rotten_fort_terrain.glb",
+          "bytes": 1297128
+        },
+        "nodes": {
+          "terrain_rotten_fort": {
+            "tris": 42658,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0",
+              "TEXCOORD_1"
+            ],
+            "min_yup": [
+              -151.055,
+              -13.718,
+              -158.607
+            ],
+            "max_yup": [
+              158.607,
+              21.361,
+              151.055
+            ]
+          }
+        },
+        "materials": [
+          "mat_terrain_rotten_fort"
+        ],
+        "images": 0,
+        "textures": 0
+      },
+      "splat": {
+        "path": "assets/textures/terrain/islands/island_rotten_fort_splat.webp",
+        "bytes": 766790,
+        "mean_weights": {
+          "grass": 0.1603,
+          "rock": 0.0371,
+          "dirt": 0.0287,
+          "moss": 0.1093,
+          "sand": 0.6645
+        },
+        "pix_fmt": "argb",
+        "resolution": 2048,
+        "encode": "lossless WebP, bit-exact; A = moss*254/255 + 1/255 offset (A never 0)",
+        "raw_lossy_max_sum": null
+      },
+      "height_png": {
+        "path": "assets/textures/terrain/islands/height/island_rotten_fort_height.png",
+        "bytes": 1708476,
+        "range_m": [
+          -25.0,
+          25.0
+        ],
+        "resolution": 1024,
+        "bit_depth": 16,
+        "orientation": "top row = lz=+half"
+      },
+      "normal_ao": {
+        "path": "assets/textures/terrain/islands/island_rotten_fort_normal_ao.webp",
+        "bytes": 391598,
+        "normal_mean_rgb": [
+          0.497,
+          0.497,
+          0.994
+        ],
+        "normal_len_mean": 0.991,
+        "normal_xy_mean": 0.0296,
+        "normal_xy_p99": 0.305,
+        "ao_min": 0.051,
+        "ao_p05": 0.765,
+        "ao_mean": 0.965,
+        "ao_p95": 1.0,
+        "ao_max": 1.0,
+        "ao_cover_frac": 0.713,
+        "pix_fmt": "yuva420p",
+        "resolution": 2048
+      },
+      "scatter": {
+        "path": "assets/models/islands/scatter/island_rotten_fort_scatter.json",
+        "bytes": 23897,
+        "counts": {
+          "grass_clump_a": 83,
+          "grass_clump_b": 88,
+          "grass_tall_a": 74,
+          "plant_bush_a": 15,
+          "plant_bush_b": 19,
+          "plant_fern_a": 27,
+          "plant_fern_b": 20,
+          "prop_driftwood_a": 7,
+          "prop_driftwood_b": 6,
+          "prop_pebbles_a": 1,
+          "prop_pebbles_b": 6,
+          "prop_shell_a": 4,
+          "prop_shell_b": 4,
+          "rock_boulder_a": 11,
+          "rock_boulder_b": 12,
+          "rock_cliff_slab_a": 3,
+          "rock_cluster_a": 6,
+          "tree_broadleaf_a": 5,
+          "tree_broadleaf_b": 5,
+          "tree_dead_a": 4,
+          "tree_dead_b": 8,
+          "tree_palm_b": 2,
+          "tree_palm_c": 2
+        },
+        "total": 412,
+        "targets": {
+          "palm": 3,
+          "broadleaf": 11,
+          "pine": 0,
+          "dead": 15,
+          "fern": 42,
+          "grass": 170,
+          "bush": 34,
+          "grass_tall": 85,
+          "boulder": 24,
+          "cluster": 9,
+          "cliff": 4,
+          "driftwood": 16,
+          "shell": 6,
+          "pebbles": 10
+        },
+        "raw_total": 412,
+        "filtered_out": 0,
+        "sum_by_category": {
+          "palm": 4,
+          "broadleaf": 10,
+          "dead": 12,
+          "fern": 47,
+          "grass": 171,
+          "bush": 34,
+          "grass_tall": 74,
+          "boulder": 23,
+          "cluster": 6,
+          "cliff": 3,
+          "driftwood": 13,
+          "shell": 8,
+          "pebbles": 7
+        }
+      },
+      "seconds": 0.9
+    },
+    "ashen_peak": {
+      "id": "ashen_peak",
+      "name": "Пепельный Пик",
+      "biome": "volcanic",
+      "R": 136,
+      "peak": 52,
+      "span": 364.48,
+      "errors": [],
+      "low": {
+        "cells": 184,
+        "tris": 45364,
+        "verts": 23023,
+        "threshold_m": -11.0
+      },
+      "terrain_glb": {
+        "glb": {
+          "path": "assets/models/islands/island_ashen_peak_terrain.glb",
+          "bytes": 1378880
+        },
+        "nodes": {
+          "terrain_ashen_peak": {
+            "tris": 45364,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0",
+              "TEXCOORD_1"
+            ],
+            "min_yup": [
+              -182.24,
+              -12.932,
+              -168.374
+            ],
+            "max_yup": [
+              160.45,
+              56.295,
+              162.431
+            ]
+          }
+        },
+        "materials": [
+          "mat_terrain_ashen_peak"
+        ],
+        "images": 0,
+        "textures": 0
+      },
+      "splat": {
+        "path": "assets/textures/terrain/islands/island_ashen_peak_splat.webp",
+        "bytes": 1030684,
+        "mean_weights": {
+          "grass": 0.0959,
+          "rock": 0.14,
+          "dirt": 0.0218,
+          "moss": 0.1112,
+          "sand": 0.631
+        },
+        "pix_fmt": "argb",
+        "resolution": 2048,
+        "encode": "lossless WebP, bit-exact; A = moss*254/255 + 1/255 offset (A never 0)",
+        "raw_lossy_max_sum": null
+      },
+      "height_png": {
+        "path": "assets/textures/terrain/islands/height/island_ashen_peak_height.png",
+        "bytes": 1696109,
+        "range_m": [
+          -25.0,
+          60.0
+        ],
+        "resolution": 1024,
+        "bit_depth": 16,
+        "orientation": "top row = lz=+half"
+      },
+      "normal_ao": {
+        "path": "assets/textures/terrain/islands/island_ashen_peak_normal_ao.webp",
+        "bytes": 747510,
+        "normal_mean_rgb": [
+          0.497,
+          0.497,
+          0.991
+        ],
+        "normal_len_mean": 0.99,
+        "normal_xy_mean": 0.0647,
+        "normal_xy_p99": 0.448,
+        "ao_min": 0.051,
+        "ao_p05": 0.408,
+        "ao_mean": 0.858,
+        "ao_p95": 1.0,
+        "ao_max": 1.0,
+        "ao_cover_frac": 0.674,
+        "pix_fmt": "yuva420p",
+        "resolution": 2048
+      },
+      "scatter": {
+        "path": "assets/models/islands/scatter/island_ashen_peak_scatter.json",
+        "bytes": 17221,
+        "counts": {
+          "prop_driftwood_a": 3,
+          "prop_driftwood_b": 6,
+          "prop_pebbles_a": 61,
+          "prop_pebbles_b": 58,
+          "prop_shell_a": 4,
+          "prop_shell_b": 6,
+          "rock_boulder_a": 46,
+          "rock_boulder_b": 52,
+          "rock_cliff_slab_a": 18,
+          "rock_cluster_a": 28,
+          "tree_dead_a": 7,
+          "tree_dead_b": 6
+        },
+        "total": 295,
+        "targets": {
+          "palm": 0,
+          "broadleaf": 0,
+          "pine": 0,
+          "dead": 12,
+          "fern": 0,
+          "grass": 0,
+          "bush": 0,
+          "grass_tall": 0,
+          "boulder": 92,
+          "cluster": 32,
+          "cliff": 22,
+          "driftwood": 8,
+          "shell": 10,
+          "pebbles": 112
+        },
+        "raw_total": 295,
+        "filtered_out": 0,
+        "sum_by_category": {
+          "dead": 13,
+          "boulder": 98,
+          "cluster": 28,
+          "cliff": 18,
+          "driftwood": 9,
+          "shell": 10,
+          "pebbles": 119
+        }
+      },
+      "seconds": 0.8
+    },
+    "sunken_temple": {
+      "id": "sunken_temple",
+      "name": "Затонувший Храм",
+      "biome": "cursed",
+      "R": 120,
+      "peak": 26,
+      "span": 321.6,
+      "errors": [],
+      "low": {
+        "cells": 176,
+        "tris": 41634,
+        "verts": 21144,
+        "threshold_m": -11.0
+      },
+      "terrain_glb": {
+        "glb": {
+          "path": "assets/models/islands/island_sunken_temple_terrain.glb",
+          "bytes": 1266320
+        },
+        "nodes": {
+          "terrain_sunken_temple": {
+            "tris": 41634,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0",
+              "TEXCOORD_1"
+            ],
+            "min_yup": [
+              -151.664,
+              -12.813,
+              -146.182
+            ],
+            "max_yup": [
+              148.009,
+              33.902,
+              148.009
+            ]
+          }
+        },
+        "materials": [
+          "mat_terrain_sunken_temple"
+        ],
+        "images": 0,
+        "textures": 0
+      },
+      "splat": {
+        "path": "assets/textures/terrain/islands/island_sunken_temple_splat.webp",
+        "bytes": 834922,
+        "mean_weights": {
+          "grass": 0.1361,
+          "rock": 0.0596,
+          "dirt": 0.0303,
+          "moss": 0.1176,
+          "sand": 0.6563
+        },
+        "pix_fmt": "argb",
+        "resolution": 2048,
+        "encode": "lossless WebP, bit-exact; A = moss*254/255 + 1/255 offset (A never 0)",
+        "raw_lossy_max_sum": null
+      },
+      "height_png": {
+        "path": "assets/textures/terrain/islands/height/island_sunken_temple_height.png",
+        "bytes": 1700626,
+        "range_m": [
+          -25.0,
+          35.0
+        ],
+        "resolution": 1024,
+        "bit_depth": 16,
+        "orientation": "top row = lz=+half"
+      },
+      "normal_ao": {
+        "path": "assets/textures/terrain/islands/island_sunken_temple_normal_ao.webp",
+        "bytes": 512856,
+        "normal_mean_rgb": [
+          0.497,
+          0.497,
+          0.993
+        ],
+        "normal_len_mean": 0.99,
+        "normal_xy_mean": 0.0409,
+        "normal_xy_p99": 0.369,
+        "ao_min": 0.051,
+        "ao_p05": 0.647,
+        "ao_mean": 0.939,
+        "ao_p95": 1.0,
+        "ao_max": 1.0,
+        "ao_cover_frac": 0.682,
+        "pix_fmt": "yuva420p",
+        "resolution": 2048
+      },
+      "scatter": {
+        "path": "assets/models/islands/scatter/island_sunken_temple_scatter.json",
+        "bytes": 22362,
+        "counts": {
+          "grass_clump_a": 68,
+          "grass_clump_b": 57,
+          "grass_tall_a": 57,
+          "plant_bush_a": 24,
+          "plant_bush_b": 19,
+          "plant_fern_a": 15,
+          "plant_fern_b": 25,
+          "prop_driftwood_a": 4,
+          "prop_driftwood_b": 5,
+          "prop_pebbles_a": 9,
+          "prop_pebbles_b": 8,
+          "prop_shell_a": 5,
+          "prop_shell_b": 8,
+          "rock_boulder_a": 20,
+          "rock_boulder_b": 21,
+          "rock_cliff_slab_a": 6,
+          "rock_cluster_a": 16,
+          "tree_broadleaf_a": 4,
+          "tree_broadleaf_b": 6,
+          "tree_dead_a": 3,
+          "tree_dead_b": 5
+        },
+        "total": 385,
+        "targets": {
+          "palm": 0,
+          "broadleaf": 11,
+          "pine": 0,
+          "dead": 10,
+          "fern": 34,
+          "grass": 125,
+          "bush": 34,
+          "grass_tall": 55,
+          "boulder": 38,
+          "cluster": 13,
+          "cliff": 9,
+          "driftwood": 8,
+          "shell": 9,
+          "pebbles": 18
+        },
+        "raw_total": 385,
+        "filtered_out": 0,
+        "sum_by_category": {
+          "broadleaf": 10,
+          "dead": 8,
+          "fern": 40,
+          "grass": 125,
+          "bush": 43,
+          "grass_tall": 57,
+          "boulder": 41,
+          "cluster": 16,
+          "cliff": 6,
+          "driftwood": 9,
+          "shell": 13,
+          "pebbles": 17
+        }
+      },
+      "seconds": 0.9
+    },
+    "skull_island": {
+      "id": "skull_island",
+      "name": "Остров Черепа",
+      "biome": "skull",
+      "R": 142,
+      "peak": 38,
+      "span": 380.56,
+      "errors": [],
+      "low": {
+        "cells": 184,
+        "tris": 45308,
+        "verts": 22994,
+        "threshold_m": -11.0
+      },
+      "terrain_glb": {
+        "glb": {
+          "path": "assets/models/islands/island_skull_island_terrain.glb",
+          "bytes": 1377156
+        },
+        "nodes": {
+          "terrain_skull_island": {
+            "tris": 45308,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0",
+              "TEXCOORD_1"
+            ],
+            "min_yup": [
+              -177.87,
+              -12.976,
+              -177.87
+            ],
+            "max_yup": [
+              171.666,
+              39.923,
+              173.734
+            ]
+          }
+        },
+        "materials": [
+          "mat_terrain_skull_island"
+        ],
+        "images": 0,
+        "textures": 0
+      },
+      "splat": {
+        "path": "assets/textures/terrain/islands/island_skull_island_splat.webp",
+        "bytes": 1079808,
+        "mean_weights": {
+          "grass": 0.093,
+          "rock": 0.1178,
+          "dirt": 0.038,
+          "moss": 0.1192,
+          "sand": 0.632
+        },
+        "pix_fmt": "argb",
+        "resolution": 2048,
+        "encode": "lossless WebP, bit-exact; A = moss*254/255 + 1/255 offset (A never 0)",
+        "raw_lossy_max_sum": null
+      },
+      "height_png": {
+        "path": "assets/textures/terrain/islands/height/island_skull_island_height.png",
+        "bytes": 1719857,
+        "range_m": [
+          -25.0,
+          40.0
+        ],
+        "resolution": 1024,
+        "bit_depth": 16,
+        "orientation": "top row = lz=+half"
+      },
+      "normal_ao": {
+        "path": "assets/textures/terrain/islands/island_skull_island_normal_ao.webp",
+        "bytes": 689380,
+        "normal_mean_rgb": [
+          0.497,
+          0.497,
+          0.992
+        ],
+        "normal_len_mean": 0.99,
+        "normal_xy_mean": 0.0552,
+        "normal_xy_p99": 0.42,
+        "ao_min": 0.051,
+        "ao_p05": 0.408,
+        "ao_mean": 0.878,
+        "ao_p95": 1.0,
+        "ao_max": 1.0,
+        "ao_cover_frac": 0.678,
+        "pix_fmt": "yuva420p",
+        "resolution": 2048
+      },
+      "scatter": {
+        "path": "assets/models/islands/scatter/island_skull_island_scatter.json",
+        "bytes": 18051,
+        "counts": {
+          "prop_driftwood_a": 4,
+          "prop_driftwood_b": 4,
+          "prop_pebbles_a": 60,
+          "prop_pebbles_b": 56,
+          "prop_shell_a": 3,
+          "prop_shell_b": 10,
+          "rock_boulder_a": 54,
+          "rock_boulder_b": 51,
+          "rock_cliff_slab_a": 21,
+          "rock_cluster_a": 29,
+          "tree_dead_a": 10,
+          "tree_dead_b": 8
+        },
+        "total": 310,
+        "targets": {
+          "palm": 0,
+          "broadleaf": 0,
+          "pine": 0,
+          "dead": 12,
+          "fern": 0,
+          "grass": 0,
+          "bush": 0,
+          "grass_tall": 0,
+          "boulder": 92,
+          "cluster": 30,
+          "cliff": 20,
+          "driftwood": 10,
+          "shell": 12,
+          "pebbles": 112
+        },
+        "raw_total": 310,
+        "filtered_out": 0,
+        "sum_by_category": {
+          "dead": 18,
+          "boulder": 105,
+          "cluster": 29,
+          "cliff": 21,
+          "driftwood": 8,
+          "shell": 13,
+          "pebbles": 116
+        }
+      },
+      "seconds": 0.8
+    },
+    "blood_reef": {
+      "id": "blood_reef",
+      "name": "Кровавый Риф",
+      "biome": "rocky",
+      "R": 78,
+      "peak": 15,
+      "span": 209.04,
+      "errors": [],
+      "low": {
+        "cells": 168,
+        "tris": 38598,
+        "verts": 19614,
+        "threshold_m": -11.0
+      },
+      "terrain_glb": {
+        "glb": {
+          "path": "assets/models/islands/island_blood_reef_terrain.glb",
+          "bytes": 1174648
+        },
+        "nodes": {
+          "terrain_blood_reef": {
+            "tris": 38598,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0",
+              "TEXCOORD_1"
+            ],
+            "min_yup": [
+              -99.543,
+              -13.401,
+              -94.566
+            ],
+            "max_yup": [
+              99.543,
+              18.459,
+              97.054
+            ]
+          }
+        },
+        "materials": [
+          "mat_terrain_blood_reef"
+        ],
+        "images": 0,
+        "textures": 0
+      },
+      "splat": {
+        "path": "assets/textures/terrain/islands/island_blood_reef_splat.webp",
+        "bytes": 1067128,
+        "mean_weights": {
+          "grass": 0.1508,
+          "rock": 0.1082,
+          "dirt": 0.0265,
+          "moss": 0.082,
+          "sand": 0.6324
+        },
+        "pix_fmt": "argb",
+        "resolution": 2048,
+        "encode": "lossless WebP, bit-exact; A = moss*254/255 + 1/255 offset (A never 0)",
+        "raw_lossy_max_sum": null
+      },
+      "height_png": {
+        "path": "assets/textures/terrain/islands/height/island_blood_reef_height.png",
+        "bytes": 1728463,
+        "range_m": [
+          -25.0,
+          20.0
+        ],
+        "resolution": 1024,
+        "bit_depth": 16,
+        "orientation": "top row = lz=+half"
+      },
+      "normal_ao": {
+        "path": "assets/textures/terrain/islands/island_blood_reef_normal_ao.webp",
+        "bytes": 831320,
+        "normal_mean_rgb": [
+          0.497,
+          0.497,
+          0.99
+        ],
+        "normal_len_mean": 0.99,
+        "normal_xy_mean": 0.0738,
+        "normal_xy_p99": 0.522,
+        "ao_min": 0.051,
+        "ao_p05": 0.408,
+        "ao_mean": 0.85,
+        "ao_p95": 1.0,
+        "ao_max": 1.0,
+        "ao_cover_frac": 0.7,
+        "pix_fmt": "yuva420p",
+        "resolution": 2048
+      },
+      "scatter": {
+        "path": "assets/models/islands/scatter/island_blood_reef_scatter.json",
+        "bytes": 25604,
+        "counts": {
+          "grass_clump_a": 77,
+          "grass_clump_b": 53,
+          "grass_tall_a": 76,
+          "plant_bush_a": 25,
+          "plant_bush_b": 20,
+          "plant_fern_a": 11,
+          "plant_fern_b": 20,
+          "prop_driftwood_a": 3,
+          "prop_driftwood_b": 4,
+          "prop_pebbles_a": 16,
+          "prop_pebbles_b": 11,
+          "prop_shell_a": 6,
+          "prop_shell_b": 5,
+          "rock_boulder_a": 18,
+          "rock_boulder_b": 27,
+          "rock_cliff_slab_a": 15,
+          "rock_cluster_a": 15,
+          "tree_broadleaf_a": 6,
+          "tree_broadleaf_b": 3,
+          "tree_dead_a": 2,
+          "tree_dead_b": 1,
+          "tree_palm_a": 2,
+          "tree_palm_b": 6,
+          "tree_palm_c": 6,
+          "tree_pine_a": 7,
+          "tree_pine_b": 7
+        },
+        "total": 442,
+        "targets": {
+          "palm": 12,
+          "broadleaf": 7,
+          "pine": 14,
+          "dead": 3,
+          "fern": 24,
+          "grass": 120,
+          "bush": 36,
+          "grass_tall": 72,
+          "boulder": 54,
+          "cluster": 22,
+          "cliff": 14,
+          "driftwood": 7,
+          "shell": 9,
+          "pebbles": 32
+        },
+        "raw_total": 442,
+        "filtered_out": 0,
+        "sum_by_category": {
+          "palm": 14,
+          "broadleaf": 9,
+          "pine": 14,
+          "dead": 3,
+          "fern": 31,
+          "grass": 130,
+          "bush": 45,
+          "grass_tall": 76,
+          "boulder": 45,
+          "cluster": 15,
+          "cliff": 15,
+          "driftwood": 7,
+          "shell": 11,
+          "pebbles": 27
+        }
+      },
+      "seconds": 1.0
+    },
+    "emerald_atoll": {
+      "id": "emerald_atoll",
+      "name": "Изумрудный Атолл",
+      "biome": "lush",
+      "R": 96,
+      "peak": 12,
+      "span": 257.28,
+      "errors": [],
+      "low": {
+        "cells": 176,
+        "tris": 42374,
+        "verts": 21517,
+        "threshold_m": -11.0
+      },
+      "terrain_glb": {
+        "glb": {
+          "path": "assets/models/islands/island_emerald_atoll_terrain.glb",
+          "bytes": 1288664
+        },
+        "nodes": {
+          "terrain_emerald_atoll": {
+            "tris": 42374,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0",
+              "TEXCOORD_1"
+            ],
+            "min_yup": [
+              -118.407,
+              -13.154,
+              -118.407
+            ],
+            "max_yup": [
+              125.716,
+              14.064,
+              116.945
+            ]
+          }
+        },
+        "materials": [
+          "mat_terrain_emerald_atoll"
+        ],
+        "images": 0,
+        "textures": 0
+      },
+      "splat": {
+        "path": "assets/textures/terrain/islands/island_emerald_atoll_splat.webp",
+        "bytes": 669662,
+        "mean_weights": {
+          "grass": 0.1694,
+          "rock": 0.0496,
+          "dirt": 0.0267,
+          "moss": 0.0823,
+          "sand": 0.6719
+        },
+        "pix_fmt": "argb",
+        "resolution": 2048,
+        "encode": "lossless WebP, bit-exact; A = moss*254/255 + 1/255 offset (A never 0)",
+        "raw_lossy_max_sum": null
+      },
+      "height_png": {
+        "path": "assets/textures/terrain/islands/height/island_emerald_atoll_height.png",
+        "bytes": 1730152,
+        "range_m": [
+          -25.0,
+          15.0
+        ],
+        "resolution": 1024,
+        "bit_depth": 16,
+        "orientation": "top row = lz=+half"
+      },
+      "normal_ao": {
+        "path": "assets/textures/terrain/islands/island_emerald_atoll_normal_ao.webp",
+        "bytes": 413052,
+        "normal_mean_rgb": [
+          0.497,
+          0.497,
+          0.994
+        ],
+        "normal_len_mean": 0.99,
+        "normal_xy_mean": 0.0316,
+        "normal_xy_p99": 0.322,
+        "ao_min": 0.051,
+        "ao_p05": 0.886,
+        "ao_mean": 0.972,
+        "ao_p95": 1.0,
+        "ao_max": 1.0,
+        "ao_cover_frac": 0.708,
+        "pix_fmt": "yuva420p",
+        "resolution": 2048
+      },
+      "scatter": {
+        "path": "assets/models/islands/scatter/island_emerald_atoll_scatter.json",
+        "bytes": 53338,
+        "counts": {
+          "grass_clump_a": 237,
+          "grass_clump_b": 257,
+          "grass_tall_a": 173,
+          "plant_bush_a": 16,
+          "plant_bush_b": 24,
+          "plant_fern_a": 30,
+          "plant_fern_b": 35,
+          "prop_driftwood_a": 3,
+          "prop_driftwood_b": 3,
+          "prop_pebbles_a": 15,
+          "prop_pebbles_b": 12,
+          "prop_shell_a": 15,
+          "prop_shell_b": 15,
+          "rock_boulder_a": 12,
+          "rock_boulder_b": 10,
+          "rock_cliff_slab_a": 9,
+          "rock_cluster_a": 10,
+          "tree_broadleaf_a": 6,
+          "tree_broadleaf_b": 10,
+          "tree_palm_a": 15,
+          "tree_palm_b": 17,
+          "tree_palm_c": 9
+        },
+        "total": 933,
+        "targets": {
+          "palm": 35,
+          "broadleaf": 18,
+          "pine": 0,
+          "dead": 0,
+          "fern": 50,
+          "grass": 500,
+          "bush": 48,
+          "grass_tall": 150,
+          "boulder": 22,
+          "cluster": 11,
+          "cliff": 9,
+          "driftwood": 6,
+          "shell": 26,
+          "pebbles": 30
+        },
+        "raw_total": 935,
+        "filtered_out": 2,
+        "sum_by_category": {
+          "palm": 41,
+          "broadleaf": 16,
+          "fern": 65,
+          "grass": 494,
+          "bush": 40,
+          "grass_tall": 173,
+          "boulder": 22,
+          "cluster": 10,
+          "cliff": 9,
+          "driftwood": 6,
+          "shell": 30,
+          "pebbles": 27
+        }
+      },
+      "seconds": 0.9
+    },
+    "outcast_lighthouse": {
+      "id": "outcast_lighthouse",
+      "name": "Маяк Изгоя",
+      "biome": "rocky",
+      "R": 92,
+      "peak": 27,
+      "span": 246.56,
+      "errors": [],
+      "low": {
+        "cells": 176,
+        "tris": 42336,
+        "verts": 21496,
+        "threshold_m": -11.0
+      },
+      "terrain_glb": {
+        "glb": {
+          "path": "assets/models/islands/island_outcast_lighthouse_terrain.glb",
+          "bytes": 1287444
+        },
+        "nodes": {
+          "terrain_outcast_lighthouse": {
+            "tris": 42336,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0",
+              "TEXCOORD_1"
+            ],
+            "min_yup": [
+              -121.879,
+              -13.221,
+              -109.271
+            ],
+            "max_yup": [
+              110.672,
+              28.74,
+              116.275
+            ]
+          }
+        },
+        "materials": [
+          "mat_terrain_outcast_lighthouse"
+        ],
+        "images": 0,
+        "textures": 0
+      },
+      "splat": {
+        "path": "assets/textures/terrain/islands/island_outcast_lighthouse_splat.webp",
+        "bytes": 1066966,
+        "mean_weights": {
+          "grass": 0.1473,
+          "rock": 0.125,
+          "dirt": 0.0206,
+          "moss": 0.0828,
+          "sand": 0.6243
+        },
+        "pix_fmt": "argb",
+        "resolution": 2048,
+        "encode": "lossless WebP, bit-exact; A = moss*254/255 + 1/255 offset (A never 0)",
+        "raw_lossy_max_sum": null
+      },
+      "height_png": {
+        "path": "assets/textures/terrain/islands/height/island_outcast_lighthouse_height.png",
+        "bytes": 1720112,
+        "range_m": [
+          -25.0,
+          30.0
+        ],
+        "resolution": 1024,
+        "bit_depth": 16,
+        "orientation": "top row = lz=+half"
+      },
+      "normal_ao": {
+        "path": "assets/textures/terrain/islands/island_outcast_lighthouse_normal_ao.webp",
+        "bytes": 872140,
+        "normal_mean_rgb": [
+          0.497,
+          0.497,
+          0.99
+        ],
+        "normal_len_mean": 0.99,
+        "normal_xy_mean": 0.0734,
+        "normal_xy_p99": 0.502,
+        "ao_min": 0.051,
+        "ao_p05": 0.286,
+        "ao_mean": 0.834,
+        "ao_p95": 1.0,
+        "ao_max": 1.0,
+        "ao_cover_frac": 0.684,
+        "pix_fmt": "yuva420p",
+        "resolution": 2048
+      },
+      "scatter": {
+        "path": "assets/models/islands/scatter/island_outcast_lighthouse_scatter.json",
+        "bytes": 24913,
+        "counts": {
+          "grass_clump_a": 77,
+          "grass_clump_b": 62,
+          "grass_tall_a": 71,
+          "plant_bush_a": 20,
+          "plant_bush_b": 20,
+          "plant_fern_a": 13,
+          "plant_fern_b": 7,
+          "prop_driftwood_a": 4,
+          "prop_driftwood_b": 3,
+          "prop_pebbles_a": 16,
+          "prop_pebbles_b": 9,
+          "prop_shell_a": 1,
+          "prop_shell_b": 4,
+          "rock_boulder_a": 31,
+          "rock_boulder_b": 21,
+          "rock_cliff_slab_a": 16,
+          "rock_cluster_a": 23,
+          "tree_broadleaf_a": 5,
+          "tree_broadleaf_b": 6,
+          "tree_dead_a": 2,
+          "tree_dead_b": 2,
+          "tree_palm_a": 3,
+          "tree_palm_b": 2,
+          "tree_palm_c": 1,
+          "tree_pine_a": 10,
+          "tree_pine_b": 1
+        },
+        "total": 430,
+        "targets": {
+          "palm": 12,
+          "broadleaf": 7,
+          "pine": 14,
+          "dead": 3,
+          "fern": 24,
+          "grass": 120,
+          "bush": 36,
+          "grass_tall": 72,
+          "boulder": 54,
+          "cluster": 22,
+          "cliff": 14,
+          "driftwood": 7,
+          "shell": 9,
+          "pebbles": 32
+        },
+        "raw_total": 430,
+        "filtered_out": 0,
+        "sum_by_category": {
+          "palm": 6,
+          "broadleaf": 11,
+          "pine": 11,
+          "dead": 4,
+          "fern": 20,
+          "grass": 139,
+          "bush": 40,
+          "grass_tall": 71,
+          "boulder": 52,
+          "cluster": 23,
+          "cliff": 16,
+          "driftwood": 7,
+          "shell": 5,
+          "pebbles": 25
+        }
+      },
+      "seconds": 1.0
+    },
+    "frost_fang": {
+      "id": "frost_fang",
+      "name": "Ледяной Клык",
+      "biome": "frost",
+      "R": 106,
+      "peak": 34,
+      "span": 284.08,
+      "errors": [],
+      "low": {
+        "cells": 176,
+        "tris": 42186,
+        "verts": 21421,
+        "threshold_m": -11.0
+      },
+      "terrain_glb": {
+        "glb": {
+          "path": "assets/models/islands/island_frost_fang_terrain.glb",
+          "bytes": 1282916
+        },
+        "nodes": {
+          "terrain_frost_fang": {
+            "tris": 42186,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0",
+              "TEXCOORD_1"
+            ],
+            "min_yup": [
+              -130.741,
+              -13.022,
+              -132.355
+            ],
+            "max_yup": [
+              130.741,
+              39.528,
+              133.97
+            ]
+          }
+        },
+        "materials": [
+          "mat_terrain_frost_fang"
+        ],
+        "images": 0,
+        "textures": 0
+      },
+      "splat": {
+        "path": "assets/textures/terrain/islands/island_frost_fang_splat.webp",
+        "bytes": 1083490,
+        "mean_weights": {
+          "grass": 0.1535,
+          "rock": 0.1288,
+          "dirt": 0.0204,
+          "moss": 0.0807,
+          "sand": 0.6167
+        },
+        "pix_fmt": "argb",
+        "resolution": 2048,
+        "encode": "lossless WebP, bit-exact; A = moss*254/255 + 1/255 offset (A never 0)",
+        "raw_lossy_max_sum": null
+      },
+      "height_png": {
+        "path": "assets/textures/terrain/islands/height/island_frost_fang_height.png",
+        "bytes": 1717675,
+        "range_m": [
+          -25.0,
+          40.0
+        ],
+        "resolution": 1024,
+        "bit_depth": 16,
+        "orientation": "top row = lz=+half"
+      },
+      "normal_ao": {
+        "path": "assets/textures/terrain/islands/island_frost_fang_normal_ao.webp",
+        "bytes": 827054,
+        "normal_mean_rgb": [
+          0.498,
+          0.497,
+          0.99
+        ],
+        "normal_len_mean": 0.99,
+        "normal_xy_mean": 0.0723,
+        "normal_xy_p99": 0.492,
+        "ao_min": 0.051,
+        "ao_p05": 0.286,
+        "ao_mean": 0.831,
+        "ao_p95": 1.0,
+        "ao_max": 1.0,
+        "ao_cover_frac": 0.677,
+        "pix_fmt": "yuva420p",
+        "resolution": 2048
+      },
+      "scatter": {
+        "path": "assets/models/islands/scatter/island_frost_fang_scatter.json",
+        "bytes": 17445,
+        "counts": {
+          "grass_clump_a": 31,
+          "grass_clump_b": 50,
+          "grass_tall_a": 15,
+          "plant_bush_a": 5,
+          "plant_bush_b": 9,
+          "plant_fern_a": 10,
+          "plant_fern_b": 6,
+          "prop_driftwood_a": 1,
+          "prop_driftwood_b": 6,
+          "prop_pebbles_a": 26,
+          "prop_pebbles_b": 16,
+          "prop_shell_a": 2,
+          "prop_shell_b": 1,
+          "rock_boulder_a": 31,
+          "rock_boulder_b": 26,
+          "rock_cliff_slab_a": 13,
+          "rock_cluster_a": 18,
+          "tree_dead_a": 1,
+          "tree_dead_b": 7,
+          "tree_pine_a": 12,
+          "tree_pine_b": 13
+        },
+        "total": 299,
+        "targets": {
+          "palm": 0,
+          "broadleaf": 0,
+          "pine": 26,
+          "dead": 7,
+          "fern": 15,
+          "grass": 80,
+          "bush": 9,
+          "grass_tall": 22,
+          "boulder": 48,
+          "cluster": 18,
+          "cliff": 13,
+          "driftwood": 14,
+          "shell": 8,
+          "pebbles": 38
+        },
+        "raw_total": 299,
+        "filtered_out": 0,
+        "sum_by_category": {
+          "pine": 25,
+          "dead": 8,
+          "fern": 16,
+          "grass": 81,
+          "bush": 14,
+          "grass_tall": 15,
+          "boulder": 57,
+          "cluster": 18,
+          "cliff": 13,
+          "driftwood": 7,
+          "shell": 3,
+          "pebbles": 42
+        }
+      },
+      "seconds": 0.9
+    }
+  },
+  "pipeline": {
+    "meta": "assets/source/islands/islands.json",
+    "grid": "513x513 float32 LE height in metres; lx=-half+ix/(N-1)*span; lz=-half+iz/(N-1)*span",
+    "uv0": "UVMap: u=lx, v=lz (metres, tiling)",
+    "uv1": "UV1: u=(lx+half)/span, v=(lz+half)/span (unique 0..1; glTF texcoord_1 flips V; splat/normal_ao images top row = lz=+half)",
+    "coords": "Blender (lx, -lz, h) -> glTF/game local (lx, h, lz); mesh node terrain_<id> at origin, +Y up",
+    "low_mesh": "bilinear sampling of heightmap; cells clipped where max corner height <= -11 m",
+    "splat": "2048 RGBA WebP q90: R=grass, G=rock, B=dirt, A=moss, sand=max(0,1-sum); NoColorSpace",
+    "normal_ao": "cycles bake: normal high->low selected-to-active (tangent, OpenGL +Y), AO low-poly self; RGBA WebP q90",
+    "scatter": "real Blender Geometry Nodes graph (Distribute Points on Faces + Instance on Points); transforms extracted from evaluated depsgraph, filtered/validated",
+    "vertex_color": "COLOR_0 linear macro shading/tint ~0.74..1.0 from height curvature/slope"
+  },
+  "hero_blend": {
+    "path": "assets/blender/island_terrain_source.blend",
+    "bytes": 14535682,
+    "island": "quiet_cove",
+    "cameras": [
+      "camera_aerial",
+      "camera_beach",
+      "camera_cliff",
+      "camera_grass"
+    ],
+    "note": "high-poly 513x513 hidden in viewport/render; GN scatter modifier on terrain_quiet_cove",
+    "gn_instances": 283,
+    "high_tris": 524288
+  },
+  "checks": {
+    "errors": [],
+    "ok": true
+  }
+}

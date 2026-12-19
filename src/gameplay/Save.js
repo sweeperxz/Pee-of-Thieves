@@ -4,6 +4,29 @@ import { applyPreset } from '../graphics/GraphicsPresets.js';
 export const SAVE_KEY = 'cursed_seas_save_v1';
 export const SETTINGS_KEY = 'cursed_seas_settings_v1';
 
+// Vanity Chest wardrobe: ids match src/ui/UI.js (locked items are excluded here).
+export const VANITY_DEFAULT = Object.freeze({
+  hair: 'short', beard: 'none', hat: 'none', clothes: 'shirt', tattoos: 'none',
+});
+export const VANITY_ITEMS = Object.freeze({
+  hair: ['short', 'long', 'bun', 'bald', 'curly', 'silver', 'braid'],
+  beard: ['none', 'stubble', 'full', 'goatee', 'braids', 'grey'],
+  hat: ['none', 'bandana', 'bandana_teal', 'tricorn', 'straw', 'feather'],
+  clothes: ['shirt', 'red_sash', 'navy', 'emerald', 'striped'],
+  tattoos: ['none', 'anchor', 'skull', 'compass', 'serpent'],
+});
+export function isValidVanity(cat, id) {
+  return Array.isArray(VANITY_ITEMS[cat]) && VANITY_ITEMS[cat].includes(id);
+}
+export function sanitizeVanity(raw) {
+  const out = { ...VANITY_DEFAULT };
+  if (!raw || typeof raw !== 'object') return out;
+  for (const cat of Object.keys(VANITY_DEFAULT)) {
+    if (isValidVanity(cat, raw[cat])) out[cat] = raw[cat];
+  }
+  return out;
+}
+
 export function defaultState() {
   return {
     version: 1,
@@ -18,6 +41,7 @@ export function defaultState() {
     player: { hp: 100, rum: 3 },
     skins: { sabre: 'standard', pistol: 'standard', blunderbuss: 'standard' },
     ownedSkins: { sabre: ['standard'], pistol: ['standard'], blunderbuss: ['standard'] },
+    vanity: { ...VANITY_DEFAULT },
     story: {
       stage: 'wake',
       keys: { rotten: false, ashen: false, temple: false },
@@ -99,6 +123,7 @@ export function loadState() {
     }
     if (!Array.isArray(st.contracts.active)) st.contracts.active = [];
     if (!Array.isArray(st.contracts.offers)) st.contracts.offers = [];
+    st.vanity = sanitizeVanity(st.vanity);
     return st;
   } catch (e) {
     console.warn('Failed to load save', e);

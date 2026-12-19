@@ -408,6 +408,7 @@ export class Ship {
 
     // ---- Visual sync ----
     this.syncTransform(dt, env);
+    this.updateCannons(dt);
 
     // ---- Wake ----
     this.updateWake(dt, env);
@@ -507,8 +508,13 @@ export class Ship {
     }
     this.updateAnchorVisuals(time);
     // Lantern glow at night
-    const glow = 0.25 + 0.75 * clamp(env.night || 0, 0, 1);
+    const night = clamp(env.night || 0, 0, 1);
+    const glow = 0.25 + 0.75 * night;
     for (const g of this.model.lanternGlows) g.material.opacity = 0.12 + 0.55 * glow;
+    if (this.model.lanternGlass) {
+      const k = 0.28 + 0.85 * night;
+      this.model.lanternGlass.color.setRGB(3.2 * k, 1.6 * k, 0.55 * k);
+    }
   }
 
   updateDutchSails(time, fill, env) {
@@ -527,6 +533,25 @@ export class Ship {
       m.scale.set(sx, sy, baseSz + sway);
       m.rotation.z = sway;
       m.rotation.x = swayX;
+    }
+  }
+
+  updateCannons(dt) {
+    const list = this.model.cannons;
+    if (!list || !list.length) return;
+    for (let i = 0; i < list.length; i++) {
+      const c = list[i];
+      if (c.cooldown > 0) c.cooldown = Math.max(0, c.cooldown - dt);
+      if (c.recoil > 0) {
+        c.recoil = Math.max(0, c.recoil - dt * 1.7);
+        const k = c.recoil;
+        c.obj.position.x = c.lx - c.side * 0.1 * k;
+        if (c.barrel) c.barrel.position.x = -0.28 * k;
+        if (c.recoil === 0) {
+          c.obj.position.x = c.lx;
+          if (c.barrel) c.barrel.position.x = 0;
+        }
+      }
     }
   }
 

@@ -3,45 +3,169 @@ import { clamp, lerp, damp, smoothstep, TAU, wrapAngle, angleDelta, bearingFromD
 import { getMaterials } from '../world/materials.js';
 import { getTextures } from '../world/textures.js';
 import { Builder } from '../world/Structures.js';
+import { makeBillboard } from '../world/Billboard.js';
 
 // ---------------------------------------------------------------------------
 // Shared geometry cache for skeleton parts
 // ---------------------------------------------------------------------------
 const G = {};
-function limbGeo(len, rTop, rBot) {
-  const g = new THREE.CylinderGeometry(rTop, rBot, len, 6);
+function limbGeo(len, rTop, rBot, seg = 7) {
+  const g = new THREE.CylinderGeometry(rTop, rBot, len, seg);
   g.translate(0, -len / 2, 0);
   return g;
+}
+function curvedBladeDown(len, rootW, tipW, thick, curve) {
+  const N = 12, rings = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    const y = -len * t;
+    const zOff = curve * Math.pow(t, 1.8);
+    let w = lerp(rootW, tipW, Math.pow(t, 1.25));
+    if (t > 0.82) w *= Math.max(0.05, 1 - Math.pow((t - 0.82) / 0.18, 1.6) * 0.95);
+    const th = thick * (1 - 0.7 * t);
+    rings.push([
+      [0, y, zOff - w * 0.56],
+      [th * 0.5, y, zOff + w * 0.05],
+      [0, y, zOff + w * 0.44],
+      [-th * 0.5, y, zOff + w * 0.05],
+    ]);
+  }
+  const pos = [];
+  const tri = (a, b, c) => pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+  for (let i = 0; i < N; i++) {
+    const A = rings[i], B = rings[i + 1];
+    for (let k = 0; k < 4; k++) {
+      const k2 = (k + 1) % 4;
+      tri(A[k], A[k2], B[k]);
+      tri(A[k2], B[k2], B[k]);
+    }
+  }
+  const L = rings[N];
+  const tip = [0, -len - 0.03, curve];
+  for (let k = 0; k < 4; k++) tri(L[k], L[(k + 1) % 4], tip);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.computeVertexNormals();
+  return geo;
 }
 function initGeo() {
   if (G.ready) return;
   G.ready = true;
-  G.thigh = limbGeo(0.45, 0.065, 0.05);
-  G.shin = limbGeo(0.45, 0.05, 0.04);
-  G.upperArm = limbGeo(0.32, 0.055, 0.045);
-  G.foreArm = limbGeo(0.3, 0.045, 0.036);
-  G.joint = new THREE.SphereGeometry(0.062, 7, 6);
-  G.foot = new THREE.BoxGeometry(0.11, 0.06, 0.24);
-  G.pelvis = new THREE.BoxGeometry(0.3, 0.13, 0.16);
-  G.spine = new THREE.CylinderGeometry(0.04, 0.05, 0.56, 6);
-  G.rib = new THREE.TorusGeometry(0.17, 0.026, 5, 14, Math.PI * 1.38);
-  G.sternum = new THREE.BoxGeometry(0.07, 0.3, 0.035);
-  G.neck = new THREE.CylinderGeometry(0.045, 0.055, 0.12, 6);
-  G.skull = new THREE.SphereGeometry(0.165, 12, 10);
-  G.jaw = new THREE.BoxGeometry(0.16, 0.075, 0.14);
-  G.socket = new THREE.SphereGeometry(0.046, 8, 6);
-  G.eye = new THREE.SphereGeometry(0.021, 6, 5);
-  G.nose = new THREE.ConeGeometry(0.022, 0.05, 4);
-  G.blade = new THREE.BoxGeometry(0.022, 0.78, 0.075);
-  G.bladeBig = new THREE.BoxGeometry(0.035, 1.45, 0.16);
-  G.guard = new THREE.BoxGeometry(0.05, 0.22, 0.13);
-  G.grip = new THREE.CylinderGeometry(0.028, 0.032, 0.2, 6);
+  // ---- bones ----
+  G.thigh = limbGeo(0.45, 0.074, 0.058);
+  G.shin = limbGeo(0.45, 0.058, 0.044);
+  G.upperArm = limbGeo(0.32, 0.062, 0.05);
+  G.foreArm = limbGeo(0.3, 0.05, 0.04);
+  G.joint = new THREE.SphereGeometry(0.062, 8, 6);
+  G.vertebra = new THREE.SphereGeometry(0.044, 8, 6);
+  G.foot = new THREE.BoxGeometry(0.105, 0.055, 0.23);
+  G.toe = new THREE.BoxGeometry(0.095, 0.035, 0.07);
+  G.pelvis = new THREE.SphereGeometry(0.15, 12, 8);
+  G.spine = new THREE.CylinderGeometry(0.042, 0.055, 0.56, 7);
+  const ribArc = Math.PI * 1.34;
+  G.rib = new THREE.TorusGeometry(0.16, 0.023, 5, 16, ribArc);
+  G.rib.rotateZ(Math.PI / 2 - ribArc / 2);
+  G.rib.rotateX(Math.PI / 2); // centred on the back (+Z), open at the chest (-Z)
+  G.sternum = new THREE.BoxGeometry(0.058, 0.28, 0.03);
+  G.clavicle = new THREE.CylinderGeometry(0.028, 0.034, 0.28, 6);
+  G.neck = new THREE.CylinderGeometry(0.045, 0.056, 0.12, 7);
+  // ---- skull ----
+  G.skull = new THREE.SphereGeometry(0.175, 16, 12);
+  G.brow = new THREE.BoxGeometry(0.115, 0.045, 0.055);
+  G.cheek = new THREE.SphereGeometry(0.05, 8, 6);
+  G.jawBone = new THREE.BoxGeometry(0.135, 0.045, 0.12);
+  G.chin = new THREE.BoxGeometry(0.085, 0.05, 0.035);
+  G.maxilla = new THREE.BoxGeometry(0.14, 0.05, 0.075);
+  G.socket = new THREE.SphereGeometry(0.054, 10, 8);
+  G.eye = new THREE.SphereGeometry(0.022, 8, 6);
+  G.nostril = new THREE.SphereGeometry(0.017, 6, 5);
+  G.tooth = new THREE.BoxGeometry(0.02, 0.038, 0.02);
+  // ---- hands ----
+  G.palm = new THREE.SphereGeometry(0.048, 8, 6);
+  G.finger = new THREE.CapsuleGeometry(0.013, 0.05, 2, 5);
+  // ---- cloth & gear ----
+  G.waist = new THREE.CylinderGeometry(0.18, 0.205, 0.2, 10, 1, true);
+  G.belt = new THREE.CylinderGeometry(0.198, 0.208, 0.065, 12, 1, true);
+  G.buckle = new THREE.BoxGeometry(0.07, 0.06, 0.022);
+  G.rag = new THREE.BoxGeometry(0.085, 0.3, 0.022);
+  G.ragSmall = new THREE.BoxGeometry(0.06, 0.2, 0.02);
+  G.vest = new THREE.CylinderGeometry(0.2, 0.235, 0.34, 10, 1, true, -Math.PI * 0.72, Math.PI * 1.44);
+  G.strap = new THREE.BoxGeometry(0.055, 0.54, 0.022);
+  G.pouch = new THREE.BoxGeometry(0.07, 0.085, 0.04);
+  G.cuff = new THREE.CylinderGeometry(0.056, 0.07, 0.11, 8, 1, true);
+  G.trouser = new THREE.CylinderGeometry(0.098, 0.118, 0.34, 9, 1, true);
+  G.shinWrap = new THREE.CylinderGeometry(0.05, 0.06, 0.18, 8, 1, true);
+  G.band = new THREE.CylinderGeometry(0.19, 0.184, 0.08, 14, 1, true);
+  G.bandKnot = new THREE.SphereGeometry(0.045, 7, 6);
+  G.bandTail = new THREE.BoxGeometry(0.06, 0.2, 0.018);
   G.hatBrim = new THREE.CylinderGeometry(0.3, 0.32, 0.035, 14);
   G.hatCrown = new THREE.CylinderGeometry(0.15, 0.19, 0.17, 10);
-  G.bandana = new THREE.TorusGeometry(0.165, 0.045, 6, 14);
   G.pauldron = new THREE.SphereGeometry(0.2, 10, 8, 0, TAU, 0, Math.PI * 0.55);
   G.cape = new THREE.PlaneGeometry(0.85, 1.25, 4, 5);
   G.spike = new THREE.ConeGeometry(0.045, 0.2, 5);
+  G.coatSkirt = new THREE.CylinderGeometry(0.2, 0.3, 0.5, 9, 1, true);
+  G.armArmor = new THREE.CylinderGeometry(0.075, 0.09, 0.2, 8, 1, true);
+  G.legCoat = new THREE.CylinderGeometry(0.075, 0.08, 0.36, 8, 1, true);
+  G.epaulette = new THREE.BoxGeometry(0.19, 0.05, 0.15);
+  // ---- weapons ----
+  G.grip = new THREE.CylinderGeometry(0.028, 0.032, 0.2, 7);
+  G.pommel = new THREE.SphereGeometry(0.042, 8, 6);
+  G.guardCup = new THREE.SphereGeometry(0.072, 10, 7, 0, TAU, 0, Math.PI * 0.58);
+  G.guardBar = new THREE.CylinderGeometry(0.014, 0.018, 0.21, 6);
+  G.knuckle = new THREE.TorusGeometry(0.09, 0.011, 5, 12, Math.PI);
+  G.cutlass = curvedBladeDown(0.78, 0.11, 0.016, 0.026, 0.14);
+  G.blade = new THREE.BoxGeometry(0.022, 0.78, 0.075);
+  G.bladeBig = new THREE.BoxGeometry(0.035, 1.45, 0.16);
+  G.guard = new THREE.BoxGeometry(0.05, 0.22, 0.13);
+  G.gunStock = new THREE.BoxGeometry(0.055, 0.11, 0.34);
+  G.gunGrip = new THREE.BoxGeometry(0.06, 0.2, 0.08);
+  G.gunButt = new THREE.BoxGeometry(0.064, 0.06, 0.03);
+  G.gunBarrel = new THREE.CylinderGeometry(0.022, 0.028, 0.68, 10, 1);
+  G.gunBarrel.rotateX(-Math.PI / 2);
+  G.gunFlare = new THREE.CylinderGeometry(0.075, 0.03, 0.17, 12, 1, true);
+  G.gunFlare.rotateX(-Math.PI / 2);
+  G.gunRim = new THREE.TorusGeometry(0.075, 0.012, 6, 14);
+  G.gunBand = new THREE.CylinderGeometry(0.034, 0.034, 0.03, 10);
+  G.gunBand.rotateX(-Math.PI / 2);
+  G.gunLock = new THREE.BoxGeometry(0.025, 0.06, 0.12);
+  G.gunHammer = new THREE.BoxGeometry(0.02, 0.07, 0.028);
+}
+
+let _skelMats = null;
+function getSkelMats(mats) {
+  if (_skelMats) return _skelMats;
+  const T = getTextures();
+  const std = (o) => new THREE.MeshStandardMaterial(o);
+  _skelMats = {
+    bone: std({ map: T.bone, color: '#f7eed8', roughness: 0.78 }),
+    boneAged: std({ map: T.bone, color: '#e2d5b2', roughness: 0.84 }),
+    teeth: std({ color: '#f6edd6', roughness: 0.5 }),
+    cavity: std({ color: '#0a0807', roughness: 1.0 }),
+    ragDark: std({ color: '#2e2a27', roughness: 0.94, side: THREE.DoubleSide }),
+    ragBrown: std({ color: '#4a3a2c', roughness: 0.95, side: THREE.DoubleSide }),
+    ragRed: std({ color: '#963024', roughness: 0.9, side: THREE.DoubleSide }),
+    ragRedDark: std({ color: '#5c231c', roughness: 0.92, side: THREE.DoubleSide }),
+    vest: std({ color: '#25211f', roughness: 0.88, side: THREE.DoubleSide }),
+    leather: std({ color: '#4a3423', roughness: 0.82 }),
+    leatherDark: std({ color: '#2a1e15', roughness: 0.88 }),
+    rust: std({ color: '#8a6a55', roughness: 0.7, metalness: 0.45, side: THREE.DoubleSide, envMapIntensity: 0.2 }),
+    iron: std({ color: '#6b6762', roughness: 0.55, metalness: 0.55, envMapIntensity: 0.22 }),
+    brass: std({ color: '#c79a45', roughness: 0.38, metalness: 0.8, envMapIntensity: 0.35 }),
+    wood: std({ color: '#5b4029', roughness: 0.85 }),
+    woodDark: std({ color: '#3a2819', roughness: 0.9 }),
+    gold: mats.gold,
+  };
+  return _skelMats;
+}
+
+const eyeMatCache = new Map();
+function getSkeletonEyeMat(kind) {
+  let m = eyeMatCache.get(kind);
+  if (!m) {
+    m = new THREE.MeshBasicMaterial({ color: new THREE.Color(kind === 'gunner' ? '#ffb648' : '#5ff0d8').multiplyScalar(1.8) });
+    eyeMatCache.set(kind, m);
+  }
+  return m;
 }
 
 const BOSS_CFG = {
@@ -66,7 +190,6 @@ const BOSS_CFG = {
 const bossMatsCache = new Map();
 function getBossLook(bossId, mats) {
   if (bossMatsCache.has(bossId)) return bossMatsCache.get(bossId);
-  const T = getTextures();
   let look;
   if (bossId === 'rotten') {
     look = {
@@ -100,7 +223,6 @@ function getBossLook(bossId, mats) {
       trimGold: mats.gold,
     };
   }
-  void T;
   bossMatsCache.set(bossId, look);
   return look;
 }
@@ -113,17 +235,21 @@ export class Skeleton {
     initGeo();
     this.game = game;
     this.mats = getMaterials();
+    this.skelMats = getSkelMats(this.mats);
     const mats = this.mats;
     this.kind = opts.kind || 'grunt';          // grunt | gunner | boss
     this.bossId = opts.bossId || null;
     this.isBoss = this.kind === 'boss';
     this.cfg = this.isBoss ? BOSS_CFG[this.bossId] : null;
-    this.scale = opts.scale || (this.isBoss ? (this.game.world.getIslandById(opts.islandId)?.boss?.scale || 1.35) : 1.0);
+    const bossDef = this.isBoss ? this.game.world.getIslandById(opts.islandId)?.boss : null;
+    this.scale = opts.scale || (this.isBoss ? (bossDef?.scale || 1.35) : 1.0);
+    this.name = this.isBoss ? (bossDef?.name || 'Владыка Костей') : (this.kind === 'gunner' ? 'Канонир' : 'Скелет-пират');
+    this.displayName = this.name;
     this.pos = new THREE.Vector3(opts.x, opts.y, opts.z);
     this.home = new THREE.Vector3(opts.x, opts.y, opts.z);
     this.homeIsland = opts.islandId || null;
     this.yaw = opts.yaw ?? Math.random() * TAU;
-    this.maxHp = opts.hp ?? (this.isBoss ? (this.game.world.getIslandById(opts.islandId)?.boss?.hp || 500) : (this.kind === 'gunner' ? 62 : 82));
+    this.maxHp = opts.hp ?? (this.isBoss ? (bossDef?.hp || 500) : (this.kind === 'gunner' ? 62 : 82));
     this.hp = this.maxHp;
     this.alive = true;
     this.aggro = !!opts.aggro;
@@ -152,6 +278,7 @@ export class Skeleton {
     this.alertPlayed = false;
     this._tmp = new THREE.Vector3();
     this.bobY = 0;
+    this.eyeMeshes = [];
     this.buildModel(opts);
     this.game.scene.add(this.root);
     this.syncModel(0, true);
@@ -173,6 +300,7 @@ export class Skeleton {
 
   // -------------------------------------------------------------------------
   buildModel(opts) {
+    const SM = this.skelMats;
     const mats = this.mats;
     const isBoss = this.isBoss;
     const look = isBoss ? getBossLook(this.bossId, mats) : null;
@@ -192,227 +320,278 @@ export class Skeleton {
       parent.add(m);
       return m;
     };
-    const boneMat = isBoss ? mats.bone : (this.kind === 'gunner' ? mats.boneAged : mats.bone);
+    const boneMat = isBoss ? SM.bone : (this.kind === 'gunner' ? SM.boneAged : SM.bone);
+    const clothMain = this.kind === 'gunner' ? SM.ragDark : (this.phase > 5 ? SM.ragBrown : SM.ragDark);
+    const clothAccent = this.phase > 2.5 ? SM.ragRed : SM.ragRedDark;
 
-    // pelvis
-    addMesh(body, G.pelvis, boneMat, 0, 0.0, 0);
-    addMesh(body, G.joint, boneMat, -0.16, -0.02, 0, 0, 0, 0, 0.9, 0.9, 0.9);
-    addMesh(body, G.joint, boneMat, 0.16, -0.02, 0, 0, 0, 0, 0.9, 0.9, 0.9);
-    // tattered waist cloth
+    // ---- pelvis & waist ----
+    addMesh(body, G.pelvis, boneMat, 0, 0.0, 0, 0, 0, 0, 1.02, 0.62, 0.72);
+    addMesh(body, G.joint, boneMat, -0.145, -0.02, 0, 0, 0, 0, 0.85, 0.85, 0.85);
+    addMesh(body, G.joint, boneMat, 0.145, -0.02, 0, 0, 0, 0, 0.85, 0.85, 0.85);
     if (isBoss) {
-      addMesh(body, new THREE.CylinderGeometry(0.2, 0.3, 0.5, 8, 1, true), look.coat, 0, -0.25, 0);
-    } else if (this.kind === 'grunt') {
-      addMesh(body, new THREE.CylinderGeometry(0.17, 0.24, 0.3, 7, 1, true), this.phase > 5 ? mats.clothTentDark : mats.clothRed, 0, -0.15, 0);
+      addMesh(body, G.coatSkirt, look.coat, 0, -0.25, 0);
+      addMesh(body, G.belt, look.trim, 0, 0.005, 0, 0, 0, 0, 1.03, 1, 0.95);
+      addMesh(body, G.buckle, look.trimGold || look.trim, 0, 0.005, -0.19);
+      if (this.bossId === 'rotten') {
+        addMesh(body, G.rag, look.trim, -0.12, -0.36, 0.1, -0.12, 0.3, 0.15, 1.1, 0.9, 1);
+        addMesh(body, G.ragSmall, look.coat, 0.15, -0.32, 0.06, -0.1, -0.4, -0.2);
+      }
+    } else {
+      addMesh(body, G.waist, clothMain, 0, -0.11, 0, 0, 0, 0, 1, 1, 0.86);
+      addMesh(body, G.belt, SM.leather, 0, 0.005, 0, 0, 0, 0, 1.02, 1, 0.9);
+      addMesh(body, G.buckle, SM.brass, 0, 0.005, -0.185);
+      addMesh(body, G.rag, clothAccent, -0.1, -0.25, -0.13, 0.1, 0.3, 0.12, 1, 0.9, 1);
+      addMesh(body, G.rag, clothMain, 0.14, -0.25, -0.05, 0.05, -0.4, -0.2, 0.9, 0.8, 1);
+      addMesh(body, G.ragSmall, clothMain, 0.02, -0.24, 0.17, -0.2, 0.1, 0.05, 1.1, 0.9, 1);
     }
 
-    // spine
+    // ---- spine & ribcage ----
     const spine = new THREE.Group();
     spine.position.y = 0.08;
     body.add(spine);
     this.spine = spine;
     addMesh(spine, G.spine, boneMat, 0, 0.28, 0);
-    // ribs (curved around from the back)
-    for (let i = 0; i < 4; i++) {
-      const rib = addMesh(spine, G.rib, boneMat, 0, 0.12 + i * 0.085, 0, 0, -0.28, 0);
-      rib.scale.set(1 - i * 0.03, 1 - i * 0.025, 1);
-      rib.rotation.z = Math.PI / 2 + 0.35;
+    for (let i = 0; i < 4; i++) addMesh(spine, G.vertebra, boneMat, 0, 0.08 + i * 0.13, 0.045, 0, 0, 0, 0.9, 0.9, 0.9);
+    {
+      const ribY = [0.12, 0.195, 0.27, 0.345, 0.415];
+      const ribS = [0.78, 0.92, 1.0, 0.97, 0.86];
+      for (let i = 0; i < ribY.length; i++) {
+        addMesh(spine, G.rib, boneMat, 0, ribY[i], 0.01, 0, 0, 0, ribS[i], 1, ribS[i] * 0.82);
+      }
     }
-    addMesh(spine, G.sternum, boneMat, 0, 0.26, -0.16);
-    // shoulders
-    addMesh(spine, G.joint, boneMat, -0.27, 0.52, 0, 0, 0, 0, 1.25, 1.1, 1.1);
-    addMesh(spine, G.joint, boneMat, 0.27, 0.52, 0, 0, 0, 0, 1.25, 1.1, 1.1);
-    // collar bone
-    addMesh(spine, new THREE.CylinderGeometry(0.032, 0.032, 0.56, 5), boneMat, 0, 0.53, 0, 0, 0, Math.PI / 2);
+    addMesh(spine, G.sternum, boneMat, 0, 0.29, -0.128, 0.04, 0, 0);
+    addMesh(spine, G.clavicle, boneMat, -0.135, 0.525, -0.025, 0, 0.18, 1.32);
+    addMesh(spine, G.clavicle, boneMat, 0.135, 0.525, -0.025, 0, -0.18, -1.32);
+    // shoulder ball joints
+    addMesh(spine, G.joint, boneMat, -0.27, 0.52, 0, 0, 0, 0, 1.25, 1.08, 1.08);
+    addMesh(spine, G.joint, boneMat, 0.27, 0.52, 0, 0, 0, 0, 1.25, 1.08, 1.08);
 
-    // boss coat/torso armor
+    // ---- torso clothing / armour ----
     if (isBoss) {
-      // coat shoulders/chest
       addMesh(spine, new THREE.CylinderGeometry(0.26, 0.33, 0.5, 10, 1, true), look.coat, 0, 0.34, 0.02, 0, 0, 0, 1.1, 1, 0.85);
       addMesh(spine, G.pauldron, look.trim, -0.3, 0.56, 0, 0, 0, 0.25, 1.15, 0.9, 1.15);
       addMesh(spine, G.pauldron, look.trim, 0.3, 0.56, 0, 0, 0, -0.25, 1.15, 0.9, 1.15);
-      // spikes on pauldrons for final
       if (this.bossId === 'final') {
         for (const s of [-1, 1]) {
           addMesh(spine, G.spike, look.trimGold, s * 0.4, 0.68, 0, 0, 0, s * -0.6, 1, 1.2, 1);
+          addMesh(spine, G.epaulette, look.trimGold, s * 0.31, 0.645, 0, 0, 0, s * -0.2, 1, 1, 1);
         }
+        addMesh(spine, G.eye, look.glow, 0, 0.35, -0.25, 0, 0, 0, 2.2, 2.2, 0.8);
+      } else if (this.bossId === 'ashen') {
+        addMesh(spine, G.ragSmall, look.lava, 0.09, 0.24, -0.245, 0, 0, 0.3, 0.8, 1.3, 1);
+        addMesh(spine, G.ragSmall, look.lava, -0.11, 0.38, -0.235, 0, 0, -0.45, 0.7, 1.0, 1);
+      } else if (this.bossId === 'temple') {
+        for (const s of [-1, 1]) addMesh(spine, G.spike, look.crystal, s * 0.39, 0.67, 0.0, 0, 0, s * -0.35, 0.9, 1.1, 0.9);
+      } else if (this.bossId === 'rotten') {
+        addMesh(spine, G.rag, look.coat, -0.17, 0.06, -0.2, 0.1, 0.2, 0.2, 0.9, 0.9, 1);
       }
-      // cape
       const cape = addMesh(spine, G.cape, look.coat, 0, 0.12, 0.24, 0.22, 0, 0);
       this.cape = cape;
+    } else if (this.kind === 'gunner') {
+      addMesh(spine, G.vest, SM.vest, 0, 0.33, 0, 0, 0, 0, 1.0, 0.95, 0.86);
+      addMesh(spine, G.strap, SM.leather, 0.0, 0.3, -0.145, 0, 0, 0.62, 1, 0.95, 1);
+      addMesh(spine, G.pouch, SM.leatherDark, -0.11, 0.18, -0.16, 0.05, 0, 0.55);
+      addMesh(spine, G.pouch, SM.leatherDark, 0.02, 0.29, -0.165, 0, 0, 0.55, 0.9, 0.9, 0.9);
+      addMesh(spine, G.pouch, SM.leatherDark, 0.14, 0.4, -0.155, 0, 0, 0.55, 0.85, 0.85, 0.85);
+    } else {
+      addMesh(spine, G.vest, SM.ragBrown, 0, 0.32, 0, 0, 0, 0, 1.0, 0.95, 0.86);
+      addMesh(spine, G.strap, SM.leather, 0.02, 0.31, -0.142, 0, 0, -0.58, 0.9, 0.9, 1);
+      addMesh(spine, G.ragSmall, clothAccent, -0.27, 0.46, 0, 0.1, 0, -0.95, 0.9, 0.9, 0.6);
     }
 
-    // neck & head
+    // ---- neck & head ----
     addMesh(spine, G.neck, boneMat, 0, 0.61, 0);
     const head = new THREE.Group();
     head.position.set(0, 0.72, 0);
     spine.add(head);
     this.head = head;
-    addMesh(head, G.skull, boneMat, 0, 0.1, 0, 0, 0, 0, 0.94, 1.05, 0.98);
-    addMesh(head, G.jaw, boneMat, 0, -0.055, 0.045);
-    // eye sockets
-    const eyeGlow = isBoss ? look.glow : new THREE.MeshBasicMaterial({ color: new THREE.Color(0.35, 1.6, 1.3) });
-    if (!isBoss) {
-      // non-boss eye colors: grunts teal, gunners amber
-      eyeGlow.color.set(this.kind === 'gunner' ? '#ffb648' : '#5ff0d8').multiplyScalar(2.2);
-    }
+    addMesh(head, G.skull, boneMat, 0, 0.1, 0.012, 0, 0, 0, 1.0, 1.05, 1.1);
+    addMesh(head, G.cheek, boneMat, -0.105, 0.02, -0.085, 0, 0, 0, 0.85, 0.62, 1.05);
+    addMesh(head, G.cheek, boneMat, 0.105, 0.02, -0.085, 0, 0, 0, 0.85, 0.62, 1.05);
+    addMesh(head, G.brow, boneMat, -0.062, 0.142, -0.125, -0.08, 0.12, 0.2);
+    addMesh(head, G.brow, boneMat, 0.062, 0.142, -0.125, -0.08, -0.12, -0.2);
+    const eyeGlow = isBoss ? look.glow : getSkeletonEyeMat(this.kind);
     this.eyeMat = eyeGlow;
     for (const sx of [-1, 1]) {
-      addMesh(head, G.socket, mats.voidRock, sx * 0.066, 0.115, 0.135, 0, 0, 0, 1.0, 1.1, 0.6);
-      addMesh(head, G.eye, eyeGlow, sx * 0.066, 0.11, 0.158);
+      addMesh(head, G.socket, SM.cavity, sx * 0.068, 0.092, -0.136, 0, 0, sx * 0.1, 0.98, 1.2, 0.56);
+      const eye = addMesh(head, G.eye, eyeGlow, sx * 0.068, 0.088, -0.156);
+      this.eyeMeshes.push(eye);
     }
-    addMesh(head, G.nose, mats.voidRock, 0, 0.045, 0.165, Math.PI, 0, 0, 1, 0.9, 0.6);
-    // teeth
-    if (!isBoss) {
-      addMesh(head, new THREE.BoxGeometry(0.13, 0.028, 0.02), boneMat, 0, -0.005, 0.15);
-    }
+    addMesh(head, G.nostril, SM.cavity, -0.012, 0.022, -0.168, 0, 0, 0.2, 0.85, 1.35, 0.5);
+    addMesh(head, G.nostril, SM.cavity, 0.012, 0.022, -0.168, 0, 0, -0.2, 0.85, 1.35, 0.5);
+    addMesh(head, G.maxilla, boneMat, 0, -0.032, -0.062, 0.06, 0, 0);
+    for (let i = -2; i <= 2; i++) addMesh(head, G.tooth, SM.teeth, i * 0.028, -0.066, -0.132);
+    const jaw = new THREE.Group();
+    jaw.position.set(0, -0.05, 0.0);
+    head.add(jaw);
+    this.jaw = jaw;
+    addMesh(jaw, G.jawBone, boneMat, 0, -0.022, -0.03, 0.06, 0, 0);
+    addMesh(jaw, G.chin, boneMat, 0, -0.03, -0.095);
+    for (let i = -1; i <= 1; i++) addMesh(jaw, G.tooth, SM.teeth, i * 0.031, 0.004, -0.094, 0, 0, 0, 0.92, 0.85, 1);
 
-    // headgear
+    // ---- headgear ----
     const gear = opts.hat ?? Math.floor(Math.random() * 4);
     if (isBoss) {
       if (this.bossId === 'final') {
-        // grand admiral tricorn + crown-like glow
-        addMesh(head, G.hatBrim, look.trim, 0, 0.24, 0, 0.08, 0, 0.08, 1.15, 1.2, 1.15);
-        addMesh(head, G.hatCrown, look.coat, 0, 0.31, 0, 0.08, 0, 0.08, 1.0, 1.1, 1.0);
-        addMesh(head, G.spike, look.trimGold, -0.14, 0.42, 0, 0, 0, 0.3, 1, 1.2, 1);
-        addMesh(head, G.spike, look.trimGold, 0.14, 0.42, 0, 0, 0, -0.3, 1, 1.2, 1);
-        addMesh(head, G.spike, look.trimGold, 0, 0.45, 0, 0, 0, 0, 1.1, 1.4, 1);
+        addMesh(head, G.hatBrim, look.trim, 0, 0.26, 0, 0.08, 0, 0.08, 1.2, 1.25, 1.2);
+        addMesh(head, G.hatCrown, look.coat, 0, 0.33, 0, 0.08, 0, 0.08, 1.0, 1.1, 1.0);
+        addMesh(head, G.spike, look.trimGold, -0.15, 0.45, -0.02, 0, 0, 0.3, 1, 1.2, 1);
+        addMesh(head, G.spike, look.trimGold, 0.15, 0.45, -0.02, 0, 0, -0.3, 1, 1.2, 1);
+        addMesh(head, G.spike, look.trimGold, 0, 0.48, -0.02, 0, 0, 0, 1.1, 1.4, 1);
+        addMesh(head, G.band, look.trim, 0, 0.16, 0.004, 0.08, 0, 0.04);
       } else if (this.bossId === 'rotten') {
-        // barnacle-crusted pirate hat + bandana
-        addMesh(head, G.bandana, look.coat, 0, 0.16, 0, 0.1, 0, 0);
-        addMesh(head, G.hatBrim, look.trim, 0, 0.25, 0, -0.06, 0, 0.06, 1.2, 1.1, 1.2);
+        addMesh(head, G.band, look.coat, 0, 0.14, 0.005, 0.1, 0, 0);
+        addMesh(head, G.hatBrim, look.trim, 0, 0.25, 0, -0.06, 0, 0.06, 1.22, 1.1, 1.22);
         addMesh(head, G.hatCrown, look.coat, 0, 0.33, 0, -0.06, 0, 0.06, 1.05, 1.1, 1.05);
+        addMesh(head, G.spike, look.glow, 0, 0.42, 0.02, 0.1, 0, 0.1, 0.6, 0.7, 0.6);
       } else if (this.bossId === 'ashen') {
-        // horned molten helm
         addMesh(head, G.pauldron, look.weaponMat, 0, 0.2, 0, 0, 0, 0, 1.2, 1.15, 1.2);
-        for (const s of [-1, 1]) {
-          addMesh(head, G.spike, look.trim, s * 0.2, 0.36, 0, 0, 0, s * -0.75, 1.4, 2.2, 1.4);
-        }
-        addMesh(head, new THREE.BoxGeometry(0.24, 0.03, 0.03), look.lava, 0, 0.13, 0.16);
+        for (const s of [-1, 1]) addMesh(head, G.spike, look.trim, s * 0.2, 0.36, 0, 0, 0, s * -0.75, 1.4, 2.2, 1.4);
+        addMesh(head, new THREE.BoxGeometry(0.24, 0.03, 0.03), look.lava, 0, 0.13, -0.16);
       } else {
-        // sunken priestess crown / coral tiara
-        addMesh(head, G.bandana, look.trim, 0, 0.18, 0, 0.08, 0, 0);
+        addMesh(head, G.band, look.trim, 0, 0.18, 0.004, 0.08, 0, 0);
         for (let i = -2; i <= 2; i++) {
-          addMesh(head, G.spike, look.crystal, i * 0.075, 0.33 + (2 - Math.abs(i)) * 0.035, 0.02, 0, 0, i * -0.14, 0.85, 1.2 + (2 - Math.abs(i)) * 0.25, 0.85);
+          addMesh(head, G.spike, look.crystal, i * 0.075, 0.34 + (2 - Math.abs(i)) * 0.035, -0.02, 0, 0, i * -0.14, 0.85, 1.2 + (2 - Math.abs(i)) * 0.25, 0.85);
         }
       }
     } else if (gear === 0) {
-      // bandana
-      addMesh(head, G.bandana, this.phase > 5 ? mats.clothRed : mats.skullCloth, 0, 0.16, 0, 0.08, 0, 0);
+      // red bandana with knot & tails
+      addMesh(head, G.band, SM.ragRed, 0, 0.13, 0.005, 0.06, 0, 0.04);
+      addMesh(head, G.bandKnot, SM.ragRed, 0.05, 0.14, 0.188);
+      addMesh(head, G.bandTail, SM.ragRed, 0.085, 0.03, 0.2, 0.25, 0, 0.35);
+      addMesh(head, G.bandTail, SM.ragRed, 0.01, 0.04, 0.205, 0.15, 0, -0.25, 0.8, 0.85, 1);
     } else if (gear === 1) {
-      // tricorn
-      addMesh(head, G.hatBrim, mats.skullCloth, 0, 0.23, 0, -0.05, 0, 0.05, 1.05, 1.1, 1.05);
-      addMesh(head, G.hatCrown, mats.skullCloth, 0, 0.3, 0, -0.05, 0, 0.05, 0.95, 0.9, 0.95);
+      // dark tricorn with red sash
+      addMesh(head, G.band, SM.ragRedDark, 0, 0.13, 0.005, 0.05, 0, 0.03);
+      addMesh(head, G.hatBrim, SM.ragDark, 0, 0.26, 0, -0.04, 0, 0.06, 1.08, 1.1, 1.08);
+      addMesh(head, G.hatCrown, SM.ragBrown, 0, 0.33, 0, -0.04, 0, 0.06, 0.95, 0.9, 0.95);
     } else if (gear === 2) {
-      // rusty helmet
-      addMesh(head, G.pauldron, mats.iron, 0, 0.19, 0, 0, 0, 0, 1.08, 1.2, 1.1);
-      addMesh(head, new THREE.BoxGeometry(0.05, 0.16, 0.04), mats.iron, 0, 0.11, 0.165);
+      // rusty kettle helm + rag band
+      addMesh(head, G.band, SM.ragDark, 0, 0.09, 0.004, 0.1, 0, 0.1);
+      addMesh(head, G.pauldron, SM.iron, 0, 0.2, 0, 0, 0, 0, 1.02, 1.12, 1.05);
+      addMesh(head, G.hatBrim, SM.iron, 0, 0.18, 0, 0, 0, 0, 0.64, 0.7, 0.64);
+      addMesh(head, G.tooth, SM.iron, 0, 0.09, -0.185, 0, 0, 0, 2.3, 4.2, 1);
     } else {
-      // bare skull with cloth scrap
-      addMesh(head, G.bandana, mats.clothRed, 0, 0.17, 0, 0.16, 0, 0.12);
+      // dark headscarf
+      addMesh(head, G.band, SM.ragDark, 0, 0.13, 0.005, 0.05, 0, -0.05);
+      addMesh(head, G.bandKnot, SM.ragRed, -0.06, 0.145, 0.185);
+      addMesh(head, G.bandTail, SM.ragDark, -0.09, 0.04, 0.195, 0.2, 0, 0.3);
     }
 
-    // Arms
+    // ---- arms ----
     const makeArm = (side) => {
       const arm = new THREE.Group();
       arm.position.set(side * 0.29, 0.52, 0);
       spine.add(arm);
       addMesh(arm, G.upperArm, boneMat, 0, 0, 0);
+      if (!isBoss && this.phase > 3.2) addMesh(arm, G.cuff, clothMain, 0, -0.19, 0, 0, 0, 0, 1.02, 0.85, 1.02);
       const elbow = new THREE.Group();
       elbow.position.y = -0.32;
       arm.add(elbow);
-      addMesh(elbow, G.joint, boneMat, 0, 0, 0, 0, 0, 0, 0.9, 0.9, 0.9);
+      addMesh(elbow, G.joint, boneMat, 0, 0, 0, 0, 0, 0, 0.92, 0.92, 0.92);
       addMesh(elbow, G.foreArm, boneMat, 0, 0, 0);
-      if (isBoss) addMesh(elbow, new THREE.CylinderGeometry(0.075, 0.09, 0.2, 8, 1, true), look.trim, 0, -0.16, 0);
+      if (isBoss) addMesh(elbow, G.armArmor, look.trim, 0, -0.16, 0);
+      else if (side > 0) addMesh(elbow, G.shinWrap, SM.leatherDark, 0, -0.2, 0, 0, 0, 0, 1.08, 0.9, 1.08);
+      else if (this.kind === 'gunner') addMesh(elbow, G.cuff, SM.ragDark, 0, -0.21, 0);
       const hand = new THREE.Group();
       hand.position.y = -0.3;
       elbow.add(hand);
-      addMesh(hand, G.joint, boneMat, 0, 0, 0, 0, 0, 0, 0.85, 0.85, 0.85);
+      addMesh(hand, G.joint, boneMat, 0, 0, 0, 0, 0, 0, 0.8, 0.8, 0.8);
+      addMesh(hand, G.palm, boneMat, 0, -0.05, -0.005, 0, 0, 0, 0.95, 1.05, 0.55);
+      for (let f = -1; f <= 1; f++) addMesh(hand, G.finger, boneMat, f * 0.024, -0.09, -0.02, 0.35, 0, f * 0.15);
       return { arm, elbow, hand };
     };
     const L = makeArm(-1), R = makeArm(1);
     this.armL = L; this.armR = R;
-    // relaxed default arm pose
     L.arm.rotation.set(0.1, 0, -0.14); L.elbow.rotation.set(-0.25, 0, 0);
     R.arm.rotation.set(0.1, 0, 0.14); R.elbow.rotation.set(-0.25, 0, 0);
 
-    // Legs
+    // ---- legs ----
     const makeLeg = (side) => {
       const leg = new THREE.Group();
       leg.position.set(side * 0.115, -0.03, 0);
       body.add(leg);
       addMesh(leg, G.thigh, boneMat, 0, 0, 0);
+      if (!isBoss) addMesh(leg, G.trouser, clothMain, 0, -0.15, 0, 0, 0, 0, 1.0, 0.92, 1.0);
       const knee = new THREE.Group();
       knee.position.y = -0.45;
       leg.add(knee);
       addMesh(knee, G.joint, boneMat, 0, 0, 0, 0, 0, 0, 0.95, 0.95, 0.95);
       addMesh(knee, G.shin, boneMat, 0, 0, 0);
       addMesh(knee, G.foot, boneMat, 0, -0.46, -0.055);
-      if (isBoss) addMesh(knee, new THREE.CylinderGeometry(0.075, 0.08, 0.36, 8, 1, true), look.coat, 0, -0.26, 0);
+      addMesh(knee, G.toe, boneMat, 0, -0.47, -0.19);
+      if (isBoss) addMesh(knee, G.legCoat, look.coat, 0, -0.26, 0);
+      else if (this.phase > 4.5) addMesh(knee, G.shinWrap, clothMain, 0, -0.28, 0, 0, 0, 0, 1.0, 0.85, 1.0);
       return { leg, knee };
     };
     this.legL = makeLeg(-1); this.legR = makeLeg(1);
 
-    // Weapon in right hand
+    // ---- weapon in right hand ----
     const weapon = new THREE.Group();
     R.hand.add(weapon);
     this.weaponGroup = weapon;
     this.muzzleLocal = new THREE.Object3D();
     if (isBoss) {
       if (this.bossId === 'rotten') {
-        // massive anchor-cleaver
-        addMesh(weapon, G.grip, mats.woodDark, 0, -0.18, 0);
-        const shaft = addMesh(weapon, new THREE.BoxGeometry(0.06, 1.7, 0.1), look.weaponMat, 0, -1.25, 0);
-        void shaft;
-        const arc = addMesh(weapon, new THREE.TorusGeometry(0.5, 0.075, 8, 16, Math.PI * 0.95), look.weaponMat, 0, -2.05, 0, 0, 0, Math.PI * 0.025 + Math.PI);
-        void arc;
+        addMesh(weapon, G.grip, SM.woodDark, 0, -0.18, 0);
+        addMesh(weapon, new THREE.BoxGeometry(0.06, 1.7, 0.1), look.weaponMat, 0, -1.25, 0);
+        addMesh(weapon, new THREE.TorusGeometry(0.5, 0.075, 8, 16, Math.PI * 0.95), look.weaponMat, 0, -2.05, 0, 0, 0, Math.PI * 0.025 + Math.PI);
         for (const s of [-1, 1]) addMesh(weapon, G.spike, look.weaponMat, s * 0.5, -2.05, 0, 0, 0, s * -0.4, 1.2, 1.6, 1.2);
         addMesh(weapon, new THREE.SphereGeometry(0.11, 8, 6), look.glow, 0, -0.5, 0);
       } else if (this.bossId === 'ashen') {
-        addMesh(weapon, G.grip, mats.darkMetal, 0, -0.18, 0);
-        addMesh(weapon, new THREE.BoxGeometry(0.3, 0.08, 0.16), mats.darkMetal, 0, -0.36, 0);
+        addMesh(weapon, G.grip, SM.iron, 0, -0.18, 0);
+        addMesh(weapon, new THREE.BoxGeometry(0.3, 0.08, 0.16), SM.iron, 0, -0.36, 0);
         addMesh(weapon, G.bladeBig, look.weaponMat, 0, -1.12, -0.02);
         addMesh(weapon, new THREE.BoxGeometry(0.05, 1.25, 0.045), look.lava, 0, -1.1, 0.06);
         addMesh(weapon, new THREE.BoxGeometry(0.05, 1.25, 0.045), look.lava, 0, -1.1, -0.1);
       } else if (this.bossId === 'temple') {
-        addMesh(weapon, new THREE.CylinderGeometry(0.035, 0.045, 2.3, 7), mats.barkDark, 0, -0.85, 0);
+        addMesh(weapon, new THREE.CylinderGeometry(0.035, 0.045, 2.3, 7), SM.woodDark, 0, -0.85, 0);
         addMesh(weapon, new THREE.TorusGeometry(0.16, 0.04, 6, 12), look.trim, 0, -1.92, 0, Math.PI / 2, 0, 0);
         addMesh(weapon, new THREE.OctahedronGeometry(0.2, 0), look.crystal, 0, -2.15, 0);
         addMesh(weapon, new THREE.SphereGeometry(0.11, 8, 6), look.glow, 0, -2.15, 0);
       } else {
-        // Admiral's cursed cutlass
-        addMesh(weapon, G.grip, mats.gold, 0, -0.18, 0);
-        addMesh(weapon, new THREE.BoxGeometry(0.36, 0.085, 0.17), mats.gold, 0, -0.37, 0);
+        addMesh(weapon, G.grip, SM.gold, 0, -0.18, 0);
+        addMesh(weapon, new THREE.BoxGeometry(0.36, 0.085, 0.17), SM.gold, 0, -0.37, 0);
         addMesh(weapon, G.bladeBig, look.weaponMat, 0, -1.12, -0.02, 0, 0, 0, 0.82, 1.02, 0.72);
         addMesh(weapon, new THREE.BoxGeometry(0.045, 1.0, 0.02), look.glow, 0, -1.05, 0.07);
       }
     } else if (this.kind === 'gunner') {
-      // pistol
-      addMesh(weapon, new THREE.BoxGeometry(0.04, 0.16, 0.06), mats.woodDark, 0, -0.06, 0.03, 0.3, 0, 0);
-      addMesh(weapon, new THREE.BoxGeometry(0.045, 0.42, 0.055), mats.darkMetal, 0, -0.13, -0.17, Math.PI / 2, 0, 0);
-      addMesh(weapon, new THREE.TorusGeometry(0.035, 0.012, 6, 10), mats.brass, 0, -0.13, -0.39);
-      this.muzzleLocal.position.set(0, -0.13, -0.43);
+      // long blunderbuss
+      addMesh(weapon, G.gunStock, SM.wood, 0, -0.075, 0.06, -0.04, 0, 0);
+      addMesh(weapon, G.gunGrip, SM.wood, 0, -0.155, 0.175, 0.55, 0, 0);
+      addMesh(weapon, G.gunButt, SM.brass, 0, -0.235, 0.235, 0.55, 0, 0);
+      addMesh(weapon, G.gunBarrel, SM.iron, 0, -0.03, -0.24);
+      addMesh(weapon, G.gunFlare, SM.iron, 0, -0.03, -0.665);
+      addMesh(weapon, G.gunRim, SM.brass, 0, -0.03, -0.75);
+      addMesh(weapon, G.gunBand, SM.brass, 0, -0.03, -0.14);
+      addMesh(weapon, G.gunBand, SM.brass, 0, -0.03, -0.38);
+      addMesh(weapon, G.gunLock, SM.iron, -0.042, 0.0, 0.02);
+      addMesh(weapon, G.gunHammer, SM.iron, -0.05, 0.065, 0.055, -0.4, 0, 0);
+      this.muzzleLocal.position.set(0, -0.03, -0.8);
     } else {
-      // cutlass
-      addMesh(weapon, G.grip, mats.woodDark, 0, -0.14, 0);
-      addMesh(weapon, G.guard, mats.brass, 0, -0.26, 0);
-      const blade = addMesh(weapon, G.blade, mats.steel, 0, -0.66, 0, 0, 0, 0.06, 1, 1, 1);
-      blade.geometry = G.blade;
+      // rusty cutlass with brass guard
+      addMesh(weapon, G.grip, SM.leatherDark, 0, 0.0, 0);
+      addMesh(weapon, G.pommel, SM.brass, 0, 0.105, 0);
+      addMesh(weapon, G.guardCup, SM.brass, 0, -0.11, -0.005, Math.PI, 0, 0, 1.0, 0.82, 1.0);
+      addMesh(weapon, G.guardBar, SM.brass, 0, -0.125, -0.025, 0, 0, Math.PI / 2);
+      addMesh(weapon, G.knuckle, SM.brass, 0, 0.0, 0.075, 0, Math.PI / 2, Math.PI);
+      addMesh(weapon, G.cutlass, SM.rust, 0, -0.12, 0);
+      for (let i = 0; i < 3; i++) addMesh(weapon, G.guardBar, SM.brass, 0, -0.02 + i * 0.035, 0, 0, 0, Math.PI / 2, 1, 0.18, 1);
     }
     weapon.add(this.muzzleLocal);
     // orient weapon in hand so it points down-forward in idle
     weapon.rotation.set(-0.2, 0, -0.15);
 
-    // Boss aura light (cheap point light? use sprite glow)
+    // Boss aura light (cheap sprite glow)
     if (isBoss) {
       const T = getTextures();
       const auraCol = new THREE.Color(this.game.world.getIslandById(this.homeIsland)?.boss?.aura || '#ff5533');
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: T.glow, color: auraCol, transparent: true, opacity: 0.38, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-      sp.scale.setScalar(4.2); sp.position.y = 1.2 * this.scale;
+      const sp = makeBillboard(T.glow, { color: auraCol, opacity: 0.38, scale: 4.2 });
+      sp.position.y = 1.2 * this.scale;
       root.add(sp);
       this.auraSprite = sp;
     }
     root.scale.setScalar(this.scale);
-    // hit flash overlay not used; we tint eye brightness
   }
 
   // Hit spheres in world coords
@@ -889,8 +1068,8 @@ export class Skeleton {
       // holds pistol up while chasing
       armRx = 0.95; elbR = -0.55; weaponX = 0;
     } else if (this.isBoss) {
-      armRx = 0.35; elbR = -0.75; weaponX = -0.55;
-      armLx = 0.2 + Math.sin(t * 1.1) * 0.08; armLz = -0.3;
+      armRx = 0.85; elbR = -0.55; weaponX = 0.75;
+      armLx = 0.25 + Math.sin(t * 1.1) * 0.08; armLz = -0.32;
       if (bossPhase2) {
         spineX = moving ? -0.22 : -0.12;
         bodyZ = Math.sin(t * 2.2) * 0.015;
@@ -959,6 +1138,17 @@ export class Skeleton {
       }
     }
 
+    // jaw chatter + eye flare (hit feedback)
+    if (this.jaw) {
+      const chatter = this.aggro && st !== 'idle' && st !== 'return';
+      const open = chatter ? 0.16 + Math.sin(t * 11) * 0.09 : 0.025 + Math.sin(t * 1.7 + this.phase) * 0.02;
+      this.jaw.rotation.x = lerp(this.jaw.rotation.x, -open, Math.min(1, dt * 12));
+    }
+    if (this.eyeMeshes.length) {
+      const flare = 1 + this.hitFlash * 1.1 + ((st === 'windup' || st === 'special') ? 0.3 + Math.sin(t * 22) * 0.08 : 0);
+      for (let i = 0; i < this.eyeMeshes.length; i++) this.eyeMeshes[i].scale.setScalar(flare);
+    }
+
     const l = Math.min(1, dt * 14);
     this.spine.rotation.x = lerp(this.spine.rotation.x, spineX, l);
     this.spine.rotation.y = lerp(this.spine.rotation.y, spineY, l);
@@ -1018,8 +1208,7 @@ export class Projectile {
     this.mesh = new THREE.Mesh(new THREE.IcosahedronGeometry(this.kind === 'fire' ? 0.34 : 0.26, 1), this.mat);
     this.mesh.position.copy(this.pos);
     const T = getTextures();
-    this.glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: T.glow, color, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-    this.glow.scale.setScalar(this.kind === 'fire' ? 3.2 : 2.2);
+    this.glow = makeBillboard(T.glow, { color, opacity: 0.85, scale: this.kind === 'fire' ? 3.2 : 2.2 });
     this.mesh.add(this.glow);
     game.scene.add(this.mesh);
   }

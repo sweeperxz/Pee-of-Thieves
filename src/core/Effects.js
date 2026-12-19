@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { getTextures } from '../world/textures.js';
 import { randRange, clamp, lerp, TAU } from './utils.js';
+import { makeBillboard } from '../world/Billboard.js';
 
 const PARTICLE_VERT = /* glsl */`
 attribute float aSize;
@@ -120,9 +121,8 @@ export class Effects {
     // Flash sprites pool
     this.flashes = [];
     for (let i = 0; i < 14; i++) {
-      const m = new THREE.SpriteMaterial({ map: T.glow, color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
-      const s = new THREE.Sprite(m);
-      s.visible = false; s.frustumCulled = false;
+      const s = makeBillboard(T.glow, { color: 0xffffff, opacity: 0 });
+      s.visible = false;
       scene.add(s);
       this.flashes.push({ sprite: s, t: 0, life: 0.1, size: 2, active: false });
     }
